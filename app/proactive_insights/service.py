@@ -52,10 +52,10 @@ class CandidateEligibility:
     def passes(candidate: InsightCandidate) -> bool:
         # Events are not insights. Statistics are not necessarily insights.
         # An insight should reveal something about the user that becomes
-        # visible because Calry remembers - so on top of the existing
+        # visible because CueBite remembers - so on top of the existing
         # confidence/significance/novelty/usefulness gate, a candidate must
         # also teach the user something not already obvious, and draw on
-        # Calry's memory of the user rather than a single snapshot.
+        # CueBite's memory of the user rather than a single snapshot.
         return (
             candidate.confidence >= settings.PROACTIVE_INSIGHT_MIN_CONFIDENCE
             and candidate.significance >= settings.PROACTIVE_INSIGHT_MIN_SIGNIFICANCE
@@ -287,7 +287,7 @@ class ProactiveInsightService:
         if meal_event or event.trigger in PERIODIC_TRIGGERS:
             # Calorie milestones (25/50/75/100% of target) are not published
             # as standalone insights: a single day's percent-of-target is a
-            # status report the dashboard already shows, not something Calry
+            # status report the dashboard already shows, not something CueBite
             # has learned. CandidateFactory.calorie_milestone stays available
             # as an internal signal for future contextual-pattern detection.
             repeated = CandidateFactory.repeated_meal(

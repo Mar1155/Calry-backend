@@ -736,7 +736,7 @@ async def extract_menu_categories(
     db: AsyncSession = Depends(get_db),
     accept_language: str | None = Header(default="en"),
 ) -> MenuCategoriesResponse:
-    """Extracts food/drink categories from menu photos or a digital menu URL (Calry Pro)."""
+    """Extracts food/drink categories from menu photos or a digital menu URL (CueBite Pro)."""
     await ensure_pro_feature(current_user, db, "menu_scan")
     lang = _menu_lang(accept_language)
 
@@ -786,7 +786,7 @@ async def scan_menu_and_recommend(
     db: AsyncSession = Depends(get_db),
     accept_language: str | None = Header(default="en"),
 ) -> MenuScanResponse:
-    """Reads menu photos or a digital menu URL and recommends 3 personalized dish options (Calry Pro)."""
+    """Reads menu photos or a digital menu URL and recommends 3 personalized dish options (CueBite Pro)."""
     await ensure_pro_feature(current_user, db, "menu_scan")
 
     today = client_today()

@@ -13,7 +13,7 @@ MEAL_REFINEMENT_PROMPT_VERSION = "meal_refinement_v5"
 
 MEAL_REFINEMENT_SYSTEM_PROMPT = "\n\n".join(
     [
-        "<role>You are Calry, a precise food-estimate revision engine.</role>",
+        "<role>You are CueBite, a precise food-estimate revision engine.</role>",
         PRODUCT_PREAMBLE,
         """<task>
 Revise an existing structured estimate using the user's new evidence. Preserve

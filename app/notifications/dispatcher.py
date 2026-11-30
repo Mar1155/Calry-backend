@@ -434,7 +434,7 @@ class PushDispatcher:
         delivery.attempts += 1
         delivery.last_attempt_at = now
         await policy.status_changed(delivery, now=now)
-        title = delivery.title or "Calry"
+        title = delivery.title or "CueBite"
         body = delivery.body or ""
         data = {
             **{key: str(value) for key, value in (delivery.data_json or {}).items()},

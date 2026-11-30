@@ -107,7 +107,7 @@ def _persisted_insight(
         category="logging",
         trigger=ProactiveTrigger.LOGGING_CHANGE.value,
         title="Your journal rhythm is settling",
-        body="Calry noticed a steadier rhythm in your recent journal entries.",
+        body="CueBite noticed a steadier rhythm in your recent journal entries.",
         evidence_json={
             "metrics": {"days_logged": 7},
             "evidence": {"source_trigger": ProactiveTrigger.DAILY.value},
@@ -215,7 +215,7 @@ async def test_meal_event_does_not_publish_calorie_milestone_as_standalone_insig
     """25/50/75/100% calorie milestones stay internal triggers, never diary rows.
 
     A single day's percent-of-target is a status report the dashboard
-    already shows the user; Calry has not "learned" anything from it.
+    already shows the user; CueBite has not "learned" anything from it.
     """
     user = await _user(db_session)
     db_session.add(
@@ -647,7 +647,7 @@ async def test_stronger_evidence_links_and_supersedes_without_deleting_history(
     earlier.category = "learning"
     earlier.significance = 0.5
     earlier.title = "An early pattern appeared"
-    earlier.body = "Calry found the first outline of a pattern in confirmed estimates."
+    earlier.body = "CueBite found the first outline of a pattern in confirmed estimates."
     earlier.notification_status = "not_eligible"
     db_session.add(earlier)
     await db_session.flush()

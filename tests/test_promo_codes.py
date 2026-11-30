@@ -38,7 +38,7 @@ async def test_redeem_free_code_grants_revenuecat_entitlement_once(
     db_session: AsyncSession,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    code = "CALRY-FOUNDERS-2026"
+    code = "CUEBITE-FOUNDERS-2026"
     pepper = "test-only-promo-pepper-with-enough-entropy"
     monkeypatch.setattr(settings, "PROMO_CODE_PEPPER", pepper)
     monkeypatch.setattr(settings, "REVENUECAT_API_KEY", "sk_test")
@@ -116,7 +116,7 @@ async def test_invalid_code_does_not_leak_validity(
     response = await client.post(
         "/api/v1/premium/redeem-code",
         headers=headers,
-        json={"code": "CALRY-NOT-VALID"},
+        json={"code": "CUEBITE-NOT-VALID"},
     )
     assert response.status_code == 400
     assert response.json()["detail"] == "Code is invalid or unavailable."

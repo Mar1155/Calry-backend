@@ -283,7 +283,7 @@ class OpenRouterProvider(BaseAIProvider):
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
             "HTTP-Referer": "https://calry.ai",
-            "X-Title": "Calry",
+            "X-Title": "CueBite",
         }
 
         timeout = float(timeout_seconds or settings.AI_REQUEST_TIMEOUT_SECONDS)
@@ -408,7 +408,7 @@ class OpenRouterProvider(BaseAIProvider):
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
             "HTTP-Referer": "https://calry.ai",
-            "X-Title": "Calry",
+            "X-Title": "CueBite",
         }
         timeout = float(settings.AI_REQUEST_TIMEOUT_SECONDS)
         client = get_shared_client()
@@ -1141,7 +1141,7 @@ class OpenRouterProvider(BaseAIProvider):
             "Authorization": f"Bearer {self._get_api_key()}",
             "Content-Type": "application/json",
             "HTTP-Referer": "https://calry.ai",
-            "X-Title": "Calry",
+            "X-Title": "CueBite",
         }
         timeout = settings.INGREDIENT_IMAGE_TIMEOUT_SECONDS
         max_retries = max(0, int(settings.INGREDIENT_IMAGE_MAX_RETRIES))
@@ -1319,7 +1319,7 @@ class OpenRouterProvider(BaseAIProvider):
             "Authorization": f"Bearer {self._get_api_key()}",
             "Content-Type": "application/json",
             "HTTP-Referer": "https://calry.ai",
-            "X-Title": "Calry",
+            "X-Title": "CueBite",
         }
         client = get_shared_client()
         max_retries = int(settings.AI_MAX_RETRIES)

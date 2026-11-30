@@ -214,7 +214,7 @@ async def test_admin_creates_hashed_promo_code_and_audits_without_plaintext(clie
 
     assert response.status_code == 201
     body = response.json()
-    assert body["code"].startswith("CALRY-")
+    assert body["code"].startswith("CUEBITE-")
     assert len(body["code"].split("-")) == 5
     assert body["grant_duration"] == "monthly"
     assert body["max_redemptions"] == 5

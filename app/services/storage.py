@@ -176,7 +176,7 @@ async def _save_bytes_s3(data: bytes, content_type: str, key: str) -> dict[str, 
 
 
 def storage_key_from_url(url: str) -> str | None:
-    """Resolve only URLs belonging to configured Calry storage."""
+    """Resolve only URLs belonging to configured CueBite storage."""
     if not url:
         return None
     parsed = urlparse(url)
@@ -254,7 +254,7 @@ async def read_storage_object(storage_key: str, *, max_bytes: int) -> tuple[byte
     """Read one owned object for server-side proxying (admin scan audit, C27).
 
     Returns (bytes, content_type), or None when the object is missing. Raises
-    ValueError for keys outside Calry storage and for objects over max_bytes.
+    ValueError for keys outside CueBite storage and for objects over max_bytes.
     """
     if storage_key.startswith("local:"):
         filename = storage_key.removeprefix("local:")

@@ -9,7 +9,7 @@ treats a stale version as a miss and regenerates.
 
 INGREDIENT_IMAGE_PROMPT_VERSION = "ingredient_image_v1"
 
-# Matches Calry's warm-paper palette (DESIGN.md journal-paper) so a generated
+# Matches CueBite's warm-paper palette (DESIGN.md journal-paper) so a generated
 # thumbnail sits naturally on the app's own background.
 _STYLE = (
     "flat minimalist food illustration, a single isolated ingredient, "

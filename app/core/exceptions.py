@@ -2,7 +2,7 @@ from typing import Any
 
 
 class CalryException(Exception):
-    """Base exception class for Calry backend applications."""
+    """Base exception class for CueBite backend applications."""
 
     def __init__(
         self,

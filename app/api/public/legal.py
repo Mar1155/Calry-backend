@@ -65,9 +65,9 @@ def _contact(language: str) -> str:
         email = escape(settings.LEGAL_CONTACT_EMAIL)
         return f'<a href="mailto:{email}">{email}</a>'
     fallback = (
-        "the support contact published on Calry’s official App Store or Google Play listing"
+        "the support contact published on CueBite’s official App Store or Google Play listing"
         if language == "en"
-        else "il contatto di assistenza pubblicato nella scheda ufficiale di Calry su App Store o Google Play"
+        else "il contatto di assistenza pubblicato nella scheda ufficiale di CueBite su App Store o Google Play"
     )
     return f"<span>{fallback}</span>"
 
@@ -97,16 +97,16 @@ def _render(document: str, language: str, request: Request) -> HTMLResponse:
   <link rel="alternate" hreflang="en" href="{escape(canonical)}?lang=en">
   <link rel="alternate" hreflang="it" href="{escape(canonical)}?lang=it">
   <link rel="stylesheet" href="{_STYLE_URL}">
-  <title>{escape(content['title'])} · Calry</title>
+  <title>{escape(content['title'])} · CueBite</title>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="/" aria-label="Calry home"><span class="brand-mark">C</span><span>Calry</span></a>
+    <a class="brand" href="/" aria-label="CueBite home"><span class="brand-mark">C</span><span>CueBite</span></a>
     <a class="language" href="{canonical_path}?lang={other_language}" hreflang="{other_language}">{other_label}</a>
   </header>
   <main>
     <div class="hero">
-      <p class="eyebrow">Calry · Legal</p>
+      <p class="eyebrow">CueBite · Legal</p>
       <h1>{escape(content['title'])}</h1>
       <p class="lead">{escape(content['lead'])}</p>
       <p class="effective">{effective_label}: {_localized_date(language)}</p>

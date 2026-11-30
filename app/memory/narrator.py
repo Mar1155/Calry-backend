@@ -103,7 +103,7 @@ def render_moment(moment_kind: str, domain: str, fact: dict, locale: str | None 
 
 
 def render_belief_statement(domain: str, value: dict, locale: str | None = None) -> str:
-    """A calm present-tense statement of a living belief (the 'What Calry knows' view)."""
+    """A calm present-tense statement of a living belief (the 'What CueBite knows' view)."""
     _resolve_locale(locale)
     if domain == "portion_model":
         return f"Your {value.get('display_name', 'meal')} is usually around {_grams(value.get('grams', 0))}."

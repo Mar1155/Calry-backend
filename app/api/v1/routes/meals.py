@@ -579,7 +579,7 @@ async def log_meal_from_menu_order(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> Meal:
-    """Logs an ordered menu dish as an unconfirmed pending meal (Calry Pro)."""
+    """Logs an ordered menu dish as an unconfirmed pending meal (CueBite Pro)."""
     await ensure_pro_feature(current_user, db, "menu_scan")
     existing = await _find_existing_by_request_id(db, current_user.id, payload.client_request_id)
     if existing is not None:
@@ -1614,7 +1614,7 @@ async def refine_meal_estimate(
 ) -> dict:
     """Conversationally revises an existing AI meal estimate without saving it to the meal.
 
-    Calory Pro only: free accounts adjust grams and ingredients manually."""
+    CueBite Pro only: free accounts adjust grams and ingredients manually."""
     await ensure_pro_feature(current_user, db, "ai_refine")
     meal_repo = MealRepository(db)
     meal = await meal_repo.get(id)

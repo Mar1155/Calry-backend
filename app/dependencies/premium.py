@@ -60,7 +60,7 @@ async def ensure_pro_feature(user: User, db: AsyncSession, feature: str) -> None
             "error": FEATURE_LOCKED_PRO,
             "code": FEATURE_LOCKED_PRO,
             "feature": feature,
-            "message": "Calory Pro is required for this feature.",
+            "message": "CueBite Pro is required for this feature.",
         },
     )
 
@@ -69,11 +69,11 @@ async def require_premium_user(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> User:
-    """Server-side authorization dependency for every Calry Pro API."""
+    """Server-side authorization dependency for every CueBite Pro API."""
     if not await has_verified_premium_access(current_user, db):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Calry Premium subscription required for this feature.",
+            detail="CueBite Premium subscription required for this feature.",
         )
     return current_user
 
@@ -92,7 +92,7 @@ async def ensure_history_date_access(
         return
     raise HTTPException(
         status_code=status.HTTP_403_FORBIDDEN,
-        detail="Calory Pro is required to access history older than 7 days.",
+        detail="CueBite Pro is required to access history older than 7 days.",
     )
 
 

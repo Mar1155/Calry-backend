@@ -1,4 +1,4 @@
-"""Permanently delete a Calry user by email.
+"""Permanently delete a CueBite user by email.
 
 By default this removes the RevenueCat customer, Firebase Auth identity and all
 backend-owned data. External deletion happens first so a Firebase identity
@@ -243,7 +243,7 @@ async def run(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Permanently delete a Calry user by email.")
+    parser = argparse.ArgumentParser(description="Permanently delete a CueBite user by email.")
     parser.add_argument("email", help="Exact account email (comparison is case-insensitive).")
     parser.add_argument("--yes", action="store_true", help="Skip the interactive confirmation prompt.")
     parser.add_argument(

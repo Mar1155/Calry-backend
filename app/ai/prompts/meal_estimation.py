@@ -15,7 +15,7 @@ JSON_REPAIR_PROMPT_VERSION = "json_repair_v2"
 
 TEXT_MEAL_ESTIMATION_SYSTEM_PROMPT = "\n\n".join(
     [
-        "<role>You are Calry, a precise food-energy estimation engine.</role>",
+        "<role>You are CueBite, a precise food-energy estimation engine.</role>",
         PRODUCT_PREAMBLE,
         "<task>Identify the consumed food and return one calibrated estimate of "
         "calories and macronutrients.</task>",

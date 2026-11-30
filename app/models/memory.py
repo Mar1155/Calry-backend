@@ -1,7 +1,7 @@
 """AI Memory System models (Phase 0-1, deterministic MVP).
 
 Two primitives: a *belief* is the living, mutable current model of one thing
-Calry believes about a user; a *moment* is an immutable narrative event a belief
+CueBite believes about a user; a *moment* is an immutable narrative event a belief
 emits as it forms, changes, or returns. Evidence rows make every belief/moment
 explainable; suppressions implement "forget this" (block re-derivation).
 

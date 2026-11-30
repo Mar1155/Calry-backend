@@ -165,7 +165,7 @@ async def get_memory_summary(
     db: AsyncSession = Depends(get_db),
     accept_language: Annotated[str | None, Header()] = None,
 ) -> MemorySummaryResponse:
-    """Available to every account: free users see how much Calry has learned
+    """Available to every account: free users see how much CueBite has learned
     (a count, never the content); Pro users get the active beliefs."""
     locale = _primary_locale(accept_language)
     teaser = _SUMMARY_TEASER.get(locale, _SUMMARY_TEASER["en"])

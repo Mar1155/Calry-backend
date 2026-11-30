@@ -431,7 +431,7 @@ class LearningProgressDetector(PatternDetector):
                 priority=86,
                 novelty=0.98,
                 effect_size=min(1.0, abs(recent_avg - older_avg) / 10),
-                # Whether Calry's own estimation accuracy is meaningfully
+                # Whether CueBite's own estimation accuracy is meaningfully
                 # changing over time is the kind of thing only memory reveals.
                 information_gain=0.85,
                 obviousness=0.20,

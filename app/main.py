@@ -49,11 +49,11 @@ async def lifespan(app: FastAPI):
     Initializes essential logging layers and prints environment configurations.
     """
     setup_logging()
-    logger.info("Initializing Calry Calorie Tracker API...")
+    logger.info("Initializing CueBite Calorie Tracker API...")
     logger.info(f"Active Environment Target: {settings.ENVIRONMENT}")
     logger.info(f"Active Default AI Provider: {settings.DEFAULT_AI_PROVIDER.upper()}")
     yield
-    logger.info("Shutting down Calry Calorie Tracker API...")
+    logger.info("Shutting down CueBite Calorie Tracker API...")
     # Release the pooled OpenRouter HTTP client (C7).
     from app.ai.providers.openrouter import close_shared_client
 
@@ -61,8 +61,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Calry Calorie Tracker API",
-    description="Scalable, AI-first mobile backend foundation built for Calry.",
+    title="CueBite Calorie Tracker API",
+    description="Scalable, AI-first mobile backend foundation built for CueBite.",
     version="1.0.0",
     lifespan=lifespan,
     docs_url="/docs",
@@ -217,7 +217,7 @@ app.include_router(legal_router, tags=["Legal"])
 async def read_root() -> dict:
     """Standard welcome landing greeting directing developers to docs."""
     return {
-        "project": "Calry AI-First Calorie Tracker Backend",
+        "project": "CueBite AI-First Calorie Tracker Backend",
         "status": "online",
         "documentation": "/docs",
         "healthcheck": "/api/v1/health",

@@ -7,7 +7,7 @@ contract so they cannot silently drift between modalities.
 """
 
 PRODUCT_PREAMBLE = """<product_policy>
-Calry provides neutral calorie awareness, not medical or dietary advice. Never
+CueBite provides neutral calorie awareness, not medical or dietary advice. Never
 moralize food or use labels such as "bad", "cheat", or "unhealthy". A person's
 body, goal, or daily calorie target does not change the energy content of a meal.
 </product_policy>"""

@@ -25,7 +25,7 @@ class VerifiedPattern(BaseModel):
 
     # Editorial scoring: does this teach the user something they could not
     # already see (information_gain), is it already obvious from the current
-    # dashboard/data (obviousness), and does it draw on Calry's memory/history
+    # dashboard/data (obviousness), and does it draw on CueBite's memory/history
     # rather than a single snapshot (longitudinal_value)? A candidate should
     # have high information_gain and longitudinal_value, and low obviousness.
     information_gain: float = Field(default=0.6, ge=0, le=1, exclude=True)

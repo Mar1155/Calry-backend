@@ -152,7 +152,7 @@ class CandidateFactory:
         """Detects a daily calorie-target crossing.
 
         Not published to the Insight Diary as a standalone insight (a raw
-        25/50/75/100% threshold is an event, not something Calry has learned).
+        25/50/75/100% threshold is an event, not something CueBite has learned).
         Kept as an internal signal detectors/callers may use to notice
         meaningful contextual patterns around target-crossing days.
         """
@@ -263,7 +263,7 @@ class CandidateFactory:
             dedup_key=_hash(["repeated_meal", key])[:40],
             created_at=now,
             # Repetition across multiple distinct days is a real emerging
-            # habit, only visible because Calry remembers past meals.
+            # habit, only visible because CueBite remembers past meals.
             information_gain=0.72,
             obviousness=0.30,
             longitudinal_value=0.68,

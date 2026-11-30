@@ -70,7 +70,7 @@ def verify_firebase_token(token: str) -> dict:
         # display name, and "unverified" marks an address Firebase has not
         # confirmed yet, mirroring a fresh email/password sign-up.
         is_password = "password" in token
-        name = None if is_password else "Google User" if "google" in token else "Calry Developer"
+        name = None if is_password else "Google User" if "google" in token else "CueBite Developer"
         return {
             "uid": uid,
             "email": email,

@@ -25,7 +25,7 @@ PROMO_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 def generate_promo_code() -> str:
     """Generate a readable, cryptographically secure code without ambiguous glyphs."""
     token = "".join(secrets.choice(PROMO_CODE_ALPHABET) for _ in range(16))
-    return f"CALRY-{token[:4]}-{token[4:8]}-{token[8:12]}-{token[12:]}"
+    return f"CUEBITE-{token[:4]}-{token[4:8]}-{token[8:12]}-{token[12:]}"
 
 
 def normalize_promo_code(value: str) -> str:
@@ -150,7 +150,7 @@ class PromoCodeService:
         await self.db.commit()
 
         logger.info("promo_code_redeemed user_id=%s promo_code_id=%s", user_id, promo.id)
-        return self._response(user, redeemed=True, message="Calory Pro is now active on your account.")
+        return self._response(user, redeemed=True, message="CueBite Pro is now active on your account.")
 
     async def _enforce_attempt_limit(self, user_id: int) -> None:
         cutoff = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=settings.PROMO_CODE_ATTEMPT_WINDOW_MINUTES)

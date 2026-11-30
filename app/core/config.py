@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     # Public legal documents used by the App Store, Google Play and the
     # RevenueCat-hosted paywall. Configure the real legal entity and a monitored
     # inbox before release; the store-listing fallback keeps local builds usable.
-    LEGAL_OPERATOR_NAME: str = "Calry"
+    LEGAL_OPERATOR_NAME: str = "CueBite"
     LEGAL_CONTACT_EMAIL: str | None = None
     LEGAL_EFFECTIVE_DATE: date = date(2026, 7, 21)
 
@@ -128,7 +128,7 @@ class Settings(BaseSettings):
     PROACTIVE_INSIGHT_MIN_USEFULNESS: float = 0.55
     # Editorial filter: does this teach the user something they likely could
     # not see directly (information_gain), is it already obvious from the
-    # current dashboard/data (obviousness), and does it use Calry's
+    # current dashboard/data (obviousness), and does it use CueBite's
     # memory/history to reveal something (longitudinal_value)?
     PROACTIVE_INSIGHT_MIN_INFORMATION_GAIN: float = 0.50
     PROACTIVE_INSIGHT_MAX_OBVIOUSNESS: float = 0.55

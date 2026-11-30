@@ -60,7 +60,7 @@ async def _enqueue(
         notification_type="test_reminder",
         category=category,
         priority=priority,
-        title="Calry",
+        title="CueBite",
         body="Lunch done? Tell me in a few words.",
         data={"type": "test_reminder", "route": "/"},
         idempotency_key=f"{key}-{uuid4().hex}",

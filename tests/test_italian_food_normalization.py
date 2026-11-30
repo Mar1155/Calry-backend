@@ -1,5 +1,5 @@
 """Italian-language support for the food-memory canonicalizer and the density
-table (C22): most Calry users type in Italian, so both must recognise Italian
+table (C22): most CueBite users type in Italian, so both must recognise Italian
 plurals/filler words, not just English ones."""
 from app.ai.density_table import lookup_food
 from app.core.text_normalization import canonicalize_food_name

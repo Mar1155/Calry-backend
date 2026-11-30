@@ -56,7 +56,7 @@ def _aware(value: dt.datetime) -> dt.datetime:
 
 def _push_copy(insight: ProactiveInsight) -> tuple[str, str, dict[str, str]]:
     return (
-        "Something Calry noticed",
+        "Something CueBite noticed",
         insight.title.rstrip(".") + ".",
         {
             "type": NOTIFICATION_TYPE,

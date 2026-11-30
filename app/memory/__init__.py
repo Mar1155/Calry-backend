@@ -1,4 +1,4 @@
-"""Calry AI Memory System (Phase 1, deterministic MVP).
+"""CueBite AI Memory System (Phase 1, deterministic MVP).
 
 Durable, evidence-backed beliefs about a user plus an immutable narrative
 timeline. Confidence is a pure function of the evidence set; no LLM is used on
