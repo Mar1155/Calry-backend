@@ -34,6 +34,10 @@ from app.schemas.admin import (
     DeletionJobCreatedResponse,
     DeletionJobResponse,
     DeletionPreviewResponse,
+    GrowthMetricsDay,
+    GrowthMetricsResponse,
+    GrowthMetricsSubscriptions,
+    GrowthMetricsUsers,
     LiftAccessRestrictionRequest,
     OnboardingFunnelResponse,
     OnboardingFunnelStage,
@@ -55,9 +59,13 @@ from app.services.admin_deletion import (
 )
 from app.services.promo_code_service import generate_promo_code, promo_code_digest, promo_code_hint
 from app.services.revenuecat_service import RevenueCatAPIError, RevenueCatClient, derive_entitlement_state
+from app.services.subscription_metrics import REPORTING_TZ, compute_store_metrics, local_day, normalise_event
 
 router = APIRouter()
 logger = logging.getLogger("app.api.admin")
+
+# Mirrors the raw onboarding-event retention enforced in routes/onboarding.py.
+ONBOARDING_EVENT_RETENTION_DAYS = 30
 
 
 def _percentile(values: list[int], percentile: float) -> int | None:
@@ -70,6 +78,10 @@ def _percentile(values: list[int], percentile: float) -> int | None:
     if lower == upper:
         return ordered[lower]
     return round(ordered[lower] + (ordered[upper] - ordered[lower]) * (rank - lower))
+
+
+def _utc(value: dt.datetime) -> dt.datetime:
+    return value.replace(tzinfo=dt.UTC) if value.tzinfo is None else value.astimezone(dt.UTC)
 
 
 def _abbreviate(value: str) -> str:
@@ -333,6 +345,155 @@ async def onboarding_funnel(
         median_welcome_ready_ms=_percentile(welcome_durations, 0.5),
         p90_welcome_ready_ms=_percentile(welcome_durations, 0.9),
         median_activation_minutes=_percentile(activation_minutes, 0.5),
+    )
+
+
+@router.get("/growth-metrics", response_model=GrowthMetricsResponse)
+async def growth_metrics(
+    request: Request,
+    days: int = Query(30, ge=1, le=365),
+    admin: AdminIdentity = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
+) -> GrowthMetricsResponse:
+    """RevenueCat-style overview built from registered accounts and production store events.
+
+    Aggregated only: never returns user identifiers.
+    """
+    enforce_admin_rate_limit(
+        request,
+        "growth_metrics",
+        settings.ADMIN_SEARCH_RATE_LIMIT_PER_MINUTE,
+    )
+    now = dt.datetime.now(dt.UTC)
+    today = local_day(now)
+    first_day = today - dt.timedelta(days=days - 1)
+    starts_at = dt.datetime.combine(first_day, dt.time.min, tzinfo=REPORTING_TZ).astimezone(dt.UTC)
+    onboarding_cutoff = now - dt.timedelta(days=ONBOARDING_EVENT_RETENTION_DAYS)
+
+    total_users = int(await db.scalar(select(func.count(User.id))) or 0)
+    new_user_days = [
+        local_day(created_at)
+        for created_at in await db.scalars(select(User.created_at).where(User.created_at >= starts_at))
+    ]
+    onboarding_completed = int(
+        await db.scalar(select(func.count(User.id)).where(User.onboarding_completed_at >= starts_at)) or 0
+    )
+    active_users = int(
+        await db.scalar(
+            select(func.count(func.distinct(Meal.user_id))).where(
+                Meal.confirmed_at.is_not(None),
+                Meal.confirmed_at >= starts_at,
+            )
+        )
+        or 0
+    )
+    active_promotional = int(
+        await db.scalar(
+            select(func.count(User.id)).where(
+                User.is_premium.is_(True),
+                func.lower(User.premium_store) == "promotional",
+                or_(User.premium_expires_at.is_(None), User.premium_expires_at > now),
+            )
+        )
+        or 0
+    )
+    onboarding_start_days = [
+        local_day(first_seen)
+        for first_seen in await db.scalars(
+            select(func.min(OnboardingEvent.occurred_at))
+            .where(
+                OnboardingEvent.event_name == "step_viewed",
+                OnboardingEvent.step == "welcome",
+            )
+            .group_by(OnboardingEvent.journey_id)
+        )
+        if first_seen is not None and _utc(first_seen) >= starts_at
+    ]
+
+    event_rows = (
+        await db.execute(
+            select(
+                RevenueCatEvent.id,
+                RevenueCatEvent.event_type,
+                RevenueCatEvent.app_user_id,
+                RevenueCatEvent.environment,
+                RevenueCatEvent.processing_status,
+                RevenueCatEvent.payload,
+                RevenueCatEvent.received_at,
+            )
+        )
+    ).all()
+    store_events = [
+        event
+        for event in (
+            normalise_event(
+                row_id=row_id,
+                event_type=event_type,
+                app_user_id=app_user_id,
+                environment=environment,
+                processing_status=processing_status,
+                payload=payload,
+                received_at=received_at,
+            )
+            for row_id, event_type, app_user_id, environment, processing_status, payload, received_at in event_rows
+        )
+        if event is not None
+    ]
+    store = compute_store_metrics(store_events, now=now, starts_at=starts_at)
+
+    new_users_by_day: dict[dt.date, int] = {}
+    for day in new_user_days:
+        new_users_by_day[day] = new_users_by_day.get(day, 0) + 1
+    onboarding_by_day: dict[dt.date, int] = {}
+    for day in onboarding_start_days:
+        onboarding_by_day[day] = onboarding_by_day.get(day, 0) + 1
+    onboarding_first_day = local_day(onboarding_cutoff)
+
+    daily: list[GrowthMetricsDay] = []
+    for offset in range(days):
+        day = first_day + dt.timedelta(days=offset)
+        bucket = store.daily.get(day)
+        daily.append(
+            GrowthMetricsDay(
+                date=day,
+                new_users=new_users_by_day.get(day, 0),
+                onboarding_starts=onboarding_by_day.get(day, 0) if day > onboarding_first_day else None,
+                trial_starts=bucket.trial_starts if bucket else 0,
+                new_paid=bucket.new_paid if bucket else 0,
+                revenue_usd=round(bucket.revenue_usd, 2) if bucket else 0.0,
+            )
+        )
+
+    db.add(new_audit(request, admin, "growth_metrics_view", "success", metadata={"days": days}))
+    return GrowthMetricsResponse(
+        days=days,
+        starts_at=starts_at,
+        generated_at=now,
+        timezone=str(REPORTING_TZ),
+        onboarding_retention_days=ONBOARDING_EVENT_RETENTION_DAYS,
+        users=GrowthMetricsUsers(
+            total=total_users,
+            new=len(new_user_days),
+            onboarding_completed=onboarding_completed,
+            active=active_users,
+            onboarding_starts=len(onboarding_start_days) if starts_at >= onboarding_cutoff else None,
+        ),
+        subscriptions=GrowthMetricsSubscriptions(
+            active_trials=store.active_trials,
+            active_paid=store.active_paid,
+            active_promotional=active_promotional,
+            mrr_usd=round(store.mrr_usd, 2),
+            trial_starts=store.trial_starts,
+            trial_conversions=store.trial_conversions,
+            trials_expired=store.trials_expired,
+            new_paid=store.new_paid,
+            churned_paid=store.churned_paid,
+            revenue_usd=round(store.revenue_usd, 2),
+            refunds_usd=round(store.refunds_usd, 2),
+            proceeds_usd=round(store.proceeds_usd, 2),
+            unlinked_store_events=store.unlinked_events,
+        ),
+        daily=daily,
     )
 
 

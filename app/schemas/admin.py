@@ -45,6 +45,50 @@ class OnboardingFunnelResponse(BaseModel):
     median_activation_minutes: int | None
 
 
+class GrowthMetricsUsers(BaseModel):
+    total: int
+    new: int
+    onboarding_completed: int
+    active: int
+    onboarding_starts: int | None
+
+
+class GrowthMetricsSubscriptions(BaseModel):
+    active_trials: int
+    active_paid: int
+    active_promotional: int
+    mrr_usd: float
+    trial_starts: int
+    trial_conversions: int
+    trials_expired: int
+    new_paid: int
+    churned_paid: int
+    revenue_usd: float
+    refunds_usd: float
+    proceeds_usd: float
+    unlinked_store_events: int
+
+
+class GrowthMetricsDay(BaseModel):
+    date: dt.date
+    new_users: int
+    onboarding_starts: int | None
+    trial_starts: int
+    new_paid: int
+    revenue_usd: float
+
+
+class GrowthMetricsResponse(BaseModel):
+    days: int
+    starts_at: dt.datetime
+    generated_at: dt.datetime
+    timezone: str
+    onboarding_retention_days: int
+    users: GrowthMetricsUsers
+    subscriptions: GrowthMetricsSubscriptions
+    daily: list[GrowthMetricsDay]
+
+
 class UserSummaryResponse(BaseModel):
     id: int
     email: str
