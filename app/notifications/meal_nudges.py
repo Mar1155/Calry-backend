@@ -233,7 +233,8 @@ async def schedule_analysis_ready(
         select(PushDevice.id).where(PushDevice.user_id == user.id).limit(1)
     ):
         return None
-    label = (meal.meal_name or "").strip() or push_text(user.locale, f"meal.{meal.meal_category}")
+    locale = job.locale or user.locale
+    label = (meal.meal_name or "").strip() or push_text(locale, f"meal.{meal.meal_category}")
     if len(label) > 80:
         label = label[:79].rstrip() + "…"
     from app.notifications.dispatcher import build_dispatcher
@@ -243,9 +244,9 @@ async def schedule_analysis_ready(
         notification_type=TYPE_ANALYSIS_READY,
         category=CATEGORY_MEAL_STATUS,
         priority=PRIORITY_TRANSACTIONAL,
-        title=push_text(user.locale, "analysis_ready.title"),
+        title=push_text(locale, "analysis_ready.title"),
         body=push_text(
-            user.locale,
+            locale,
             "analysis_ready.body",
             meal=label,
             kcal=meal.estimated_calories,

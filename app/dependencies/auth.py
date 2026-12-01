@@ -1,4 +1,5 @@
 import datetime as dt
+import math
 
 from fastapi import Depends, Header, Request, Security
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -20,13 +21,59 @@ security = HTTPBearer(auto_error=True)
 _SUPPORTED_LOCALES = frozenset({"en", "it", "es", "zh", "ja", "ar", "de", "fr"})
 
 
-def _preferred_locale(accept_language: str | None) -> str:
-    """Return the first supported device language, otherwise English."""
-    if accept_language:
-        primary = accept_language.split(",", 1)[0].split("-", 1)[0].split("_", 1)[0].strip().lower()
+def _reported_locale(accept_language: str | None) -> str | None:
+    """Resolve the first supported language from an Accept-Language header.
+
+    Returns None when the header is absent, empty, or contains no valid
+    language tag so missing headers never overwrite a stored user locale.
+    """
+    if not accept_language or not accept_language.strip():
+        return None
+
+    candidates: list[tuple[float, int, str]] = []
+    for idx, raw_part in enumerate(accept_language.split(",")):
+        segments = raw_part.split(";")
+        tag = segments[0].strip()
+        if not tag:
+            continue
+        q = 1.0
+        invalid_q = False
+        for param in segments[1:]:
+            param = param.strip()
+            if param.lower().startswith("q="):
+                try:
+                    q = float(param[2:].strip())
+                except ValueError:
+                    invalid_q = True
+                    break
+        if invalid_q or math.isnan(q) or q <= 0:
+            continue
+        candidates.append((q, idx, tag))
+
+    candidates.sort(key=lambda item: (-item[0], item[1]))
+    saw_valid_tag = False
+    for _, _, tag in candidates:
+        if tag == "*":
+            continue
+        primary = tag.split("-", 1)[0].split("_", 1)[0].strip().lower()
+        if primary.isalpha():
+            saw_valid_tag = True
         if primary in _SUPPORTED_LOCALES:
             return primary
-    return "en"
+
+    return "en" if saw_valid_tag else None
+
+
+def _preferred_locale(accept_language: str | None) -> str:
+    """Return the first supported device language, otherwise English."""
+    return _reported_locale(accept_language) or "en"
+
+
+def _sync_client_locale(user: User, accept_language: str | None) -> None:
+    """Remember the language the app reports for background pushes and AI jobs."""
+    reported = _reported_locale(accept_language)
+    if reported is not None and user.locale != reported:
+        user.locale = reported
 
 
 def _activate_client_timezone(user: User, header_value: str | None) -> None:
@@ -126,6 +173,7 @@ async def get_current_user(
             await db.flush()
 
     _activate_client_timezone(user, client_timezone)
+    _sync_client_locale(user, accept_language)
     set_sentry_user(user.id, request_id=getattr(request.state, "request_id", None))
 
     if user.access_status != "active":

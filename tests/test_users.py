@@ -58,6 +58,60 @@ async def test_update_user_locale(client: AsyncClient) -> None:
 
 
 @pytest.mark.asyncio
+async def test_existing_user_locale_syncs_from_accept_language(client: AsyncClient) -> None:
+    token = "Bearer mock_token_locale_sync"
+
+    initial = await client.get("/api/v1/users/me", headers={"Authorization": token})
+    assert initial.status_code == 200
+    assert initial.json()["locale"] == "en"
+
+    italian = await client.get(
+        "/api/v1/users/me",
+        headers={"Authorization": token, "Accept-Language": "it-IT,it;q=0.9,en;q=0.8"},
+    )
+    assert italian.json()["locale"] == "it"
+
+    secondary_supported = await client.get(
+        "/api/v1/users/me",
+        headers={"Authorization": token, "Accept-Language": "pt-BR,de;q=0.8"},
+    )
+    assert secondary_supported.json()["locale"] == "de"
+
+    unsupported_fallback = await client.get(
+        "/api/v1/users/me",
+        headers={"Authorization": token, "Accept-Language": "pt-BR"},
+    )
+    assert unsupported_fallback.json()["locale"] == "en"
+
+    french = await client.get(
+        "/api/v1/users/me",
+        headers={"Authorization": token, "Accept-Language": "fr"},
+    )
+    assert french.json()["locale"] == "fr"
+
+    # Omitting Accept-Language must preserve the stored profile locale.
+    without_header = await client.get("/api/v1/users/me", headers={"Authorization": token})
+    assert without_header.json()["locale"] == "fr"
+
+
+@pytest.mark.asyncio
+async def test_patch_user_locale_overrides_accept_language(client: AsyncClient) -> None:
+    token = "Bearer mock_token_locale_patch_override"
+    await client.get("/api/v1/users/me", headers={"Authorization": token, "Accept-Language": "it"})
+
+    response = await client.patch(
+        "/api/v1/users/me",
+        json={"locale": "ja"},
+        headers={"Authorization": token, "Accept-Language": "it"},
+    )
+    assert response.status_code == 200
+    assert response.json()["locale"] == "ja"
+
+    persisted = await client.get("/api/v1/users/me", headers={"Authorization": token})
+    assert persisted.json()["locale"] == "ja"
+
+
+@pytest.mark.asyncio
 async def test_target_weight_can_be_set_and_cleared(client: AsyncClient) -> None:
     headers = {"Authorization": "Bearer mock_token_target_weight"}
     profile = (await client.get("/api/v1/users/me", headers=headers)).json()

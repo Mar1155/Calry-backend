@@ -14,6 +14,7 @@ from app.models.insight import (
     ProactiveInsight,
 )
 from app.models.user import User
+from app.notifications.copy import push_text
 from app.notifications.dispatcher import (
     CATEGORY_INSIGHT,
     PRIORITY_DIGEST,
@@ -54,9 +55,11 @@ def _aware(value: dt.datetime) -> dt.datetime:
     return value.replace(tzinfo=dt.UTC) if value.tzinfo is None else value
 
 
-def _push_copy(insight: ProactiveInsight) -> tuple[str, str, dict[str, str]]:
+def _push_copy(
+    insight: ProactiveInsight, *, locale: str | None = None
+) -> tuple[str, str, dict[str, str]]:
     return (
-        "Something CueBite noticed",
+        push_text(locale, "proactive_insight.title"),
         insight.title.rstrip(".") + ".",
         {
             "type": NOTIFICATION_TYPE,
@@ -131,7 +134,10 @@ class ProactiveInsightPolicy(TypePolicy):
             return False
         if delivery.title is None:
             # Ledger rows created before copy was stored on the delivery.
-            delivery.title, delivery.body, delivery.data_json = _push_copy(insight)
+            user = await self.db.get(User, delivery.user_id)
+            delivery.title, delivery.body, delivery.data_json = _push_copy(
+                insight, locale=user.locale if user else None
+            )
         return True
 
     async def status_changed(
@@ -186,7 +192,7 @@ class InsightNotificationService:
             event_id=f"{insight.id}:notification_eligible",
             now=now,
         )
-        title, body, data = _push_copy(insight)
+        title, body, data = _push_copy(insight, locale=user.locale)
         return await self.dispatcher.enqueue(
             user,
             notification_type=NOTIFICATION_TYPE,

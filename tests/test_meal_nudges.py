@@ -289,3 +289,43 @@ async def test_analysis_ready_is_skipped_without_a_device(db_session: AsyncSessi
     await db_session.flush()
 
     assert await schedule_analysis_ready(db_session, job, meal) is None
+
+
+@pytest.mark.asyncio
+async def test_analysis_ready_prefers_job_locale_and_falls_back_to_user_locale(
+    db_session: AsyncSession,
+) -> None:
+    now = rome(26, 13, 0)
+    user = await _user(db_session, onboarded_at=rome(1, 9), locale="it")
+    meal_with_job_locale = await _meal(db_session, user, now, kcal=640)
+    meal_without_job_locale = await _meal(db_session, user, now, kcal=510)
+    job_fr = MealAnalysisJob(
+        user_id=user.id,
+        meal_id=meal_with_job_locale.id,
+        image_url="https://x/a.jpg",
+        locale="fr",
+        status="completed",
+    )
+    job_none = MealAnalysisJob(
+        user_id=user.id,
+        meal_id=meal_without_job_locale.id,
+        image_url="https://x/b.jpg",
+        locale=None,
+        status="completed",
+    )
+    db_session.add_all([job_fr, job_none])
+    await db_session.flush()
+
+    first = await schedule_analysis_ready(db_session, job_fr, meal_with_job_locale, now=now)
+    second = await schedule_analysis_ready(db_session, job_none, meal_without_job_locale, now=now)
+    await db_session.commit()
+
+    gateway = RecordingGateway()
+    dispatcher = build_dispatcher(db_session, gateway=gateway)
+    await dispatcher.deliver(first.id, now=now + dt.timedelta(minutes=3))
+    await dispatcher.deliver(second.id, now=now + dt.timedelta(minutes=3))
+
+    assert gateway.sent[0]["title"] == "Ton repas est prêt"
+    assert gateway.sent[0]["body"] == "Pasta al pomodoro : environ 640 kcal. Touche pour vérifier."
+    assert gateway.sent[1]["title"] == "Il tuo pasto è pronto"
+    assert gateway.sent[1]["body"] == "Pasta al pomodoro: circa 510 kcal. Tocca per controllare."

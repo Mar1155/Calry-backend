@@ -131,11 +131,13 @@ class FakePushGateway:
     def __init__(self, failures: list[PushDeliveryError] | None = None):
         self.failures = failures or []
         self.calls = 0
+        self.sent: list[dict] = []
 
     async def send(self, **kwargs) -> str:
         self.calls += 1
         if self.failures:
             raise self.failures.pop(0)
+        self.sent.append(kwargs)
         return f"fcm-message-{self.calls}"
 
 
@@ -1039,3 +1041,64 @@ async def test_permanent_push_failure_keeps_diary_and_clears_invalid_token(
     assert user.fcm_token is None
     assert insight.notification_sent_at is None
     assert await db_session.get(ProactiveInsight, insight.id) is not None
+
+
+@pytest.mark.asyncio
+async def test_proactive_insight_push_uses_localized_title_and_revival_respects_user_locale(
+    db_session: AsyncSession,
+) -> None:
+    user = await _user(db_session)
+    user.locale = "it"
+    await PushDeviceService(db_session).register(user, "localized-insight-device-token")
+    insight = _persisted_insight(user.id, suffix="localized-it")
+    insight.title = "Il tuo ritmo del diario si sta stabilizzando"
+    legacy_insight = _persisted_insight(
+        user.id,
+        suffix="localized-it-revival",
+        dedup_key="different-dedup-key-000000000001",
+    )
+    legacy_insight.title = "Ceni più tardi nel weekend"
+    legacy_delivery = InsightNotificationDelivery(
+        user_id=user.id,
+        insight_id=legacy_insight.id,
+        notification_type="proactive_insight",
+        category="insight",
+        priority="normal",
+        title=None,
+        body=None,
+        data_json={},
+        idempotency_key=f"revive-{uuid4().hex}",
+        status="suppressed",
+        suppression_reason="no_device_token",
+        scheduled_for=NOW,
+        created_at=NOW,
+    )
+    db_session.add_all(
+        [
+            insight,
+            legacy_insight,
+            legacy_delivery,
+            InsightNotificationPreference(
+                user_id=user.id,
+                proactive_enabled=True,
+                timezone="UTC",
+                quiet_hours_start="22:00",
+                quiet_hours_end="08:00",
+            ),
+        ]
+    )
+    await db_session.flush()
+
+    gateway = FakePushGateway()
+    service = InsightNotificationService(db_session, gateway=gateway)
+    delivery = await service.schedule(insight, user, now=NOW)
+    revived = await service.reschedule_suppressed(user, now=NOW)
+    await db_session.commit()
+
+    assert delivery is not None
+    assert delivery.title == "Qualcosa che CueBite ha notato"
+    assert revived == 1
+    assert legacy_delivery.title == "Qualcosa che CueBite ha notato"
+    assert await service.deliver(delivery.id, now=NOW) == {"status": "sent"}
+    assert gateway.sent[0]["title"] == "Qualcosa che CueBite ha notato"
+    assert gateway.sent[0]["body"] == "Il tuo ritmo del diario si sta stabilizzando."
