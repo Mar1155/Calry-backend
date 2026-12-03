@@ -1,4 +1,4 @@
-"""Free-tier daily AI quota, Pro-only refinement and the memory teaser."""
+"""Free-tier weekly AI quota, free tastes, Pro-only refinement and the memory teaser."""
 
 import datetime as dt
 from unittest.mock import AsyncMock, patch
@@ -61,11 +61,22 @@ async def _photo(client: AsyncClient, headers: dict, **extra):
         return await client.post("/api/v1/meals/photo", json={**PHOTO, **extra}, headers=headers)
 
 
+async def _text(client: AsyncClient, headers: dict, **extra):
+    estimate = _estimate()
+    estimate.source_type = "text"
+    with patch(
+        "app.api.v1.routes.meals.AICalorieEstimationService.estimate_from_text",
+        new_callable=AsyncMock,
+        return_value=estimate,
+    ):
+        return await client.post("/api/v1/meals/text", json={"text": "pizza", **extra}, headers=headers)
+
+
 @pytest.mark.asyncio
-async def test_free_user_gets_three_photo_analyses_then_quota_error(client: AsyncClient) -> None:
+async def test_free_user_gets_five_weekly_analyses_then_quota_error(client: AsyncClient) -> None:
     headers = await _user(client, "quota_free_photo")
 
-    for _ in range(3):
+    for _ in range(5):
         assert (await _photo(client, headers)).status_code == 201
 
     response = await _photo(client, headers)
@@ -74,9 +85,11 @@ async def test_free_user_gets_three_photo_analyses_then_quota_error(client: Asyn
     detail = response.json()["detail"]
     assert detail["error"] == "AI_QUOTA_EXCEEDED"
     assert detail["code"] == "AI_QUOTA_EXCEEDED"
-    assert detail["limit"] == 3
+    assert detail["period"] == "week"
+    assert detail["limit"] == 5
     assert detail["remaining"] == 0
     reset_at = dt.datetime.fromisoformat(detail["reset_at"])
+    assert reset_at.weekday() == 0
     assert reset_at.time() == dt.time.min
     assert reset_at.utcoffset() == dt.timedelta(0)
 
@@ -90,10 +103,13 @@ async def test_quota_status_counts_down(client: AsyncClient) -> None:
     after = (await client.get("/api/v1/premium/ai-quota", headers=headers)).json()
 
     assert before["unlimited"] is False
-    assert before["limit"] == 3
-    assert before["remaining"] == 3
+    assert before["period"] == "week"
+    assert before["limit"] == 5
+    assert before["remaining"] == 5
+    assert before["free_complete_day_available"] is True
+    assert before["free_menu_scan_available"] is True
     assert after["used"] == 1
-    assert after["remaining"] == 2
+    assert after["remaining"] == 4
 
 
 @pytest.mark.asyncio
@@ -123,7 +139,7 @@ async def test_failed_analysis_refunds_the_credit(client: AsyncClient) -> None:
     quota = (await client.get("/api/v1/premium/ai-quota", headers=headers)).json()
 
     assert quota["used"] == 0
-    assert quota["remaining"] == 3
+    assert quota["remaining"] == 5
 
 
 @pytest.mark.asyncio
@@ -153,7 +169,7 @@ async def test_cancelled_photo_job_refunds_the_credit(client: AsyncClient) -> No
 @pytest.mark.asyncio
 async def test_photo_analysis_job_is_blocked_after_quota(client: AsyncClient) -> None:
     headers = await _user(client, "quota_job")
-    for _ in range(3):
+    for _ in range(5):
         await _photo(client, headers)
 
     with patch("app.tasks.meal_analysis.analyze_photo_meal.delay") as mock_delay:
@@ -165,38 +181,55 @@ async def test_photo_analysis_job_is_blocked_after_quota(client: AsyncClient) ->
 
 
 @pytest.mark.asyncio
-async def test_text_analysis_is_not_counted(client: AsyncClient) -> None:
-    headers = await _user(client, "quota_text")
-    estimate = _estimate()
-    estimate.source_type = "text"
+async def test_text_photo_and_voice_share_weekly_quota_and_text_refunds_on_failure(client: AsyncClient) -> None:
+    headers = await _user(client, "quota_text_shared")
 
     with patch(
         "app.api.v1.routes.meals.AICalorieEstimationService.estimate_from_text",
         new_callable=AsyncMock,
-        return_value=estimate,
+        side_effect=RuntimeError("provider down"),
     ):
-        statuses = [
-            (await client.post("/api/v1/meals/text", json={"text": "pizza"}, headers=headers)).status_code
-            for _ in range(4)
-        ]
-    quota = (await client.get("/api/v1/premium/ai-quota", headers=headers)).json()
+        with pytest.raises(RuntimeError):
+            await client.post("/api/v1/meals/text", json={"text": "pizza"}, headers=headers)
+    after_failed_text = (await client.get("/api/v1/premium/ai-quota", headers=headers)).json()
+    assert after_failed_text["used"] == 0
 
-    assert statuses == [201] * 4
-    assert quota["used"] == 0
+    for _ in range(3):
+        assert (await _text(client, headers)).status_code == 201
+    for _ in range(2):
+        assert (await _photo(client, headers)).status_code == 201
+
+    quota = (await client.get("/api/v1/premium/ai-quota", headers=headers)).json()
+    assert quota["used"] == 5
+    assert quota["remaining"] == 0
+
+    blocked_text = await _text(client, headers)
+    assert blocked_text.status_code == 403
+    assert blocked_text.json()["detail"]["code"] == "AI_QUOTA_EXCEEDED"
+
+    blocked_text_stream = await client.post("/api/v1/meals/text/stream", json={"text": "pasta"}, headers=headers)
+    assert blocked_text_stream.status_code == 403
+    assert blocked_text_stream.json()["detail"]["code"] == "AI_QUOTA_EXCEEDED"
 
 
 @pytest.mark.asyncio
-async def test_quota_resets_the_next_day(client: AsyncClient) -> None:
-    headers = await _user(client, "quota_reset")
-    for _ in range(3):
-        await _photo(client, headers)
-    assert (await _photo(client, headers)).status_code == 403
+async def test_quota_persists_within_week_and_resets_next_monday(client: AsyncClient) -> None:
+    headers = await _user(client, "quota_weekly_reset")
+    wednesday = dt.date(2026, 12, 2)
+    thursday = dt.date(2026, 12, 3)
+    next_monday = dt.date(2026, 12, 7)
 
-    tomorrow = dt.datetime.now(dt.UTC).date() + dt.timedelta(days=1)
-    with patch.object(premium_deps, "_ai_usage_today", return_value=tomorrow):
-        response = await _photo(client, headers)
+    with patch.object(premium_deps, "_ai_usage_today", return_value=wednesday):
+        for _ in range(5):
+            assert (await _text(client, headers)).status_code == 201
 
-    assert response.status_code == 201
+    with patch.object(premium_deps, "_ai_usage_today", return_value=thursday):
+        mid_week = await _photo(client, headers)
+        assert mid_week.status_code == 403
+
+    with patch.object(premium_deps, "_ai_usage_today", return_value=next_monday):
+        reset_res = await _photo(client, headers)
+        assert reset_res.status_code == 201
 
 
 @pytest.mark.asyncio
@@ -262,9 +295,10 @@ async def test_memory_summary_is_unlocked_for_pro(client: AsyncClient) -> None:
 @pytest.mark.asyncio
 async def test_stream_endpoints_return_plain_403_when_quota_is_used(client: AsyncClient) -> None:
     headers = await _user(client, "quota_streams")
-    for _ in range(3):
+    for _ in range(5):
         await _photo(client, headers)
 
+    text_stream = await client.post("/api/v1/meals/text/stream", json={"text": "pizza"}, headers=headers)
     voice = await client.post(
         "/api/v1/meals/voice/stream",
         json={"audio_url": "https://storage.googleapis.com/calry/voice.m4a"},
@@ -272,7 +306,151 @@ async def test_stream_endpoints_return_plain_403_when_quota_is_used(client: Asyn
     )
     photo = await client.post("/api/v1/meals/photo/stream", json=PHOTO, headers=headers)
 
+    assert text_stream.status_code == 403
+    assert text_stream.json()["detail"]["code"] == "AI_QUOTA_EXCEEDED"
     assert voice.status_code == 403
     assert voice.json()["detail"]["code"] == "AI_QUOTA_EXCEEDED"
     assert photo.status_code == 403
     assert photo.json()["detail"]["code"] == "AI_QUOTA_EXCEEDED"
+
+
+@pytest.mark.asyncio
+async def test_free_tastes_flip_availability_without_using_weekly_meal_credits(client: AsyncClient) -> None:
+    from app.ai.schemas.meal_completion import MealCompletionResult, MealSuggestionItem
+    from app.ai.schemas.menu_scan import MenuDishSuggestionItem, MenuScanAIResult
+
+    headers = await _user(client, "quota_tastes")
+    completion_result = MealCompletionResult(
+        suggestions=[
+            MealSuggestionItem(
+                meal_name="Yogurt e frutta",
+                description="Spuntino proteico.",
+                estimated_calories=250,
+                protein_g=20.0,
+                carbs_g=25.0,
+                fat_g=6.0,
+                ingredients=["150g yogurt greco", "100g frutti di bosco"],
+                preparation_hint="Mescola in una ciotola.",
+                reasoning="Completa le proteine.",
+                meal_type="snack",
+                difficulty="easy",
+                prep_time_minutes=5,
+            )
+        ],
+        daily_context_summary="Hai 2000 kcal disponibili.",
+        macro_balance_note="Ottimo bilancio.",
+        model_name="test-model",
+        prompt_version="test",
+        latency_ms=50,
+    )
+    menu_result = MenuScanAIResult(
+        is_menu=True,
+        suggestions=[
+            MenuDishSuggestionItem(
+                angle="best_fit",
+                dish_name="Orata ai ferri",
+                original_menu_name="Orata ai ferri",
+                description="Pesce alla griglia.",
+                estimated_calories=350,
+                protein_g=35.0,
+                carbs_g=5.0,
+                fat_g=18.0,
+                why_for_you_today="Leggero e proteico.",
+                practical_tip="Chiedi olio a parte.",
+                meal_category="dinner",
+                items=[
+                    MealEstimateItem(
+                        name="Orata",
+                        quantity_estimate="200 g",
+                        weight_grams=200,
+                        calories_per_100g=175.0,
+                        protein_g=35.0,
+                        carbs_g=5.0,
+                        fat_g=18.0,
+                        estimated_calories=350,
+                    )
+                ],
+            )
+        ],
+        daily_context_summary="Restano 2000 kcal.",
+        model_name="test-model",
+        prompt_version="test",
+        latency_ms=50,
+    )
+
+    with patch(
+        "app.api.v1.routes.meal_completion.AICalorieEstimationService.suggest_meal_completion",
+        new_callable=AsyncMock,
+        return_value=completion_result,
+    ):
+        assert (await client.post("/api/v1/meals/complete-day", headers=headers)).status_code == 200
+
+    with patch(
+        "app.api.v1.routes.meal_completion.AICalorieEstimationService.scan_menu",
+        new_callable=AsyncMock,
+        return_value=menu_result,
+    ):
+        assert (
+            await client.post(
+                "/api/v1/meals/menu-scan",
+                headers=headers,
+                json={"image_urls": ["/static/uploads/menu.jpg"]},
+            )
+        ).status_code == 200
+
+    quota = (await client.get("/api/v1/premium/ai-quota", headers=headers)).json()
+    assert quota["used"] == 0
+    assert quota["remaining"] == 5
+    assert quota["free_complete_day_available"] is False
+    assert quota["free_menu_scan_available"] is False
+
+
+@pytest.mark.asyncio
+async def test_legacy_builds_keep_daily_photo_voice_quota_and_unlimited_text(client: AsyncClient) -> None:
+    headers = await _user(client, "quota_legacy_build")
+    legacy_headers = {**headers, "X-App-Version": "3.0.16", "X-App-Platform": "ios"}
+
+    initial = (await client.get("/api/v1/premium/ai-quota", headers=legacy_headers)).json()
+    assert initial["period"] == "day"
+    assert initial["limit"] == 3
+    assert initial["remaining"] == 3
+    assert initial["free_complete_day_available"] is False
+    assert initial["free_menu_scan_available"] is False
+
+    # Text AI remains unlimited and uncounted on legacy builds.
+    for _ in range(4):
+        assert (await _text(client, legacy_headers)).status_code == 201
+    after_text = (await client.get("/api/v1/premium/ai-quota", headers=legacy_headers)).json()
+    assert after_text["used"] == 0
+    assert after_text["remaining"] == 3
+
+    # Photo/voice are capped at 3/day on legacy builds.
+    for _ in range(3):
+        assert (await _photo(client, legacy_headers)).status_code == 201
+    fourth_photo = await _photo(client, legacy_headers)
+    assert fourth_photo.status_code == 403
+    assert fourth_photo.json()["detail"]["period"] == "day"
+    assert fourth_photo.json()["detail"]["limit"] == 3
+
+
+@pytest.mark.asyncio
+async def test_weekly_quota_header_opts_into_weekly_unified_policy(client: AsyncClient) -> None:
+    headers = await _user(client, "quota_opt_in_header")
+    new_build_headers = {
+        **headers,
+        "X-App-Version": "3.0.16",
+        "X-App-Platform": "ios",
+        "X-Quota-Policy": "weekly_unified",
+    }
+
+    initial = (await client.get("/api/v1/premium/ai-quota", headers=new_build_headers)).json()
+    assert initial["period"] == "week"
+    assert initial["limit"] == 5
+    assert initial["remaining"] == 5
+    assert initial["free_complete_day_available"] is True
+    assert initial["free_menu_scan_available"] is True
+
+    assert (await _text(client, new_build_headers)).status_code == 201
+    after_text = (await client.get("/api/v1/premium/ai-quota", headers=new_build_headers)).json()
+    assert after_text["used"] == 1
+    assert after_text["remaining"] == 4

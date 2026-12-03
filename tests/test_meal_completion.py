@@ -271,6 +271,7 @@ async def test_day_review_aggregates_todays_confirmed_meals(client: AsyncClient,
     assert body["standout"]
     assert body["balance_note"]
     assert body["fingerprint"]
+    assert body["is_locked"] is False
     assert body["meals"][0]["name"] == "Pasta e pollo"
 
 
@@ -436,3 +437,90 @@ async def test_meal_completion_accepts_breakfast(
     assert response.status_code == 200
     assert {item["meal_type"] for item in response.json()["suggestions"]} == {"breakfast"}
     assert complete.await_args.kwargs["completion_req"].requested_meal_type == "breakfast"
+
+
+@pytest.mark.asyncio
+async def test_complete_day_gives_free_user_one_taste_and_guardrail_does_not_burn_it(
+    client: AsyncClient, db_session: AsyncSession, mock_completion_result
+) -> None:
+    headers = {"Authorization": "Bearer mock_token_completion_free_taste", "Accept-Language": "it"}
+    profile_res = await client.get("/api/v1/users/me", headers=headers)
+    user_id = profile_res.json()["id"]
+
+    # Guardrail (< 200 remaining kcal) must NOT burn the free taste.
+    today = dt.datetime.now(dt.UTC).date()
+    feast = Meal(
+        user_id=user_id,
+        source_type="text",
+        original_input="Huge Feast",
+        meal_name="Feast",
+        estimated_calories=1850,
+        created_at=dt.datetime.combine(today, dt.time(12, 0)).replace(tzinfo=dt.UTC),
+    )
+    db_session.add(feast)
+    await db_session.commit()
+
+    guardrail_res = await client.post("/api/v1/meals/complete-day", headers=headers)
+    assert guardrail_res.status_code == 200
+    assert guardrail_res.json()["suggestions"] == []
+
+    quota_after_guardrail = (await client.get("/api/v1/premium/ai-quota", headers=headers)).json()
+    assert quota_after_guardrail["free_complete_day_available"] is True
+
+    # Reset consumed calories so AI completion actually runs once for free.
+    await db_session.delete(feast)
+    await db_session.commit()
+
+    with patch(
+        "app.api.v1.routes.meal_completion.AICalorieEstimationService.suggest_meal_completion",
+        new_callable=AsyncMock,
+        return_value=mock_completion_result,
+    ):
+        first_res = await client.post("/api/v1/meals/complete-day", headers=headers)
+    assert first_res.status_code == 200
+    assert len(first_res.json()["suggestions"]) == 2
+
+    second_res = await client.post("/api/v1/meals/complete-day", headers=headers)
+    assert second_res.status_code == 403
+    assert second_res.json()["detail"]["code"] == "FEATURE_LOCKED_PRO"
+    assert second_res.json()["detail"]["feature"] == "complete_day"
+
+
+@pytest.mark.asyncio
+async def test_day_review_returns_locked_teaser_for_free_user_without_calling_ai(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    headers = {"Authorization": "Bearer mock_token_day_review_free", "Accept-Language": "it"}
+    profile = await client.get("/api/v1/users/me", headers=headers)
+    user_id = profile.json()["id"]
+
+    meal = Meal(
+        user_id=user_id,
+        source_type="text",
+        original_input="pasta e pollo",
+        meal_name="Pasta e pollo",
+        meal_category="lunch",
+        estimated_calories=620,
+        confirmed_calories=620,
+        total_protein_g=42,
+        total_carbs_g=70,
+        total_fat_g=18,
+        created_at=dt.datetime.now(dt.UTC),
+    )
+    db_session.add(meal)
+    await db_session.commit()
+
+    with patch(
+        "app.api.v1.routes.meal_completion.AICalorieEstimationService.review_day",
+        new_callable=AsyncMock,
+    ) as mock_review:
+        response = await client.get("/api/v1/meals/review/day", headers=headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["is_locked"] is True
+    assert body["meal_count"] == 1
+    assert body["consumed_calories"] == 620
+    assert body["headline"]
+    assert body["standout"]
+    mock_review.assert_not_called()

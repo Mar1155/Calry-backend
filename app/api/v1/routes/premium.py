@@ -65,7 +65,7 @@ async def get_ai_quota(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> AiQuotaResponse:
-    """Today's AI analysis allowance, so the app can show it before a scan."""
+    """Weekly AI analysis allowance & free feature tastes, so the app can show them upfront."""
     quota = await get_ai_quota_status(current_user, db)
     return AiQuotaResponse(
         unlimited=quota.unlimited,
@@ -73,6 +73,9 @@ async def get_ai_quota(
         used=quota.used,
         remaining=quota.remaining,
         reset_at=quota.reset_at,
+        period=quota.period,
+        free_complete_day_available=quota.free_complete_day_available,
+        free_menu_scan_available=quota.free_menu_scan_available,
     )
 
 

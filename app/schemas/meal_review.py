@@ -47,3 +47,4 @@ class DayReviewResponse(BaseModel):
     tomorrow_tip: str | None = None
     coverage_note: str
     meals: list[DayReviewMeal]
+    is_locked: bool = False

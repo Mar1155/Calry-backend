@@ -22,11 +22,13 @@ from app.db.session import SessionLocal
 from app.dependencies.auth import get_current_user
 from app.dependencies.db import get_db
 from app.dependencies.premium import (
+    TASTE_MENU_SCAN_SOURCE,
     check_and_consume_ai_credit,
     ensure_history_date_access,
     ensure_pro_feature,
     free_history_cutoff,
     has_premium_access,
+    has_recent_free_taste,
     new_ai_request_key,
     refund_ai_credit,
 )
@@ -469,6 +471,9 @@ async def log_meal_via_text(
     if existing is not None:
         return existing
 
+    request_key = payload.client_request_id or new_ai_request_key()
+    await check_and_consume_ai_credit(current_user, db, source_type="text", request_key=request_key)
+
     ai_service = AICalorieEstimationService(db)
 
     # 1. Build user context
@@ -479,12 +484,18 @@ async def log_meal_via_text(
     )
 
     # 2. Fetch calorie estimation from AI Orchestrator
-    estimation = await ai_service.estimate_from_text(
-        text=payload.text,
-        user_context=user_context,
-        user_id=current_user.id,
-        additional_context=payload.additional_context,
-    )
+    try:
+        estimation = await ai_service.estimate_from_text(
+            text=payload.text,
+            user_context=user_context,
+            user_id=current_user.id,
+            additional_context=payload.additional_context,
+        )
+    except Exception:
+        user_id = current_user.id
+        await db.rollback()
+        await refund_ai_credit(db, user_id, request_key)
+        raise
 
     # 3. Build and commit the entities
     meal = await _process_and_save_meal(
@@ -579,8 +590,11 @@ async def log_meal_from_menu_order(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> Meal:
-    """Logs an ordered menu dish as an unconfirmed pending meal (CueBite Pro)."""
-    await ensure_pro_feature(current_user, db, "menu_scan")
+    """Logs an ordered menu dish as an unconfirmed pending meal (CueBite Pro or 1 free taste)."""
+    if not await has_premium_access(current_user, db) and not await has_recent_free_taste(
+        db, current_user.id, TASTE_MENU_SCAN_SOURCE
+    ):
+        await ensure_pro_feature(current_user, db, "menu_scan")
     existing = await _find_existing_by_request_id(db, current_user.id, payload.client_request_id)
     if existing is not None:
         return existing
@@ -947,7 +961,7 @@ InlineWork = Callable[[AsyncSession], AsyncIterator[dict]]
 
 
 async def _text_analysis_events(
-    db: AsyncSession, user: User, payload: MealCreateText, locale: str
+    db: AsyncSession, user: User, payload: MealCreateText, locale: str, request_key: str | None = None
 ) -> AsyncIterator[dict]:
     """status -> meal_name -> item* -> done (or a single error event)."""
     try:
@@ -990,7 +1004,12 @@ async def _text_analysis_events(
         yield protocol.done(_serialize_meal(meal))
     except Exception:  # noqa: BLE001 — surface as a protocol error, never a 500 mid-stream
         logger.exception("Text meal stream failed")
+        user_id = user.id
         await db.rollback()
+        try:
+            await refund_ai_credit(db, user_id, request_key)
+        except Exception:  # noqa: BLE001 — a failed refund must not hide the error event
+            logger.exception("event=ai_credit_refund_failed user_id=%s", user_id)
         yield protocol.error("stream_failed", "AI inference failed. Please try again.")
 
 
@@ -1172,6 +1191,7 @@ async def _durable_inline_stream(user: User, client_request_id: str | None, work
 async def stream_log_meal_via_text(
     payload: MealCreateText,
     current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
     accept_language: str | None = Header(default="en"),
 ) -> StreamingResponse:
     """Streams a text meal analysis as NDJSON: status -> meal_name -> item* -> done.
@@ -1180,13 +1200,19 @@ async def stream_log_meal_via_text(
     written to the DB once the full estimate is validated. The analysis keeps
     running if the client disconnects; reconnecting with the same
     client_request_id resumes the stream.
+
+    The free-tier quota is checked before streaming starts, so an exhausted
+    quota is a plain HTTP 403 rather than an in-stream error.
     """
     locale = _primary_locale(accept_language)
+    request_key = payload.client_request_id or new_ai_request_key()
+    if await _find_existing_by_request_id(db, current_user.id, payload.client_request_id) is None:
+        await check_and_consume_ai_credit(current_user, db, source_type="text", request_key=request_key)
     return StreamingResponse(
         _durable_inline_stream(
             current_user,
             payload.client_request_id,
-            lambda db: _text_analysis_events(db, current_user, payload, locale),
+            lambda db: _text_analysis_events(db, current_user, payload, locale, request_key),
         ),
         media_type=protocol.NDJSON_MEDIA_TYPE,
         headers=_STREAM_HEADERS,

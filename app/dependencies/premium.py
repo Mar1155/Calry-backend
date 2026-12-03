@@ -1,6 +1,8 @@
 import datetime as dt
 import logging
 import uuid
+from collections.abc import Mapping
+from contextvars import ContextVar, Token
 from dataclasses import dataclass
 
 from fastapi import Depends, HTTPException, status
@@ -17,10 +19,43 @@ from app.services.premium_service import PremiumService
 from app.services.revenuecat_service import RevenueCatAPIError
 
 FREE_HISTORY_DAYS = 7
-# AI meal analyses (photo and voice) a free account may start per UTC day.
-# Text analysis and manual edits are not counted.
-FREE_DAILY_AI_CREDITS = 3
+# AI meal analyses (text, photo, and voice) a free account may start per UTC week
+# (Monday 00:00 UTC reset). Barcode scans and saved/recent meals are not counted.
+FREE_WEEKLY_AI_CREDITS = 5
+FREE_LEGACY_DAILY_AI_CREDITS = 3
 PRO_AI_CREDITS: int | None = None  # unlimited
+
+MEAL_AI_SOURCE_TYPES = ("text", "photo", "voice")
+LEGACY_MEAL_AI_SOURCE_TYPES = ("photo", "voice")
+TASTE_COMPLETE_DAY_SOURCE = "taste_complete_day"
+TASTE_MENU_SCAN_SOURCE = "taste_menu_scan"
+
+QUOTA_POLICY_HEADER = "X-Quota-Policy"
+WEEKLY_UNIFIED_QUOTA_POLICY = "weekly_unified"
+LEGACY_DAILY_QUOTA_POLICY = "legacy_daily"
+_current_quota_policy: ContextVar[str] = ContextVar("ai_quota_policy", default=WEEKLY_UNIFIED_QUOTA_POLICY)
+
+
+def resolve_quota_policy_from_headers(headers: Mapping[str, str]) -> str:
+    """Routes legacy mobile builds (sending X-App-Version without X-Quota-Policy)
+    to the legacy daily photo/voice quota until they upgrade."""
+    if (headers.get(QUOTA_POLICY_HEADER) or "").strip().lower() == WEEKLY_UNIFIED_QUOTA_POLICY:
+        return WEEKLY_UNIFIED_QUOTA_POLICY
+    if (headers.get("X-App-Version") or "").strip():
+        return LEGACY_DAILY_QUOTA_POLICY
+    return WEEKLY_UNIFIED_QUOTA_POLICY
+
+
+def set_quota_policy(policy: str) -> Token[str]:
+    return _current_quota_policy.set(policy)
+
+
+def reset_quota_policy(token: Token[str]) -> None:
+    _current_quota_policy.reset(token)
+
+
+def current_quota_policy() -> str:
+    return _current_quota_policy.get()
 
 AI_QUOTA_EXCEEDED = "AI_QUOTA_EXCEEDED"
 FEATURE_LOCKED_PRO = "FEATURE_LOCKED_PRO"
@@ -103,6 +138,9 @@ class AiQuotaStatus:
     used: int
     remaining: int | None
     reset_at: dt.datetime
+    period: str = "week"
+    free_complete_day_available: bool = False
+    free_menu_scan_available: bool = False
 
 
 def _ai_usage_today() -> dt.date:
@@ -111,15 +149,149 @@ def _ai_usage_today() -> dt.date:
     return dt.datetime.now(dt.UTC).date()
 
 
+def _ai_usage_week_bounds(today: dt.date) -> tuple[dt.date, dt.date]:
+    week_start = today - dt.timedelta(days=today.weekday())
+    return week_start, week_start + dt.timedelta(days=7)
+
+
 def _ai_quota_reset_at(today: dt.date) -> dt.datetime:
-    return dt.datetime.combine(today + dt.timedelta(days=1), dt.time.min, tzinfo=dt.UTC)
+    _, next_week_start = _ai_usage_week_bounds(today)
+    return dt.datetime.combine(next_week_start, dt.time.min, tzinfo=dt.UTC)
 
 
 async def _ai_credits_used(db: AsyncSession, user_id: int, today: dt.date) -> int:
+    week_start, next_week_start = _ai_usage_week_bounds(today)
+    result = await db.execute(
+        select(func.count(UserAiUsage.id)).where(
+            UserAiUsage.user_id == user_id,
+            UserAiUsage.usage_date >= week_start,
+            UserAiUsage.usage_date < next_week_start,
+            UserAiUsage.source_type.in_(MEAL_AI_SOURCE_TYPES),
+        )
+    )
+    return int(result.scalar_one())
+
+
+async def has_used_free_taste(db: AsyncSession, user_id: int, source_type: str) -> bool:
+    existing = await db.execute(
+        select(UserAiUsage.id).where(
+            UserAiUsage.user_id == user_id,
+            UserAiUsage.source_type == source_type,
+        ).limit(1)
+    )
+    return existing.scalar_one_or_none() is not None
+
+
+async def has_recent_free_taste(
+    db: AsyncSession,
+    user_id: int,
+    source_type: str,
+    within: dt.timedelta = dt.timedelta(hours=24),
+) -> bool:
+    result = await db.execute(
+        select(UserAiUsage.created_at)
+        .where(
+            UserAiUsage.user_id == user_id,
+            UserAiUsage.source_type == source_type,
+        )
+        .order_by(UserAiUsage.created_at.desc())
+        .limit(1)
+    )
+    created_at = result.scalar_one_or_none()
+    if created_at is None:
+        return False
+    normalized = created_at.replace(tzinfo=dt.UTC) if created_at.tzinfo is None else created_at.astimezone(dt.UTC)
+    return (dt.datetime.now(dt.UTC) - normalized) <= within
+
+
+async def ensure_pro_or_free_taste_preview(
+    user: User,
+    db: AsyncSession,
+    *,
+    feature: str,
+    source_type: str,
+) -> bool:
+    """Returns True for Pro, False if the user still has their one-time free taste.
+
+    Raises 403 FEATURE_LOCKED_PRO if the free taste was already used and the
+    user is still not Pro after re-verifying with RevenueCat.
+    """
+    if await has_premium_access(user, db):
+        return True
+    if not await has_used_free_taste(db, user.id, source_type):
+        return False
+    if await has_verified_premium_access(user, db):
+        return True
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail={
+            "error": FEATURE_LOCKED_PRO,
+            "code": FEATURE_LOCKED_PRO,
+            "feature": feature,
+            "message": "CueBite Pro is required for this feature.",
+        },
+    )
+
+
+async def check_and_consume_free_taste(
+    user: User,
+    db: AsyncSession,
+    *,
+    feature: str,
+    source_type: str,
+) -> str | None:
+    """Consumes the user's one-time free taste for a Pro feature, returning its
+    refund key, or returns None for Pro users. Raises 403 once already used."""
+    if await has_premium_access(user, db):
+        return None
+    if await has_used_free_taste(db, user.id, source_type):
+        if await has_verified_premium_access(user, db):
+            return None
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "error": FEATURE_LOCKED_PRO,
+                "code": FEATURE_LOCKED_PRO,
+                "feature": feature,
+                "message": "CueBite Pro is required for this feature.",
+            },
+        )
+    try:
+        async with db.begin_nested():
+            db.add(
+                UserAiUsage(
+                    user_id=user.id,
+                    usage_date=_ai_usage_today(),
+                    source_type=source_type,
+                    request_key=source_type,
+                )
+            )
+    except IntegrityError:
+        if await has_verified_premium_access(user, db):
+            return None
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "error": FEATURE_LOCKED_PRO,
+                "code": FEATURE_LOCKED_PRO,
+                "feature": feature,
+                "message": "CueBite Pro is required for this feature.",
+            },
+        )
+    await db.commit()
+    return source_type
+
+
+def _ai_daily_reset_at(today: dt.date) -> dt.datetime:
+    return dt.datetime.combine(today + dt.timedelta(days=1), dt.time.min, tzinfo=dt.UTC)
+
+
+async def _ai_daily_credits_used(db: AsyncSession, user_id: int, today: dt.date) -> int:
     result = await db.execute(
         select(func.count(UserAiUsage.id)).where(
             UserAiUsage.user_id == user_id,
             UserAiUsage.usage_date == today,
+            UserAiUsage.source_type.in_(LEGACY_MEAL_AI_SOURCE_TYPES),
         )
     )
     return int(result.scalar_one())
@@ -127,16 +299,53 @@ async def _ai_credits_used(db: AsyncSession, user_id: int, today: dt.date) -> in
 
 async def get_ai_quota_status(user: User, db: AsyncSession) -> AiQuotaStatus:
     today = _ai_usage_today()
+    if current_quota_policy() == LEGACY_DAILY_QUOTA_POLICY:
+        reset_at = _ai_daily_reset_at(today)
+        used = await _ai_daily_credits_used(db, user.id, today)
+        if await has_premium_access(user, db):
+            return AiQuotaStatus(
+                unlimited=True,
+                limit=PRO_AI_CREDITS,
+                used=used,
+                remaining=None,
+                reset_at=reset_at,
+                period="day",
+                free_complete_day_available=False,
+                free_menu_scan_available=False,
+            )
+        return AiQuotaStatus(
+            unlimited=False,
+            limit=FREE_LEGACY_DAILY_AI_CREDITS,
+            used=used,
+            remaining=max(FREE_LEGACY_DAILY_AI_CREDITS - used, 0),
+            reset_at=reset_at,
+            period="day",
+            free_complete_day_available=False,
+            free_menu_scan_available=False,
+        )
+
     reset_at = _ai_quota_reset_at(today)
     used = await _ai_credits_used(db, user.id, today)
     if await has_premium_access(user, db):
-        return AiQuotaStatus(unlimited=True, limit=PRO_AI_CREDITS, used=used, remaining=None, reset_at=reset_at)
+        return AiQuotaStatus(
+            unlimited=True,
+            limit=PRO_AI_CREDITS,
+            used=used,
+            remaining=None,
+            reset_at=reset_at,
+            period="week",
+            free_complete_day_available=False,
+            free_menu_scan_available=False,
+        )
     return AiQuotaStatus(
         unlimited=False,
-        limit=FREE_DAILY_AI_CREDITS,
+        limit=FREE_WEEKLY_AI_CREDITS,
         used=used,
-        remaining=max(FREE_DAILY_AI_CREDITS - used, 0),
+        remaining=max(FREE_WEEKLY_AI_CREDITS - used, 0),
         reset_at=reset_at,
+        period="week",
+        free_complete_day_available=not await has_used_free_taste(db, user.id, TASTE_COMPLETE_DAY_SOURCE),
+        free_menu_scan_available=not await has_used_free_taste(db, user.id, TASTE_MENU_SCAN_SOURCE),
     )
 
 
@@ -161,6 +370,10 @@ async def check_and_consume_ai_credit(
     if await has_premium_access(user, db):
         return True
 
+    legacy_daily = current_quota_policy() == LEGACY_DAILY_QUOTA_POLICY
+    if legacy_daily and source_type == "text":
+        return True
+
     existing = await db.execute(
         select(UserAiUsage.id).where(UserAiUsage.user_id == user.id, UserAiUsage.request_key == request_key)
     )
@@ -168,23 +381,42 @@ async def check_and_consume_ai_credit(
         return True
 
     today = _ai_usage_today()
-    used = await _ai_credits_used(db, user.id, today)
-    if used >= FREE_DAILY_AI_CREDITS:
-        # A purchase made seconds ago on the paywall may not have reached us
-        # through the webhook yet.
-        if await has_verified_premium_access(user, db):
-            return True
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "error": AI_QUOTA_EXCEEDED,
-                "code": AI_QUOTA_EXCEEDED,
-                "limit": FREE_DAILY_AI_CREDITS,
-                "remaining": 0,
-                "reset_at": _ai_quota_reset_at(today).isoformat(),
-                "message": "Daily free AI analyses used up.",
-            },
-        )
+    if legacy_daily:
+        used = await _ai_daily_credits_used(db, user.id, today)
+        if used >= FREE_LEGACY_DAILY_AI_CREDITS:
+            if await has_verified_premium_access(user, db):
+                return True
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "error": AI_QUOTA_EXCEEDED,
+                    "code": AI_QUOTA_EXCEEDED,
+                    "period": "day",
+                    "limit": FREE_LEGACY_DAILY_AI_CREDITS,
+                    "remaining": 0,
+                    "reset_at": _ai_daily_reset_at(today).isoformat(),
+                    "message": "Daily free AI analyses used up.",
+                },
+            )
+    else:
+        used = await _ai_credits_used(db, user.id, today)
+        if used >= FREE_WEEKLY_AI_CREDITS:
+            # A purchase made seconds ago on the paywall may not have reached us
+            # through the webhook yet.
+            if await has_verified_premium_access(user, db):
+                return True
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "error": AI_QUOTA_EXCEEDED,
+                    "code": AI_QUOTA_EXCEEDED,
+                    "period": "week",
+                    "limit": FREE_WEEKLY_AI_CREDITS,
+                    "remaining": 0,
+                    "reset_at": _ai_quota_reset_at(today).isoformat(),
+                    "message": "Weekly free AI analyses used up.",
+                },
+            )
 
     try:
         async with db.begin_nested():

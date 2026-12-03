@@ -13,7 +13,15 @@ from app.ai.services.menu_url_loader import MenuUrlError, fetch_digital_menu
 from app.core.client_time import client_today
 from app.dependencies.auth import get_current_user
 from app.dependencies.db import get_db
-from app.dependencies.premium import ensure_pro_feature, require_premium_user
+from app.dependencies.premium import (
+    TASTE_COMPLETE_DAY_SOURCE,
+    TASTE_MENU_SCAN_SOURCE,
+    check_and_consume_free_taste,
+    ensure_pro_or_free_taste_preview,
+    has_verified_premium_access,
+    refund_ai_credit,
+    require_premium_user,
+)
 from app.models.user import User
 from app.repositories.food_memory import FoodMemoryRepository
 from app.repositories.meal import MealRepository
@@ -276,7 +284,7 @@ def _meal_macros(meals: list) -> tuple[dict[str, float], bool, str | None]:
 
 @router.get("/review/day", response_model=DayReviewResponse)
 async def review_day(
-    current_user: User = Depends(require_premium_user),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     accept_language: str | None = Header(default="en"),
 ) -> DayReviewResponse:
@@ -318,41 +326,43 @@ async def review_day(
     fallback_tip = copy["tip"]
     coverage_note = copy["coverage"]
 
+    is_pro = await has_verified_premium_access(current_user, db)
     headline, standout, balance_note, tip = fallback_headline, fallback_standout, fallback_balance, fallback_tip
-    try:
-        user_context = await _build_user_context(db, current_user, accept_language)
-        target_protein, target_carbs, target_fat = _macro_targets(current_user)
-        ai_service = AICalorieEstimationService(db)
-        ai_result = await ai_service.review_day(
-            DayReviewRequest(
-                meals=[
-                    DayReviewMealFact(
-                        name=meal.meal_name or category_labels.get(meal.meal_category, meal.meal_category),
-                        category=meal.meal_category,
-                        calories=meal.confirmed_calories or 0,
-                    )
-                    for meal in meals
-                ],
-                consumed_calories=summary.consumed_calories,
-                daily_goal=current_user.daily_calorie_goal,
-                remaining_calories=summary.remaining_calories,
-                protein_g=macros["protein"] if known_macros else None,
-                carbs_g=macros["carbohydrates"] if known_macros else None,
-                fat_g=macros["fat"] if known_macros else None,
-                target_protein_g=target_protein,
-                target_carbs_g=target_carbs,
-                target_fat_g=target_fat,
-            ),
-            user_context=user_context,
-            locale=lang,
-            user_id=current_user.id,
-        )
-        headline = ai_result.headline or fallback_headline
-        standout = ai_result.standout or fallback_standout
-        balance_note = ai_result.balance_note or fallback_balance
-        tip = ai_result.tomorrow_tip if ai_result.tomorrow_tip is not None else fallback_tip
-    except Exception as e:
-        logger.warning("AI day review failed, using deterministic fallback: %s", e)
+    if is_pro:
+        try:
+            user_context = await _build_user_context(db, current_user, accept_language)
+            target_protein, target_carbs, target_fat = _macro_targets(current_user)
+            ai_service = AICalorieEstimationService(db)
+            ai_result = await ai_service.review_day(
+                DayReviewRequest(
+                    meals=[
+                        DayReviewMealFact(
+                            name=meal.meal_name or category_labels.get(meal.meal_category, meal.meal_category),
+                            category=meal.meal_category,
+                            calories=meal.confirmed_calories or 0,
+                        )
+                        for meal in meals
+                    ],
+                    consumed_calories=summary.consumed_calories,
+                    daily_goal=current_user.daily_calorie_goal,
+                    remaining_calories=summary.remaining_calories,
+                    protein_g=macros["protein"] if known_macros else None,
+                    carbs_g=macros["carbohydrates"] if known_macros else None,
+                    fat_g=macros["fat"] if known_macros else None,
+                    target_protein_g=target_protein,
+                    target_carbs_g=target_carbs,
+                    target_fat_g=target_fat,
+                ),
+                user_context=user_context,
+                locale=lang,
+                user_id=current_user.id,
+            )
+            headline = ai_result.headline or fallback_headline
+            standout = ai_result.standout or fallback_standout
+            balance_note = ai_result.balance_note or fallback_balance
+            tip = ai_result.tomorrow_tip if ai_result.tomorrow_tip is not None else fallback_tip
+        except Exception as e:
+            logger.warning("AI day review failed, using deterministic fallback: %s", e)
 
     return DayReviewResponse(
         date=today.isoformat(),
@@ -369,6 +379,7 @@ async def review_day(
         balance_note=balance_note,
         tomorrow_tip=tip,
         coverage_note=coverage_note,
+        is_locked=not is_pro,
         meals=[
             DayReviewMeal(
                 name=meal.meal_name or category_labels.get(meal.meal_category, meal.meal_category),
@@ -581,11 +592,17 @@ async def _build_user_context(db: AsyncSession, user: User, locale: str | None =
 @router.post("/complete-day", response_model=MealCompletionResponse)
 async def suggest_daily_completion(
     preferences: MealCompletionPreferences | None = Body(default=None),
-    current_user: User = Depends(require_premium_user),
+    current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     accept_language: str | None = Header(default="en"),
 ) -> MealCompletionResponse:
     """Suggests meals/recipes to complete the remaining calorie target for today."""
+    await ensure_pro_or_free_taste_preview(
+        current_user,
+        db,
+        feature="complete_day",
+        source_type=TASTE_COMPLETE_DAY_SOURCE,
+    )
     today = client_today()
     preferences = preferences or MealCompletionPreferences()
 
@@ -649,34 +666,47 @@ async def suggest_daily_completion(
         available_ingredients=[item.strip() for item in preferences.available_ingredients if item.strip()],
     )
 
-    # 5. Call AI service for suggestions
-    ai_service = AICalorieEstimationService(db)
-    ai_result = await ai_service.suggest_meal_completion(
-        completion_req=completion_req,
-        user_context=user_context,
-        user_id=current_user.id,
+    # 5. Consume one-time free taste (if free) and call AI service for suggestions
+    taste_key = await check_and_consume_free_taste(
+        current_user,
+        db,
+        feature="complete_day",
+        source_type=TASTE_COMPLETE_DAY_SOURCE,
     )
+    user_id = current_user.id
+    try:
+        ai_service = AICalorieEstimationService(db)
+        ai_result = await ai_service.suggest_meal_completion(
+            completion_req=completion_req,
+            user_context=user_context,
+            user_id=user_id,
+        )
 
-    valid_suggestions = [
-        suggestion
-        for suggestion in ai_result.suggestions
-        if suggestion.meal_name.strip()
-        and suggestion.ingredients
-        and 0 < suggestion.estimated_calories <= summary.remaining_calories
-        and (preferences.meal_type is None or suggestion.meal_type == preferences.meal_type)
-        and (preferences.max_prep_minutes is None or suggestion.prep_time_minutes <= preferences.max_prep_minutes)
-        and (preferences.dietary_preference == "any" or preferences.dietary_preference in suggestion.dietary_tags)
-    ]
-    if not valid_suggestions:
-        logger.warning(
-            "Meal completion returned no usable suggestions for user_id=%s remaining=%s",
-            current_user.id,
-            summary.remaining_calories,
-        )
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Meal suggestions could not be prepared. Please try again.",
-        )
+        valid_suggestions = [
+            suggestion
+            for suggestion in ai_result.suggestions
+            if suggestion.meal_name.strip()
+            and suggestion.ingredients
+            and 0 < suggestion.estimated_calories <= summary.remaining_calories
+            and (preferences.meal_type is None or suggestion.meal_type == preferences.meal_type)
+            and (preferences.max_prep_minutes is None or suggestion.prep_time_minutes <= preferences.max_prep_minutes)
+            and (preferences.dietary_preference == "any" or preferences.dietary_preference in suggestion.dietary_tags)
+        ]
+        if not valid_suggestions:
+            logger.warning(
+                "Meal completion returned no usable suggestions for user_id=%s remaining=%s",
+                user_id,
+                summary.remaining_calories,
+            )
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="Meal suggestions could not be prepared. Please try again.",
+            )
+    except Exception:
+        if taste_key is not None:
+            await db.rollback()
+            await refund_ai_credit(db, user_id, taste_key)
+        raise
 
     # 6. Map validated alternatives to the response.
     return MealCompletionResponse(
@@ -736,8 +766,13 @@ async def extract_menu_categories(
     db: AsyncSession = Depends(get_db),
     accept_language: str | None = Header(default="en"),
 ) -> MenuCategoriesResponse:
-    """Extracts food/drink categories from menu photos or a digital menu URL (CueBite Pro)."""
-    await ensure_pro_feature(current_user, db, "menu_scan")
+    """Extracts food/drink categories from menu photos or a digital menu URL (CueBite Pro or 1 free taste)."""
+    await ensure_pro_or_free_taste_preview(
+        current_user,
+        db,
+        feature="menu_scan",
+        source_type=TASTE_MENU_SCAN_SOURCE,
+    )
     lang = _menu_lang(accept_language)
 
     resolved_url, menu_text, menu_data_uris = await _resolve_menu_url_content(payload.menu_url)
@@ -786,83 +821,94 @@ async def scan_menu_and_recommend(
     db: AsyncSession = Depends(get_db),
     accept_language: str | None = Header(default="en"),
 ) -> MenuScanResponse:
-    """Reads menu photos or a digital menu URL and recommends 3 personalized dish options (CueBite Pro)."""
-    await ensure_pro_feature(current_user, db, "menu_scan")
-
-    today = client_today()
-    lang = _menu_lang(accept_language)
-    resolved_url, menu_text, menu_data_uris = await _resolve_menu_url_content(payload.menu_url)
-
-    summary = await SummaryService(db).sync_daily_summary(current_user.id, today)
-    meals = await MealRepository(db).get_user_meals_on_date(current_user.id, today)
-
-    consumed_protein = sum(m.total_protein_g or 0.0 for m in meals)
-    consumed_carbs = sum(m.total_carbs_g or 0.0 for m in meals)
-    consumed_fat = sum(m.total_fat_g or 0.0 for m in meals)
-    meals_eaten_today = [m.meal_name for m in meals if m.meal_name]
-    target_protein, target_carbs, target_fat = _macro_targets(current_user)
-
-    favorite_and_regular_foods: list[str] = []
-    seen_foods: set[str] = set()
-    try:
-        recents = await FoodMemoryRepository(db).get_recents(current_user.id, limit=10)
-        for mem in recents:
-            name = (mem.display_name or "").strip()
-            if name and name.lower() not in seen_foods:
-                seen_foods.add(name.lower())
-                favorite_and_regular_foods.append(name)
-    except Exception as exc:
-        logger.warning("Could not load food memory recents for menu scan: %s", exc)
-
-    try:
-        from app.memory.service import MemoryQueryService
-
-        hints = await MemoryQueryService(db).get_estimation_hints(current_user.id)
-        for hint in hints.preference_hints:
-            name = (hint.display_name or "").strip()
-            if name and name.lower() not in seen_foods:
-                seen_foods.add(name.lower())
-                favorite_and_regular_foods.append(name)
-    except Exception as exc:
-        logger.warning("Could not load preference hints for menu scan: %s", exc)
-
-    user_context = await _build_user_context(db, current_user, lang)
-    menu_req = MenuScanAIRequest(
-        image_urls=payload.image_urls,
-        menu_url=resolved_url or payload.menu_url,
-        menu_text=menu_text,
-        menu_data_uris=menu_data_uris,
-        selected_categories=payload.selected_categories,
-        user_note=payload.user_note,
-        requested_meal_type=payload.meal_type,
-        remaining_calories=summary.remaining_calories,
-        consumed_calories=summary.consumed_calories,
-        daily_goal=current_user.daily_calorie_goal,
-        consumed_protein_g=consumed_protein,
-        consumed_carbs_g=consumed_carbs,
-        consumed_fat_g=consumed_fat,
-        target_protein_g=target_protein,
-        target_carbs_g=target_carbs,
-        target_fat_g=target_fat,
-        meals_eaten_today=meals_eaten_today,
-        favorite_and_regular_foods=favorite_and_regular_foods[:12],
+    """Reads menu photos or a digital menu URL and recommends 3 personalized dish options (CueBite Pro or 1 free taste)."""
+    taste_key = await check_and_consume_free_taste(
+        current_user,
+        db,
+        feature="menu_scan",
+        source_type=TASTE_MENU_SCAN_SOURCE,
     )
+    user_id = current_user.id
+    try:
+        today = client_today()
+        lang = _menu_lang(accept_language)
+        resolved_url, menu_text, menu_data_uris = await _resolve_menu_url_content(payload.menu_url)
 
-    ai_service = AICalorieEstimationService(db)
-    ai_result = await ai_service.scan_menu(
-        menu_req=menu_req,
-        user_context=user_context,
-        user_id=current_user.id,
-    )
+        summary = await SummaryService(db).sync_daily_summary(user_id, today)
+        meals = await MealRepository(db).get_user_meals_on_date(user_id, today)
 
-    if not ai_result.is_menu or not ai_result.suggestions:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail={
-                "code": "MENU_UNREADABLE",
-                "message": "We couldn't read a menu from these photos. Try a clearer shot of the dishes.",
-            },
+        consumed_protein = sum(m.total_protein_g or 0.0 for m in meals)
+        consumed_carbs = sum(m.total_carbs_g or 0.0 for m in meals)
+        consumed_fat = sum(m.total_fat_g or 0.0 for m in meals)
+        meals_eaten_today = [m.meal_name for m in meals if m.meal_name]
+        target_protein, target_carbs, target_fat = _macro_targets(current_user)
+
+        favorite_and_regular_foods: list[str] = []
+        seen_foods: set[str] = set()
+        try:
+            recents = await FoodMemoryRepository(db).get_recents(user_id, limit=10)
+            for mem in recents:
+                name = (mem.display_name or "").strip()
+                if name and name.lower() not in seen_foods:
+                    seen_foods.add(name.lower())
+                    favorite_and_regular_foods.append(name)
+        except Exception as exc:
+            logger.warning("Could not load food memory recents for menu scan: %s", exc)
+
+        try:
+            from app.memory.service import MemoryQueryService
+
+            hints = await MemoryQueryService(db).get_estimation_hints(user_id)
+            for hint in hints.preference_hints:
+                name = (hint.display_name or "").strip()
+                if name and name.lower() not in seen_foods:
+                    seen_foods.add(name.lower())
+                    favorite_and_regular_foods.append(name)
+        except Exception as exc:
+            logger.warning("Could not load preference hints for menu scan: %s", exc)
+
+        user_context = await _build_user_context(db, current_user, lang)
+        menu_req = MenuScanAIRequest(
+            image_urls=payload.image_urls,
+            menu_url=resolved_url or payload.menu_url,
+            menu_text=menu_text,
+            menu_data_uris=menu_data_uris,
+            selected_categories=payload.selected_categories,
+            user_note=payload.user_note,
+            requested_meal_type=payload.meal_type,
+            remaining_calories=summary.remaining_calories,
+            consumed_calories=summary.consumed_calories,
+            daily_goal=current_user.daily_calorie_goal,
+            consumed_protein_g=consumed_protein,
+            consumed_carbs_g=consumed_carbs,
+            consumed_fat_g=consumed_fat,
+            target_protein_g=target_protein,
+            target_carbs_g=target_carbs,
+            target_fat_g=target_fat,
+            meals_eaten_today=meals_eaten_today,
+            favorite_and_regular_foods=favorite_and_regular_foods[:12],
         )
+
+        ai_service = AICalorieEstimationService(db)
+        ai_result = await ai_service.scan_menu(
+            menu_req=menu_req,
+            user_context=user_context,
+            user_id=user_id,
+        )
+
+        if not ai_result.is_menu or not ai_result.suggestions:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail={
+                    "code": "MENU_UNREADABLE",
+                    "message": "We couldn't read a menu from these photos. Try a clearer shot of the dishes.",
+                },
+            )
+    except Exception:
+        if taste_key is not None:
+            await db.rollback()
+            await refund_ai_credit(db, user_id, taste_key)
+        raise
 
     return MenuScanResponse(
         suggestions=[

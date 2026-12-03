@@ -164,18 +164,10 @@ def _sample_menu_result() -> MenuScanAIResult:
 
 
 @pytest.mark.asyncio
-async def test_menu_scan_and_order_require_pro(client: AsyncClient) -> None:
+async def test_menu_scan_and_order_require_pro_after_one_free_taste(client: AsyncClient) -> None:
     headers, _ = await _create_user(client, "menu_free", pro=False)
 
-    scan_res = await client.post(
-        "/api/v1/meals/menu-scan",
-        headers=headers,
-        json={"image_urls": ["/static/uploads/menu1.jpg"]},
-    )
-    assert scan_res.status_code == 403
-    assert scan_res.json()["detail"]["code"] == "FEATURE_LOCKED_PRO"
-    assert scan_res.json()["detail"]["feature"] == "menu_scan"
-
+    # Without an active menu scan taste, /menu-order is locked.
     order_res = await client.post(
         "/api/v1/meals/menu-order",
         headers=headers,
@@ -194,6 +186,76 @@ async def test_menu_scan_and_order_require_pro(client: AsyncClient) -> None:
     )
     assert order_res.status_code == 403
     assert order_res.json()["detail"]["code"] == "FEATURE_LOCKED_PRO"
+
+    # First menu-categories + menu-scan + menu-order succeeds as a one-time free taste.
+    categories_res_data = MenuCategoriesAIResult(
+        is_menu=True,
+        restaurant_name="Osteria",
+        categories=[MenuCategoryAIItem(id="secondi", name="Secondi", dish_count=2, sample_dishes=["Orata ai ferri"])],
+        model_name="gemini-2.5-flash",
+        prompt_version="menu_categories_v1",
+        latency_ms=100,
+    )
+    with patch(
+        "app.api.v1.routes.meal_completion.AICalorieEstimationService.extract_menu_categories",
+        new_callable=AsyncMock,
+        return_value=categories_res_data,
+    ):
+        cat_res = await client.post(
+            "/api/v1/meals/menu-categories",
+            headers=headers,
+            json={"image_urls": ["/static/uploads/menu1.jpg"]},
+        )
+    assert cat_res.status_code == 200
+
+    with patch(
+        "app.api.v1.routes.meal_completion.AICalorieEstimationService.scan_menu",
+        new_callable=AsyncMock,
+        return_value=_sample_menu_result(),
+    ):
+        first_scan = await client.post(
+            "/api/v1/meals/menu-scan",
+            headers=headers,
+            json={"image_urls": ["/static/uploads/menu1.jpg"]},
+        )
+    assert first_scan.status_code == 200
+
+    order_after_taste = await client.post(
+        "/api/v1/meals/menu-order",
+        headers=headers,
+        json={
+            "meal_name": "Orata ai ferri",
+            "meal_category": "dinner",
+            "items": [
+                {
+                    "name": "Orata",
+                    "quantity_estimate": "200 g",
+                    "weight_grams": 200,
+                    "calories_per_100g": 165.0,
+                }
+            ],
+        },
+    )
+    assert order_after_taste.status_code == 201
+
+    # Second scan is locked behind Pro.
+    second_cat = await client.post(
+        "/api/v1/meals/menu-categories",
+        headers=headers,
+        json={"image_urls": ["/static/uploads/menu1.jpg"]},
+    )
+    assert second_cat.status_code == 403
+    assert second_cat.json()["detail"]["code"] == "FEATURE_LOCKED_PRO"
+    assert second_cat.json()["detail"]["feature"] == "menu_scan"
+
+    second_scan = await client.post(
+        "/api/v1/meals/menu-scan",
+        headers=headers,
+        json={"image_urls": ["/static/uploads/menu1.jpg"]},
+    )
+    assert second_scan.status_code == 403
+    assert second_scan.json()["detail"]["code"] == "FEATURE_LOCKED_PRO"
+    assert second_scan.json()["detail"]["feature"] == "menu_scan"
 
 
 @pytest.mark.asyncio

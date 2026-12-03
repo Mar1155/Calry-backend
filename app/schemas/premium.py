@@ -30,10 +30,13 @@ class PromoCodeRedeemResponse(PremiumStatusResponse):
 
 
 class AiQuotaResponse(BaseModel):
-    """Today's free AI analyses (photo and voice). ``unlimited`` for Pro."""
+    """This week's free AI analyses (text, photo, voice) plus one-time tastes. ``unlimited`` for Pro."""
 
     unlimited: bool
     limit: int | None = None
     used: int
     remaining: int | None = None
     reset_at: dt.datetime
+    period: str = "week"
+    free_complete_day_available: bool = False
+    free_menu_scan_available: bool = False

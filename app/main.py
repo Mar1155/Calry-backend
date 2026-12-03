@@ -34,6 +34,7 @@ from app.api.v1.routes.weight import router as weight_router
 from app.core.config import settings
 from app.core.exceptions import CalryException
 from app.dependencies.app_version import enforce_min_app_version
+from app.dependencies.premium import reset_quota_policy, resolve_quota_policy_from_headers, set_quota_policy
 from app.core.logging import setup_logging
 from app.core.observability import capture_server_error, init_sentry
 
@@ -123,6 +124,7 @@ async def log_requests(request: Request, call_next):
     request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex
     request.state.request_id = request_id
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    policy_token = set_quota_policy(resolve_quota_policy_from_headers(request.headers))
 
     try:
         response = await call_next(request)
@@ -130,6 +132,7 @@ async def log_requests(request: Request, call_next):
         response.headers["X-Request-ID"] = request_id
         return response
     finally:
+        reset_quota_policy(policy_token)
         duration_ms = (time.perf_counter() - start_time) * 1000
         logger.info(
             "request method=%s path=%s status_code=%s duration_ms=%.2f",
