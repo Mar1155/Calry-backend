@@ -1,5 +1,5 @@
 """Ingredient image generation and cache (C29): one illustration per
-canonical ingredient name, generated via recraft/recraft-v4.1-flash on
+canonical ingredient name, generated via recraft/recraft-v4.1-flash-v2 on
 OpenRouter and reused by every later meal with the same ingredient."""
 import base64
 import json
@@ -359,8 +359,8 @@ async def test_translate_ingredient_name_raises_on_an_empty_name():
 async def test_generate_ingredient_image_decodes_a_data_uri():
     async def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
-        assert body["model"] == "recraft/recraft-v4.1-flash"
-        # Verified live: recraft/recraft-v4.1-flash 404s on OpenRouter the
+        assert body["model"] == "recraft/recraft-v4.1-flash-v2"
+        # Verified live: recraft/recraft-v4.1-flash-v2 404s on OpenRouter the
         # moment "text" is requested alongside "image" ("No endpoints found
         # that support the requested output modalities: image, text").
         assert body["modalities"] == ["image"]
@@ -382,7 +382,7 @@ async def test_generate_ingredient_image_decodes_a_data_uri():
 
     assert result.image_bytes == _PNG_1PX
     assert result.content_type == "image/png"
-    assert result.model_name == "recraft/recraft-v4.1-flash"
+    assert result.model_name == "recraft/recraft-v4.1-flash-v2"
     assert result.prompt_version == INGREDIENT_IMAGE_PROMPT_VERSION
 
 
@@ -451,7 +451,7 @@ def _result() -> IngredientImageResult:
     return IngredientImageResult(
         image_bytes=_PNG_1PX,
         content_type="image/png",
-        model_name="recraft/recraft-v4.1-flash",
+        model_name="recraft/recraft-v4.1-flash-v2",
         prompt_version=INGREDIENT_IMAGE_PROMPT_VERSION,
         latency_ms=42,
         token_usage={"prompt_tokens": 5},
@@ -466,7 +466,7 @@ async def test_get_or_generate_reuses_a_cached_image_without_calling_the_model(d
             canonical_key=canonical,
             display_name="Basilico",
             image_url="https://cdn.example/basilico.png",
-            model_name="recraft/recraft-v4.1-flash",
+            model_name="recraft/recraft-v4.1-flash-v2",
             prompt_version=INGREDIENT_IMAGE_PROMPT_VERSION,
         )
     )
@@ -515,7 +515,7 @@ async def test_get_or_generate_creates_and_uploads_on_a_cache_miss(db_session):
         )
     )
     assert log.success is True
-    assert log.model_name == "recraft/recraft-v4.1-flash"
+    assert log.model_name == "recraft/recraft-v4.1-flash-v2"
 
 
 @pytest.mark.asyncio

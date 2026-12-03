@@ -168,7 +168,7 @@ class Settings(BaseSettings):
     # the dedicated speech-to-text endpoint, then follows the text pipeline.
     OPENROUTER_TEXT_MODEL: str = "google/gemini-3.8-flash"
     OPENROUTER_IMAGE_MODEL: str = "google/gemini-3.8-flash"
-    OPENROUTER_TRANSCRIPTION_MODEL: str = "openai/whisper-large-v3"
+    OPENROUTER_TRANSCRIPTION_MODEL: str = "google/gemini-3.5-transcribe"
     AI_REQUEST_TIMEOUT_SECONDS: float = 30.0
     AI_MAX_RETRIES: int = 1
     # Keep structured food responses bounded, but leave enough headroom for a
@@ -206,7 +206,7 @@ class Settings(BaseSettings):
     # task after the meal is saved; never blocks meal logging, never affects
     # the calorie estimate.
     INGREDIENT_IMAGE_ENABLED: bool = True
-    OPENROUTER_INGREDIENT_IMAGE_MODEL: str = "recraft/recraft-v4.1-flash"
+    OPENROUTER_INGREDIENT_IMAGE_MODEL: str = "recraft/recraft-v4.1-flash-v2"
     INGREDIENT_IMAGE_TIMEOUT_SECONDS: float = 30.0
     INGREDIENT_IMAGE_MAX_RETRIES: int = 1
 

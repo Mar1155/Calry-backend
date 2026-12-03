@@ -1130,7 +1130,7 @@ class OpenRouterProvider(BaseAIProvider):
         payload = {
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
-            # Image-only, not ["image", "text"]: recraft/recraft-v4.1-flash is a
+            # Image-only, not ["image", "text"]: recraft/recraft-v4.1-flash-v2 is a
             # pure image-generation endpoint on OpenRouter and 404s ("No
             # endpoints found that support the requested output modalities:
             # image, text") the moment "text" is requested alongside it.

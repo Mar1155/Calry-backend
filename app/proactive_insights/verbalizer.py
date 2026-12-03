@@ -59,7 +59,7 @@ class ProactiveInsightVerbalizer:
                 },
             },
         }
-        text, _, _ = await self.provider._post_openrouter(
+        text, _, _, _ = await self.provider._post_openrouter(
             model=settings.PROACTIVE_INSIGHT_MODEL,
             system_prompt=PROACTIVE_INSIGHT_SYSTEM_PROMPT,
             messages=[{"role": "user", "content": json.dumps(payload, separators=(",", ":"))}],

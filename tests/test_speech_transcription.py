@@ -30,12 +30,16 @@ async def test_transcription_uses_dedicated_stt_endpoint_then_returns_text() -> 
             },
         )
 
+    from app.core.config import Settings
+
+    assert Settings(_env_file=None).OPENROUTER_TRANSCRIPTION_MODEL == "google/gemini-3.5-transcribe"
+
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     try:
         with (
             patch("app.ai.providers.openrouter.get_shared_client", return_value=client),
             patch.object(settings, "OPENROUTER_API_KEY", "test-key"),
-            patch.object(settings, "OPENROUTER_TRANSCRIPTION_MODEL", "openai/whisper-large-v3"),
+            patch.object(settings, "OPENROUTER_TRANSCRIPTION_MODEL", "google/gemini-3.5-transcribe"),
             patch.object(settings, "AI_MAX_RETRIES", 0),
         ):
             result = await OpenRouterProvider().transcribe_audio("https://example.com/recording.m4a?signature=123")
@@ -46,7 +50,7 @@ async def test_transcription_uses_dedicated_stt_endpoint_then_returns_text() -> 
     assert str(requests[1].url) == OPENROUTER_TRANSCRIPTIONS_URL
     payload = json.loads(requests[1].content)
     assert payload == {
-        "model": "openai/whisper-large-v3",
+        "model": "google/gemini-3.5-transcribe",
         "input_audio": {
             "data": base64.b64encode(b"audio bytes").decode("utf-8"),
             "format": "m4a",
@@ -54,7 +58,7 @@ async def test_transcription_uses_dedicated_stt_endpoint_then_returns_text() -> 
         "temperature": 0,
     }
     assert result.transcript == "Ho mangiato pasta al pomodoro"
-    assert result.model_name == "openai/whisper-large-v3"
+    assert result.model_name == "google/gemini-3.5-transcribe"
     assert result.token_usage == {
         "prompt_tokens": 12,
         "completion_tokens": 7,

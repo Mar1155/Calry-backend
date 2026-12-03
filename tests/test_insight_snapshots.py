@@ -299,7 +299,7 @@ async def test_malformed_llm_json_is_rejected_after_one_repair(monkeypatch) -> N
     async def malformed(**kwargs):
         nonlocal calls
         calls += 1
-        return "not-json", 1, {}
+        return "not-json", 1, {}, "stop"
 
     monkeypatch.setattr(provider, "_post_openrouter", malformed)
     pattern_input = {

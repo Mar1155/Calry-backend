@@ -133,6 +133,7 @@ async def test_llm_receives_verified_patterns_only(monkeypatch) -> None:
             ),
             1,
             None,
+            "stop",
         )
 
     monkeypatch.setattr(settings, "ENVIRONMENT", "development")

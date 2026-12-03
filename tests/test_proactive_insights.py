@@ -1102,3 +1102,54 @@ async def test_proactive_insight_push_uses_localized_title_and_revival_respects_
     assert await service.deliver(delivery.id, now=NOW) == {"status": "sent"}
     assert gateway.sent[0]["title"] == "Qualcosa che CueBite ha notato"
     assert gateway.sent[0]["body"] == "Il tuo ritmo del diario si sta stabilizzando."
+
+
+@pytest.mark.asyncio
+async def test_proactive_insight_verbalizer_unpacks_openrouter_response() -> None:
+    import json
+    from unittest.mock import patch
+
+    import httpx
+
+    from app.ai.providers.openrouter import OpenRouterProvider
+    from app.proactive_insights.verbalizer import ProactiveInsightVerbalizer
+
+    day = SimpleNamespace(date=TODAY, calories=1540, goal_calories=2000)
+    candidate = CandidateFactory.calorie_milestone(
+        user_id=1, source_trigger=DomainEvent.MEAL_CREATED.value, day=day, now=NOW
+    )
+    assert candidate is not None
+
+    expected_payload = {
+        "candidate_id": candidate.candidate_id,
+        "direction": candidate.direction,
+        "title": "Obiettivo quasi raggiunto",
+        "body": "Hai registrato 1540 calorie su 2000 oggi.",
+        "evidence_refs": ["metrics.consumed_calories"],
+    }
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {"content": json.dumps(expected_payload)},
+                        "finish_reason": "stop",
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 20, "total_tokens": 30},
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    try:
+        with (
+            patch("app.ai.providers.openrouter.get_shared_client", return_value=client),
+            patch.object(settings, "OPENROUTER_API_KEY", "test-key"),
+        ):
+            result = await ProactiveInsightVerbalizer(OpenRouterProvider()).verbalize(candidate, locale="it")
+    finally:
+        await client.aclose()
+
+    assert result == GeneratedInsight(**expected_payload)
