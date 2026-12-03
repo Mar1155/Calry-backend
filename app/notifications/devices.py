@@ -1,6 +1,7 @@
 import datetime as dt
 
 from sqlalchemy import delete, desc, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.push_device import PushDevice
@@ -24,9 +25,17 @@ class PushDeviceService:
         now = now or dt.datetime.now(dt.UTC)
         device = await self.db.scalar(select(PushDevice).where(PushDevice.token == token))
         if device is None:
-            device = PushDevice(user_id=user.id, token=token, platform=platform, created_at=now)
-            self.db.add(device)
-        elif device.user_id != user.id:
+            new_device = PushDevice(user_id=user.id, token=token, platform=platform, created_at=now)
+            try:
+                async with self.db.begin_nested():
+                    self.db.add(new_device)
+                    await self.db.flush()
+                device = new_device
+            except IntegrityError:
+                device = await self.db.scalar(select(PushDevice).where(PushDevice.token == token))
+                if device is None:
+                    raise
+        if device.user_id != user.id:
             # Same phone, different account: the previous owner stops receiving.
             await self.db.execute(
                 update(User)

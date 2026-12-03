@@ -293,3 +293,35 @@ async def test_opening_a_push_marks_its_delivery(client: AsyncClient, db_session
 
     assert response.status_code == 204
     assert stored.opened_at is not None
+
+
+@pytest.mark.asyncio
+async def test_register_recovers_from_concurrent_unique_violation(
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first = await _user(db_session)
+    second = await _user(db_session)
+    devices = PushDeviceService(db_session)
+    await devices.register(first, "race-token-00000001", platform="android")
+
+    real_scalar = db_session.scalar
+    first_call = True
+
+    async def stale_first_scalar(statement, *args, **kwargs):
+        nonlocal first_call
+        if first_call:
+            first_call = False
+            return None
+        return await real_scalar(statement, *args, **kwargs)
+
+    monkeypatch.setattr(db_session, "scalar", stale_first_scalar)
+
+    registered = await devices.register(second, "race-token-00000001", platform="android")
+    await db_session.refresh(first)
+
+    assert registered.user_id == second.id
+    assert await devices.tokens(second.id) == ["race-token-00000001"]
+    assert await devices.tokens(first.id) == []
+    assert second.fcm_token == "race-token-00000001"
+    assert first.fcm_token is None

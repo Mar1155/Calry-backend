@@ -1,6 +1,7 @@
 import datetime as dt
 import logging
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundException
@@ -66,15 +67,26 @@ class SummaryService:
             summary.remaining_calories = remaining_calories
             logger.debug(f"Updated existing summary: ID={summary.id}")
         else:
-            summary = DailySummary(
+            new_summary = DailySummary(
                 user_id=user_id,
                 date=date_val,
                 consumed_calories=consumed_calories,
                 burned_calories=burned_calories,
                 remaining_calories=remaining_calories,
             )
-            await self.summary_repo.create(summary)
-            logger.debug("Created new DailySummary entry.")
+            try:
+                async with self.db.begin_nested():
+                    await self.summary_repo.create(new_summary)
+                summary = new_summary
+                logger.debug("Created new DailySummary entry.")
+            except IntegrityError:
+                summary = await self.summary_repo.get_by_date(user_id, date_val)
+                if summary is None:
+                    raise
+                summary.consumed_calories = consumed_calories
+                summary.burned_calories = burned_calories
+                summary.remaining_calories = remaining_calories
+                logger.debug(f"Updated concurrently created summary: ID={summary.id}")
 
         await self.db.flush()
         return summary
