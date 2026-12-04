@@ -21,5 +21,7 @@ class OnboardingEvent(Base):
     variant: Mapped[str | None] = mapped_column(String(32), nullable=True)
     app_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
     duration_ms: Mapped[int | None] = mapped_column(nullable=True)
+    # Where a monetization event happened (feature gate, quota, profile...).
+    source: Mapped[str | None] = mapped_column(String(32), nullable=True)
     occurred_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
     received_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), index=True)

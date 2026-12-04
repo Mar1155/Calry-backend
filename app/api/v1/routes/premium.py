@@ -65,7 +65,7 @@ async def get_ai_quota(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> AiQuotaResponse:
-    """Weekly AI analysis allowance & free feature tastes, so the app can show them upfront."""
+    """Rolling 7-day AI analysis allowance & free feature tastes, so the app can show them upfront."""
     quota = await get_ai_quota_status(current_user, db)
     return AiQuotaResponse(
         unlimited=quota.unlimited,

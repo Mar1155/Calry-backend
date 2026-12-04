@@ -1,4 +1,5 @@
-"""Meal pushes: first-meal nudge (A1), meal-window reminder (A2), analysis ready (B4).
+"""Meal pushes: first-meal nudge (A1), meal-window reminder (A2), comeback
+nudge (A3), analysis ready (B4).
 
 All three sit on the shared dispatcher, so they share the daily/weekly cap,
 quiet hours and the per-category switch (``meal_reminder``). The rules here
@@ -40,6 +41,7 @@ logger = logging.getLogger("app.notifications.meal_nudges")
 TYPE_FIRST_MEAL = "first_meal_nudge"
 TYPE_MEAL_REMINDER = "meal_reminder"
 TYPE_ANALYSIS_READY = "analysis_ready"
+TYPE_COMEBACK = "comeback_nudge"
 
 # A reminder that quiet hours or a retry pushed this far is no longer about
 # the meal it asked about.
@@ -60,6 +62,21 @@ IGNORE_WINDOW = dt.timedelta(hours=2)
 BACKOFF_AFTER = 3
 PAUSE_AFTER = 7
 ANALYSIS_READY_TTL = dt.timedelta(hours=6)
+# A3: people who stopped logging hear from us 3, 7 and 14 days after their
+# last meal, then never again until they log one. Inside HISTORY_DAYS.
+COMEBACK_STAGES = (3, 7, 14)
+COMEBACK_AT = dt.time(19, 0)
+COMEBACK_TTL = dt.timedelta(hours=3)
+
+
+def comeback_stage(last_meal_day: dt.date, today: dt.date) -> int | None:
+    """Which comeback message (1-based) is due today, if any."""
+    days = (today - last_meal_day).days
+    for stage, after in enumerate(COMEBACK_STAGES, start=1):
+        upper = COMEBACK_STAGES[stage] if stage < len(COMEBACK_STAGES) else HISTORY_DAYS
+        if after <= days < upper:
+            return stage
+    return None
 
 
 @dataclass(frozen=True)
@@ -188,6 +205,25 @@ class MealReminderPolicy(_ReminderPolicy):
         return "stale" if self._stale(delivery, now) else None
 
 
+class ComebackPolicy(_ReminderPolicy):
+    """A3: dropped as soon as the person logs anything after it was planned."""
+
+    notification_type = TYPE_COMEBACK
+
+    async def can_revive(self, delivery: NotificationDelivery) -> bool:
+        return False
+
+    async def state_reason(self, delivery, user, *, now) -> str | None:
+        last_meal_at = (delivery.metadata_json or {}).get("last_meal_at")
+        try:
+            since = _aware(dt.datetime.fromisoformat(last_meal_at)) + dt.timedelta(seconds=1)
+        except (TypeError, ValueError):
+            since = _aware(delivery.created_at)
+        if await _meal_since(self.db, user.id, since):
+            return "meal_logged"
+        return "stale" if now - _aware(delivery.created_at) > COMEBACK_TTL else None
+
+
 class AnalysisReadyPolicy(TypePolicy):
     """B4: a photo finished analysing and the person has not looked at it yet."""
 
@@ -302,15 +338,15 @@ class MealNudgePlanner:
 
     async def run(self, *, now: dt.datetime | None = None) -> dict[str, int]:
         if not (settings.PUSH_NOTIFICATIONS_ENABLED and settings.MEAL_NUDGES_ENABLED):
-            return {"first_meal": 0, "meal_reminder": 0}
+            return {"first_meal": 0, "meal_reminder": 0, "comeback": 0}
         now = now or dt.datetime.now(dt.UTC)
         users = await self._candidates()
         if not users:
-            return {"first_meal": 0, "meal_reminder": 0}
+            return {"first_meal": 0, "meal_reminder": 0, "comeback": 0}
         ids = [user.id for user in users]
         history = await self._meal_times(ids, now=now)
         ever = await self._ever_logged(ids)
-        counts = {"first_meal": 0, "meal_reminder": 0}
+        counts = {"first_meal": 0, "meal_reminder": 0, "comeback": 0}
         for user_id in ids:
             # Reloaded each time: a rollback after one person's failure must
             # not leave the next person's row expired.
@@ -328,9 +364,16 @@ class MealNudgePlanner:
                 if user.id not in ever:
                     counts["first_meal"] += await self._first_meal(user, local_now, now=now)
                 else:
-                    counts["meal_reminder"] += await self._meal_reminder(
-                        user, local_now, history.get(user.id, []), now=now
-                    )
+                    meals = history.get(user.id, [])
+                    lapsed = bool(meals) and (
+                        local_now.date() - max(meals).astimezone(zone).date()
+                    ).days >= COMEBACK_STAGES[0]
+                    # After a few quiet days the daily ask gives way to the
+                    # rarer comeback message, never both.
+                    if lapsed:
+                        counts["comeback"] += await self._comeback(user, local_now, meals, now=now)
+                    else:
+                        counts["meal_reminder"] += await self._meal_reminder(user, local_now, meals, now=now)
             except Exception:
                 logger.exception("event=meal_nudge_plan_failed user_id=%s", user.id)
                 await self.db.rollback()
@@ -418,6 +461,40 @@ class MealNudgePlanner:
             await self.db.commit()
             return 1
         return 0
+
+    async def _comeback(
+        self,
+        user: User,
+        local_now: dt.datetime,
+        meals: list[dt.datetime],
+        *,
+        now: dt.datetime,
+    ) -> int:
+        if not meals or not _is_due(local_now, COMEBACK_AT):
+            return 0
+        last_meal = max(meals)
+        last_day = last_meal.astimezone(local_now.tzinfo).date()
+        stage = comeback_stage(last_day, local_now.date())
+        if stage is None:
+            return 0
+        # Once per stage of this lapse: a new meal starts a new lapse.
+        key = f"{TYPE_COMEBACK}:{user.id}:{last_day.isoformat()}:{stage}"
+        if await self._exists(key):
+            return 0
+        await self.dispatcher.enqueue(
+            user,
+            notification_type=TYPE_COMEBACK,
+            category=CATEGORY_MEAL_REMINDER,
+            priority=PRIORITY_NORMAL,
+            title=push_text(user.locale, f"comeback.{stage}.title"),
+            body=push_text(user.locale, f"comeback.{stage}.body"),
+            data=_push_data(TYPE_COMEBACK, stage=str(stage)),
+            metadata={"stage": stage, "last_meal_date": last_day.isoformat(), "last_meal_at": last_meal.isoformat()},
+            idempotency_key=key,
+            now=now,
+        )
+        await self.db.commit()
+        return 1
 
     async def _exists(self, key: str) -> bool:
         return bool(

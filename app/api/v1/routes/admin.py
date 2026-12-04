@@ -2,6 +2,7 @@ import asyncio
 import datetime as dt
 import logging
 import math
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
 from firebase_admin import auth as firebase_auth
@@ -10,6 +11,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core import experiments as experiments_registry
+from app.core.experiments import bucket_variant
 from app.core.exceptions import CalryException, NotFoundException, ValidationException
 from app.core.security import init_firebase
 from app.dependencies.admin import AdminIdentity, enforce_admin_rate_limit, get_current_admin, new_audit
@@ -39,9 +42,14 @@ from app.schemas.admin import (
     GrowthMetricsSubscriptions,
     GrowthMetricsUsers,
     LiftAccessRestrictionRequest,
+    MonetizationEventsResponse,
+    MonetizationSourceCounts,
     OnboardingFunnelResponse,
     OnboardingFunnelStage,
     PromoCodeCreatedResponse,
+    RetentionCohort,
+    RetentionMetricsResponse,
+    RetentionRate,
     RevokePromotionalEntitlementRequest,
     RevokePromotionalEntitlementResponse,
     SubscriptionResponse,
@@ -59,6 +67,16 @@ from app.services.admin_deletion import (
 )
 from app.services.promo_code_service import generate_promo_code, promo_code_digest, promo_code_hint
 from app.services.revenuecat_service import RevenueCatAPIError, RevenueCatClient, derive_entitlement_state
+from app.services.retention_metrics import (
+    ACTIVATION_MIN_ACTIVE_DAYS,
+    ACTIVATION_WINDOW_DAYS,
+    CohortMember,
+    CohortStats,
+    Rate,
+    compute_cohorts,
+    group_counts,
+    week_start,
+)
 from app.services.subscription_metrics import REPORTING_TZ, compute_store_metrics, local_day, normalise_event
 
 router = APIRouter()
@@ -244,6 +262,8 @@ async def onboarding_funnel(
             select(func.count(func.distinct(OnboardingEvent.journey_id))).where(
                 OnboardingEvent.occurred_at >= starts_at,
                 OnboardingEvent.event_name.in_(["paywall_closed", "paywall_purchased", "paywall_restored"]),
+                # Feature-gate paywalls report the same events without a step.
+                OnboardingEvent.step == "offer",
             )
         )
         or 0
@@ -494,6 +514,219 @@ async def growth_metrics(
             unlinked_store_events=store.unlinked_events,
         ),
         daily=daily,
+    )
+
+
+MONETIZATION_EVENTS = (
+    "quota_exhausted",
+    "upsell_viewed",
+    "upsell_dismissed",
+    "free_taste_used",
+    "paywall_requested",
+    "paywall_closed",
+    "paywall_purchased",
+    "paywall_restored",
+    "paywall_unavailable",
+    "paywall_not_presented",
+)
+
+
+def _zone(name: str | None) -> dt.tzinfo:
+    if name:
+        try:
+            return ZoneInfo(name)
+        except (ZoneInfoNotFoundError, ValueError):
+            pass
+    return REPORTING_TZ
+
+
+def _rate(rate: Rate) -> RetentionRate:
+    return RetentionRate(eligible=rate.eligible, hits=rate.hits)
+
+
+def _cohort_response(stats: CohortStats) -> RetentionCohort:
+    return RetentionCohort(
+        week_start=stats.week_start,
+        variant=stats.variant,
+        users=stats.users,
+        d1=_rate(stats.retention[1]),
+        d7=_rate(stats.retention[7]),
+        d30=_rate(stats.retention[30]),
+        activated=_rate(stats.activated),
+        trial_started_7d=_rate(stats.trial_started),
+        paid_30d=_rate(stats.paid),
+    )
+
+
+@router.get("/retention", response_model=RetentionMetricsResponse)
+async def retention_metrics(
+    request: Request,
+    weeks: int = Query(8, ge=1, le=26),
+    experiment: str | None = Query(None, max_length=64),
+    admin: AdminIdentity = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
+) -> RetentionMetricsResponse:
+    """Weekly onboarding cohorts with D1/D7/D30, activation and conversion.
+
+    Aggregated only: never returns user identifiers.
+    """
+    enforce_admin_rate_limit(request, "retention_metrics", settings.ADMIN_SEARCH_RATE_LIMIT_PER_MINUTE)
+    selected = None
+    if experiment is not None:
+        selected = experiments_registry.EXPERIMENTS.get(experiment)
+        if selected is None:
+            raise ValidationException("Unknown experiment.")
+
+    now = dt.datetime.now(dt.UTC)
+    today = local_day(now)
+    starts_on = week_start(today) - dt.timedelta(weeks=weeks - 1)
+    # One day of margin: day 0 is computed in each person's own timezone.
+    cutoff = dt.datetime.combine(starts_on - dt.timedelta(days=1), dt.time.min, tzinfo=REPORTING_TZ).astimezone(dt.UTC)
+
+    user_rows = (
+        await db.execute(
+            select(
+                User.id,
+                User.firebase_uid,
+                User.revenuecat_app_user_id,
+                User.timezone,
+                User.onboarding_completed_at,
+            ).where(User.onboarding_completed_at >= cutoff)
+        )
+    ).all()
+    members: list[CohortMember] = []
+    for user_id, firebase_uid, revenuecat_id, timezone, completed_at in user_rows:
+        completed = _utc(completed_at)
+        start_day = completed.astimezone(_zone(timezone)).date()
+        if start_day < starts_on:
+            continue
+        variant = None
+        if selected is not None:
+            # Cohorts compare people who onboarded while the experiment ran,
+            # for whole-base experiments too: their whole journey saw one arm.
+            if completed < selected.starts_at or (selected.ends_at is not None and completed >= selected.ends_at):
+                continue
+            variant = bucket_variant(selected, user_id)
+        members.append(
+            CohortMember(
+                user_id=user_id,
+                start_day=start_day,
+                completed_at=completed,
+                purchase_ids=frozenset(filter(None, (firebase_uid, revenuecat_id))),
+                variant=variant,
+            )
+        )
+
+    active_days: dict[int, set[dt.date]] = {}
+    for user_id, day in (
+        await db.execute(
+            select(Meal.user_id, Meal.local_date)
+            .join(User, User.id == Meal.user_id)
+            .where(
+                User.onboarding_completed_at >= cutoff,
+                Meal.confirmed_at.is_not(None),
+                Meal.local_date >= starts_on - dt.timedelta(days=1),
+            )
+            .distinct()
+        )
+    ).all():
+        active_days.setdefault(user_id, set()).add(day)
+
+    event_rows = (
+        await db.execute(
+            select(
+                RevenueCatEvent.id,
+                RevenueCatEvent.event_type,
+                RevenueCatEvent.app_user_id,
+                RevenueCatEvent.environment,
+                RevenueCatEvent.processing_status,
+                RevenueCatEvent.payload,
+                RevenueCatEvent.received_at,
+            ).where(RevenueCatEvent.received_at >= cutoff - dt.timedelta(days=1))
+        )
+    ).all()
+    store_events = [
+        event
+        for event in (
+            normalise_event(
+                row_id=row_id,
+                event_type=event_type,
+                app_user_id=app_user_id,
+                environment=environment,
+                processing_status=processing_status,
+                payload=payload,
+                received_at=received_at,
+            )
+            for row_id, event_type, app_user_id, environment, processing_status, payload, received_at in event_rows
+        )
+        if event is not None
+    ]
+
+    weekly, totals = compute_cohorts(members, active_days, store_events, today=today)
+    db.add(
+        new_audit(
+            request,
+            admin,
+            "retention_metrics_view",
+            "success",
+            metadata={"weeks": weeks, "experiment": experiment},
+        )
+    )
+    return RetentionMetricsResponse(
+        weeks=weeks,
+        starts_on=starts_on,
+        generated_at=now,
+        experiment=experiment,
+        variants=list(selected.variant_names) if selected else [],
+        available_experiments=sorted(experiments_registry.EXPERIMENTS),
+        activation_definition=(
+            f"Meals confirmed on at least {ACTIVATION_MIN_ACTIVE_DAYS} distinct days "
+            f"in the first {ACTIVATION_WINDOW_DAYS}"
+        ),
+        cohorts=[_cohort_response(row) for row in weekly],
+        totals=[_cohort_response(row) for row in totals],
+    )
+
+
+@router.get("/monetization-events", response_model=MonetizationEventsResponse)
+async def monetization_events(
+    request: Request,
+    days: int = Query(30, ge=1, le=ONBOARDING_EVENT_RETENTION_DAYS),
+    admin: AdminIdentity = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
+) -> MonetizationEventsResponse:
+    """Distinct journeys per monetization event and source (gate, quota, profile...)."""
+    enforce_admin_rate_limit(request, "monetization_events", settings.ADMIN_SEARCH_RATE_LIMIT_PER_MINUTE)
+    now = dt.datetime.now(dt.UTC)
+    starts_at = now - dt.timedelta(days=days)
+    rows = (
+        await db.execute(
+            select(
+                OnboardingEvent.event_name,
+                OnboardingEvent.source,
+                OnboardingEvent.step,
+                func.count(func.distinct(OnboardingEvent.journey_id)),
+            )
+            .where(
+                OnboardingEvent.occurred_at >= starts_at,
+                OnboardingEvent.event_name.in_(MONETIZATION_EVENTS),
+            )
+            .group_by(OnboardingEvent.event_name, OnboardingEvent.source, OnboardingEvent.step)
+        )
+    ).all()
+    grouped = group_counts(
+        (event_name, source or ("onboarding_offer" if step == "offer" else None), count)
+        for event_name, source, step, count in rows
+    )
+    db.add(new_audit(request, admin, "monetization_events_view", "success", metadata={"days": days}))
+    return MonetizationEventsResponse(
+        days=days,
+        starts_at=starts_at,
+        generated_at=now,
+        sources=[
+            MonetizationSourceCounts(source=source, events=events)
+            for source, events in sorted(grouped.items(), key=lambda item: -sum(item[1].values()))
+        ],
     )
 
 

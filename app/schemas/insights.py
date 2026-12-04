@@ -130,6 +130,8 @@ class ProactiveInsightResponse(BaseModel):
     superseded_at: dt.datetime | None = None
     model_version: str
     prompt_version: str
+    # Free teaser entry: title only, read it with Pro.
+    locked: bool = False
 
 
 class ProactiveInsightUnreadResponse(BaseModel):

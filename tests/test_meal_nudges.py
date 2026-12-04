@@ -17,9 +17,11 @@ from app.notifications.meal_nudges import (
     DINNER,
     LUNCH,
     TYPE_ANALYSIS_READY,
+    TYPE_COMEBACK,
     TYPE_FIRST_MEAL,
     TYPE_MEAL_REMINDER,
     MealNudgePlanner,
+    comeback_stage,
     reminder_time,
     schedule_analysis_ready,
 )
@@ -329,3 +331,62 @@ async def test_analysis_ready_prefers_job_locale_and_falls_back_to_user_locale(
     assert gateway.sent[0]["body"] == "Pasta al pomodoro : environ 640 kcal. Touche pour vérifier."
     assert gateway.sent[1]["title"] == "Il tuo pasto è pronto"
     assert gateway.sent[1]["body"] == "Pasta al pomodoro: circa 510 kcal. Tocca per controllare."
+
+
+def test_comeback_stages_are_3_7_and_14_days_then_silence() -> None:
+    last = dt.date(2026, 11, 1)
+    stages = {days: comeback_stage(last, last + dt.timedelta(days=days)) for days in range(0, 30)}
+    assert [d for d, stage in stages.items() if stage is None and d < 28] == [0, 1, 2]
+    assert stages[3] == stages[6] == 1
+    assert stages[7] == stages[13] == 2
+    assert stages[14] == stages[27] == 3
+    assert stages[28] is None
+
+
+@pytest.mark.asyncio
+async def test_comeback_nudge_once_per_stage_instead_of_daily_reminders(db_session: AsyncSession) -> None:
+    user = await _user(db_session, onboarded_at=rome(1, 9))
+    for day in range(2, 6):
+        await _meal(db_session, user, rome(day, 12, 30))
+    await db_session.commit()
+    planner = _planner(db_session)
+
+    # Two quiet days: still the usual reminder, no comeback.
+    await planner.run(now=rome(7, 19, 5))
+    assert await _deliveries(db_session, user, TYPE_COMEBACK) == []
+
+    # Day 3 after the last meal (Nov 5): first comeback, at 19:00 local only.
+    await planner.run(now=rome(8, 13, 20))
+    assert await _deliveries(db_session, user, TYPE_COMEBACK) == []
+    reminders_before = len(await _deliveries(db_session, user, TYPE_MEAL_REMINDER))
+    await planner.run(now=rome(8, 19, 5))
+    await planner.run(now=rome(8, 19, 10))
+    await planner.run(now=rome(9, 19, 5))
+    rows = await _deliveries(db_session, user, TYPE_COMEBACK)
+    assert len(rows) == 1
+    assert rows[0].title == "Si riparte da un pasto"
+    assert rows[0].category == "meal_reminder"
+    assert len(await _deliveries(db_session, user, TYPE_MEAL_REMINDER)) == reminders_before
+
+    await planner.run(now=rome(12, 19, 5))
+    await planner.run(now=rome(19, 19, 5))
+    rows = await _deliveries(db_session, user, TYPE_COMEBACK)
+    assert [row.metadata_json["stage"] for row in rows] == [1, 2, 3]
+
+
+@pytest.mark.asyncio
+async def test_comeback_nudge_is_dropped_once_a_meal_is_logged(db_session: AsyncSession) -> None:
+    user = await _user(db_session, onboarded_at=rome(1, 9))
+    await _meal(db_session, user, rome(2, 12, 30))
+    await db_session.commit()
+    gateway = RecordingGateway()
+    await _planner(db_session, gateway).run(now=rome(5, 19, 5))
+    rows = await _deliveries(db_session, user, TYPE_COMEBACK)
+    assert len(rows) == 1
+
+    await _meal(db_session, user, rome(5, 19, 30))
+    await db_session.commit()
+    await build_dispatcher(db_session, gateway=gateway).deliver(rows[0].id, now=rome(5, 19, 40))
+    await db_session.refresh(rows[0])
+    assert gateway.sent == []
+    assert rows[0].status == "suppressed"

@@ -32,6 +32,12 @@ from app.schemas.insights import (
     StoryEvidence,
     WeeklyReportResponse,
 )
+from app.services.insight_teaser import (
+    InsightAccess,
+    present,
+    require_insight_access,
+    require_weekly_report_access,
+)
 
 logger = logging.getLogger("app.api.insights")
 router = APIRouter()
@@ -39,12 +45,12 @@ router = APIRouter()
 
 @router.get("/insights/diary/unread", response_model=ProactiveInsightUnreadResponse)
 async def get_unread_insight_count(
-    current_user: User = Depends(require_premium_user),
+    access: InsightAccess = Depends(require_insight_access),
     db: AsyncSession = Depends(get_db),
 ) -> ProactiveInsightUnreadResponse:
     count = await db.scalar(
         select(func.count(ProactiveInsight.id)).where(
-            ProactiveInsight.user_id == current_user.id,
+            ProactiveInsight.user_id == access.user.id,
             ProactiveInsight.read_at.is_(None),
             ProactiveInsight.superseded_at.is_(None),
         )
@@ -56,36 +62,36 @@ async def get_unread_insight_count(
 async def get_insight_diary(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=30, ge=1, le=100),
-    current_user: User = Depends(require_premium_user),
+    access: InsightAccess = Depends(require_insight_access),
     db: AsyncSession = Depends(get_db),
-) -> list[ProactiveInsight]:
-    return list(
-        (
-            await db.scalars(
-                select(ProactiveInsight)
-                .where(ProactiveInsight.user_id == current_user.id)
-                .order_by(desc(ProactiveInsight.created_at), desc(ProactiveInsight.id))
-                .offset(skip)
-                .limit(limit)
-            )
-        ).all()
-    )
+) -> list[dict]:
+    insights = (
+        await db.scalars(
+            select(ProactiveInsight)
+            .where(ProactiveInsight.user_id == access.user.id)
+            .order_by(desc(ProactiveInsight.created_at), desc(ProactiveInsight.id))
+            .offset(skip)
+            .limit(limit)
+        )
+    ).all()
+    return [present(insight, access) for insight in insights]
 
 
 @router.get("/insights/diary/{insight_id}", response_model=ProactiveInsightResponse)
 async def get_diary_insight(
     insight_id: str,
-    current_user: User = Depends(require_premium_user),
+    access: InsightAccess = Depends(require_insight_access),
     db: AsyncSession = Depends(get_db),
 ) -> ProactiveInsight:
     insight = await db.scalar(
         select(ProactiveInsight).where(
             ProactiveInsight.id == insight_id,
-            ProactiveInsight.user_id == current_user.id,
+            ProactiveInsight.user_id == access.user.id,
         )
     )
     if insight is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Insight not found.")
+    access.ensure_unlocked(insight)
     return insight
 
 
@@ -93,14 +99,16 @@ async def get_diary_insight(
 async def update_insight_feedback(
     insight_id: str,
     payload: InsightFeedbackRequest,
-    current_user: User = Depends(require_premium_user),
+    access: InsightAccess = Depends(require_insight_access),
     db: AsyncSession = Depends(get_db),
 ) -> ProactiveInsight:
+    current_user = access.user
     insight = await db.scalar(select(ProactiveInsight).where(
         ProactiveInsight.id == insight_id, ProactiveInsight.user_id == current_user.id,
     ).with_for_update())
     if insight is None:
         raise HTTPException(status_code=404, detail="Insight not found.")
+    access.ensure_unlocked(insight)
     if insight.helpful != payload.helpful:
         insight.helpful = payload.helpful
         from app.proactive_insights.analytics import InsightAnalytics
@@ -115,9 +123,10 @@ async def update_insight_feedback(
 @router.patch("/insights/diary/{insight_id}/read", response_model=ProactiveInsightResponse)
 async def mark_diary_insight_read(
     insight_id: str,
-    current_user: User = Depends(require_premium_user),
+    access: InsightAccess = Depends(require_insight_access),
     db: AsyncSession = Depends(get_db),
-) -> ProactiveInsight:
+) -> dict:
+    current_user = access.user
     insight = await db.scalar(
         select(ProactiveInsight).where(
             ProactiveInsight.id == insight_id,
@@ -138,7 +147,8 @@ async def mark_diary_insight_read(
             source="app",
             event_id=f"{insight.id}:insight_marked_read",
         )
-    return insight
+    # A locked teaser can be marked seen, but its body stays withheld.
+    return present(insight, access)
 
 
 @router.get("/insights/preferences", response_model=InsightNotificationPreferenceResponse)
@@ -381,7 +391,7 @@ async def get_story_evidence(
 
 @router.get("/reports/weekly/current", response_model=InsightStoriesResponse)
 async def get_current_weekly_stories(
-    current_user: User = Depends(require_premium_user),
+    current_user: User = Depends(require_weekly_report_access),
     db: AsyncSession = Depends(get_db),
     accept_language: Annotated[str | None, Header()] = None,
 ) -> InsightStoriesResponse:

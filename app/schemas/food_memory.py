@@ -1,4 +1,5 @@
 import datetime as dt
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -27,3 +28,9 @@ class FoodMemoryResponse(BaseModel):
     is_favorite: bool = False
     last_used_at: dt.datetime
     image_url: str | None = None
+
+
+class UsualMealResponse(BaseModel):
+    memory: FoodMemoryResponse
+    reason: Literal["usual", "yesterday"]
+    days: int

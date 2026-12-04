@@ -1,4 +1,5 @@
 import datetime as dt
+from typing import Literal
 
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from sqlalchemy import select
@@ -11,8 +12,10 @@ from app.insights.versioning import DomainEvent, InsightVersionService
 from app.models.user import User
 from app.schemas.onboarding import CalculateTargetRequest, CompleteOnboardingRequest, OnboardingStatusResponse
 from app.services.calorie_target_service import CalorieTargetService
+from app.services.reverse_trial import wants_reverse_trial
 from app.services.summary import SummaryService
 from app.services.weight_service import WeightService
+from app.tasks.growth import enqueue_reverse_trial
 
 router = APIRouter()
 
@@ -95,13 +98,25 @@ async def complete_onboarding(payload: CompleteOnboardingRequest, current_user: 
 
 
 @router.post("/offer/handled", status_code=status.HTTP_204_NO_CONTENT)
-async def mark_offer_handled(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db), journey_id: str | None = Body(default=None, embed=True)) -> None:
+async def mark_offer_handled(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    journey_id: str | None = Body(default=None, embed=True),
+    # How the onboarding paywall ended. Older apps omit it; RevenueCat is
+    # still checked before any reverse-trial grant.
+    paywall_result: Literal["purchased", "restored", "closed", "skipped", "unavailable"] | None = Body(
+        default=None, embed=True
+    ),
+) -> None:
     if current_user.onboarding_status != "completed":
         raise HTTPException(status_code=409, detail="Complete onboarding first.")
     if journey_id is not None and journey_id != current_user.onboarding_journey_id:
         raise HTTPException(status_code=409, detail="Account changed.")
+    first_handling = current_user.onboarding_offer_status == "pending"
     current_user.onboarding_offer_status = "handled"
     await db.flush()
+    if first_handling and wants_reverse_trial(current_user, paywall_result):
+        enqueue_reverse_trial(current_user.id, paywall_result)
 
 
 # This endpoint accepts only low-trust interaction telemetry, never purchase or

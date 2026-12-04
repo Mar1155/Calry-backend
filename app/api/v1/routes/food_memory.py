@@ -1,23 +1,28 @@
 import datetime as dt
 import logging
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import selectinload
 
+from app.core.client_time import client_today
 from app.dependencies.auth import get_current_user
 from app.dependencies.db import get_db
 from app.models.meal import Meal, MealItem
 from app.models.user import User
 from app.repositories.food_memory import FoodMemoryRepository
-from app.schemas.food_memory import FoodMemoryResponse
+from app.schemas.food_memory import FoodMemoryResponse, UsualMealResponse
 from app.schemas.meal import MealResponse
 from app.services.meal_invariants import normalize_meal_ingredients
 from app.services.summary import SummaryService
+from app.services.usual_meal import find_usual_meal
 
 logger = logging.getLogger("app.api.food_memory")
 router = APIRouter()
+
+MealCategory = Literal["breakfast", "lunch", "dinner", "snack"]
 
 
 @router.get("/recents", response_model=list[FoodMemoryResponse])
@@ -59,6 +64,23 @@ async def get_recent_foods(
         )
         for memory in memories
     ]
+
+
+@router.get("/usual", response_model=UsualMealResponse | None)
+async def get_usual_meal(
+    category: MealCategory,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> UsualMealResponse | None:
+    """The meal usually had at this moment, for a one-tap repeat. Null when none."""
+    usual = await find_usual_meal(db, current_user.id, category, client_today())
+    if usual is None:
+        return None
+    return UsualMealResponse(
+        memory=FoodMemoryResponse.model_validate(usual.memory),
+        reason=usual.reason,
+        days=usual.days,
+    )
 
 
 @router.get("/meal/{meal_id}/favorite", response_model=FoodMemoryResponse)
@@ -118,6 +140,7 @@ async def log_from_memory(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     client_request_id: str | None = Query(default=None, max_length=64),
+    meal_category: MealCategory | None = Query(default=None),
 ) -> Meal:
     """Instantly logs a meal from food memory — no AI call, uses learned calories."""
     # Idempotency (C13): a double-tap must not create two meals or bump use_count twice.
@@ -163,6 +186,7 @@ async def log_from_memory(
         needs_clarification=False,
         confirmed_at=now,
         client_request_id=client_request_id,
+        **({"meal_category": meal_category} if meal_category else {}),
     )
     db.add(meal)
     await db.flush()

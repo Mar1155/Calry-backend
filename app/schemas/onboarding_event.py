@@ -53,6 +53,10 @@ class OnboardingEventInput(BaseModel):
         "first_review_viewed",
         "first_correction_requested",
         "first_meal_save_failed",
+        "quota_exhausted",
+        "upsell_viewed",
+        "upsell_dismissed",
+        "free_taste_used",
     ]
     step: (
         Literal["welcome", "goal", "formula", "age", "height", "weight", "activity", "target", "account", "offer"]
@@ -65,6 +69,8 @@ class OnboardingEventInput(BaseModel):
     variant: str | None = Field(default=None, max_length=32)
     app_version: str | None = Field(default=None, max_length=32)
     duration_ms: int | None = Field(default=None, ge=0, le=600_000)
+    # Feature or placement behind a monetization event, e.g. "ai_quota".
+    source: str | None = Field(default=None, pattern=r"^[a-z0-9_]{1,32}$")
     occurred_at: dt.datetime
 
 

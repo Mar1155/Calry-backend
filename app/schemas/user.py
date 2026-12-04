@@ -63,3 +63,7 @@ class UserResponse(UserBase):
     onboarding_journey_id: str | None = None
     onboarding_offer_status: str = "handled"
     has_confirmed_meals: bool = False
+    # Running A/B experiment variants, keyed by experiment; empty when none.
+    experiments: dict[str, str] = Field(default_factory=dict)
+    # End of the reverse-trial Pro grant, when one was given.
+    reverse_trial_expires_at: dt.datetime | None = None

@@ -512,16 +512,20 @@ def build_dispatcher(
     """Dispatcher with every registered notification type's policy."""
     from app.notifications.meal_nudges import (
         AnalysisReadyPolicy,
+        ComebackPolicy,
         FirstMealPolicy,
         MealReminderPolicy,
     )
     from app.proactive_insights.notifications import ProactiveInsightPolicy
+    from app.services.reverse_trial import ReverseTrialEndingPolicy
 
     policies: list[TypePolicy] = [
         ProactiveInsightPolicy(db),
         FirstMealPolicy(db),
         MealReminderPolicy(db),
         AnalysisReadyPolicy(db),
+        ComebackPolicy(db),
+        ReverseTrialEndingPolicy(db),
     ]
     return PushDispatcher(
         db,

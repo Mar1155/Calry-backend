@@ -1,4 +1,4 @@
-"""Free-tier weekly AI quota, free tastes, Pro-only refinement and the memory teaser."""
+"""Free-tier rolling 7-day AI quota, free tastes, Pro-only refinement and the memory teaser."""
 
 import datetime as dt
 from unittest.mock import AsyncMock, patch
@@ -61,6 +61,15 @@ async def _photo(client: AsyncClient, headers: dict, **extra):
         return await client.post("/api/v1/meals/photo", json={**PHOTO, **extra}, headers=headers)
 
 
+def _at(when: dt.datetime):
+    """Freezes the quota clock (charging and counting) at ``when``."""
+    return patch.object(premium_deps, "_ai_usage_now", return_value=when)
+
+
+async def _quota(client: AsyncClient, headers: dict) -> dict:
+    return (await client.get("/api/v1/premium/ai-quota", headers=headers)).json()
+
+
 async def _text(client: AsyncClient, headers: dict, **extra):
     estimate = _estimate()
     estimate.source_type = "text"
@@ -75,11 +84,14 @@ async def _text(client: AsyncClient, headers: dict, **extra):
 @pytest.mark.asyncio
 async def test_free_user_gets_five_weekly_analyses_then_quota_error(client: AsyncClient) -> None:
     headers = await _user(client, "quota_free_photo")
+    first_use = dt.datetime(2026, 12, 2, 10, 0, tzinfo=dt.UTC)
 
-    for _ in range(5):
+    with _at(first_use):
         assert (await _photo(client, headers)).status_code == 201
-
-    response = await _photo(client, headers)
+    with _at(first_use + dt.timedelta(hours=1)):
+        for _ in range(4):
+            assert (await _photo(client, headers)).status_code == 201
+        response = await _photo(client, headers)
 
     assert response.status_code == 403
     detail = response.json()["detail"]
@@ -88,10 +100,8 @@ async def test_free_user_gets_five_weekly_analyses_then_quota_error(client: Asyn
     assert detail["period"] == "week"
     assert detail["limit"] == 5
     assert detail["remaining"] == 0
-    reset_at = dt.datetime.fromisoformat(detail["reset_at"])
-    assert reset_at.weekday() == 0
-    assert reset_at.time() == dt.time.min
-    assert reset_at.utcoffset() == dt.timedelta(0)
+    # The next analysis comes back 7 days after the oldest counted one.
+    assert dt.datetime.fromisoformat(detail["reset_at"]) == first_use + dt.timedelta(days=7)
 
 
 @pytest.mark.asyncio
@@ -213,23 +223,113 @@ async def test_text_photo_and_voice_share_weekly_quota_and_text_refunds_on_failu
 
 
 @pytest.mark.asyncio
-async def test_quota_persists_within_week_and_resets_next_monday(client: AsyncClient) -> None:
-    headers = await _user(client, "quota_weekly_reset")
-    wednesday = dt.date(2026, 12, 2)
-    thursday = dt.date(2026, 12, 3)
-    next_monday = dt.date(2026, 12, 7)
+async def test_rolling_window_blocks_until_seven_days_after_use(client: AsyncClient) -> None:
+    headers = await _user(client, "quota_rolling_block")
+    used_at = dt.datetime(2026, 12, 2, 10, 0, tzinfo=dt.UTC)  # Wednesday
 
-    with patch.object(premium_deps, "_ai_usage_today", return_value=wednesday):
+    with _at(used_at):
         for _ in range(5):
             assert (await _text(client, headers)).status_code == 201
 
-    with patch.object(premium_deps, "_ai_usage_today", return_value=thursday):
-        mid_week = await _photo(client, headers)
-        assert mid_week.status_code == 403
+    # The following Monday no longer brings a fresh allowance.
+    with _at(dt.datetime(2026, 12, 7, 0, 30, tzinfo=dt.UTC)):
+        assert (await _photo(client, headers)).status_code == 403
+    with _at(used_at + dt.timedelta(days=7) - dt.timedelta(seconds=1)):
+        assert (await _photo(client, headers)).status_code == 403
+    with _at(used_at + dt.timedelta(days=7)):
+        quota = await _quota(client, headers)
+        assert quota["used"] == 0
+        assert quota["remaining"] == 5
+        assert (await _photo(client, headers)).status_code == 201
 
-    with patch.object(premium_deps, "_ai_usage_today", return_value=next_monday):
-        reset_res = await _photo(client, headers)
-        assert reset_res.status_code == 201
+
+@pytest.mark.asyncio
+async def test_each_analysis_comes_back_seven_days_after_use(client: AsyncClient) -> None:
+    headers = await _user(client, "quota_rolling_staggered")
+    day0 = dt.datetime(2026, 12, 1, 9, 0, tzinfo=dt.UTC)
+
+    # Two on day 0, one on each of days 1, 2 and 3.
+    for offset in (0, 0, 1, 2, 3):
+        with _at(day0 + dt.timedelta(days=offset)):
+            assert (await _text(client, headers)).status_code == 201
+
+    with _at(day0 + dt.timedelta(days=4)):
+        quota = await _quota(client, headers)
+        assert quota["used"] == 5
+        assert quota["remaining"] == 0
+        assert dt.datetime.fromisoformat(quota["reset_at"]) == day0 + dt.timedelta(days=7)
+        assert (await _photo(client, headers)).status_code == 403
+
+    # Day 7: both day-0 analyses come back; the next one returns on day 8.
+    with _at(day0 + dt.timedelta(days=7)):
+        quota = await _quota(client, headers)
+        assert quota["used"] == 3
+        assert quota["remaining"] == 2
+        assert dt.datetime.fromisoformat(quota["reset_at"]) == day0 + dt.timedelta(days=8)
+        for _ in range(2):
+            assert (await _photo(client, headers)).status_code == 201
+        assert (await _photo(client, headers)).status_code == 403
+
+    with _at(day0 + dt.timedelta(days=8)):
+        quota = await _quota(client, headers)
+        assert quota["used"] == 4
+        assert quota["remaining"] == 1
+        assert dt.datetime.fromisoformat(quota["reset_at"]) == day0 + dt.timedelta(days=9)
+
+
+@pytest.mark.asyncio
+async def test_sunday_install_does_not_double_the_allowance_on_monday(client: AsyncClient) -> None:
+    headers = await _user(client, "quota_rolling_sunday")
+    sunday_night = dt.datetime(2026, 12, 6, 22, 0, tzinfo=dt.UTC)
+
+    with _at(sunday_night):
+        for _ in range(5):
+            assert (await _text(client, headers)).status_code == 201
+
+    with _at(dt.datetime(2026, 12, 7, 0, 5, tzinfo=dt.UTC)):  # Monday
+        quota = await _quota(client, headers)
+        assert quota["used"] == 5
+        assert quota["remaining"] == 0
+        assert dt.datetime.fromisoformat(quota["reset_at"]) == sunday_night + dt.timedelta(days=7)
+        response = await _text(client, headers)
+        assert response.status_code == 403
+        assert dt.datetime.fromisoformat(response.json()["detail"]["reset_at"]) == sunday_night + dt.timedelta(days=7)
+
+
+@pytest.mark.asyncio
+async def test_reset_at_without_usage_is_seven_days_from_now(client: AsyncClient) -> None:
+    headers = await _user(client, "quota_rolling_empty")
+    now = dt.datetime(2026, 12, 4, 12, 0, tzinfo=dt.UTC)
+
+    with _at(now):
+        quota = await _quota(client, headers)
+
+    assert quota["used"] == 0
+    assert quota["remaining"] == 5
+    assert dt.datetime.fromisoformat(quota["reset_at"]) == now + dt.timedelta(days=7)
+
+
+@pytest.mark.asyncio
+async def test_refund_inside_rolling_window_restores_credit_and_reset(client: AsyncClient) -> None:
+    headers = await _user(client, "quota_rolling_refund")
+    day0 = dt.datetime(2026, 12, 1, 9, 0, tzinfo=dt.UTC)
+
+    with _at(day0):
+        with patch(
+            "app.api.v1.routes.meals.AICalorieEstimationService.estimate_from_text",
+            new_callable=AsyncMock,
+            side_effect=RuntimeError("provider down"),
+        ):
+            with pytest.raises(RuntimeError):
+                await client.post("/api/v1/meals/text", json={"text": "pizza"}, headers=headers)
+    with _at(day0 + dt.timedelta(days=2)):
+        assert (await _text(client, headers)).status_code == 201
+        quota = await _quota(client, headers)
+
+    # The failed day-0 analysis was refunded, so it neither counts nor sets reset_at.
+    assert quota["used"] == 1
+    assert quota["remaining"] == 4
+    assert dt.datetime.fromisoformat(quota["reset_at"]) == day0 + dt.timedelta(days=9)
 
 
 @pytest.mark.asyncio

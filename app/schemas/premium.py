@@ -30,7 +30,11 @@ class PromoCodeRedeemResponse(PremiumStatusResponse):
 
 
 class AiQuotaResponse(BaseModel):
-    """This week's free AI analyses (text, photo, voice) plus one-time tastes. ``unlimited`` for Pro."""
+    """Free AI analyses (text, photo, voice) in the rolling 7-day window plus one-time tastes.
+
+    ``unlimited`` for Pro. ``reset_at`` is when the next analysis comes back (the
+    oldest counted analysis + 7 days); ``period`` stays ``"week"`` for the app.
+    """
 
     unlimited: bool
     limit: int | None = None
