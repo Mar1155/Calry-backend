@@ -78,6 +78,50 @@ class GrowthMetricsDay(BaseModel):
     revenue_usd: float
 
 
+class RetentionRate(BaseModel):
+    """Hits among people whose window has fully elapsed; ``eligible`` 0 means too early."""
+
+    eligible: int
+    hits: int
+
+
+class RetentionCohort(BaseModel):
+    week_start: dt.date | None  # None on the totals row
+    variant: str | None
+    users: int
+    d1: RetentionRate
+    d7: RetentionRate
+    d30: RetentionRate
+    activated: RetentionRate
+    trial_started_7d: RetentionRate
+    paid_30d: RetentionRate
+
+
+class RetentionMetricsResponse(BaseModel):
+    weeks: int
+    starts_on: dt.date
+    generated_at: dt.datetime
+    experiment: str | None
+    variants: list[str]
+    available_experiments: list[str]
+    activation_definition: str
+    cohorts: list[RetentionCohort]
+    totals: list[RetentionCohort]
+
+
+class MonetizationSourceCounts(BaseModel):
+    source: str
+    # Distinct journeys per event name.
+    events: dict[str, int]
+
+
+class MonetizationEventsResponse(BaseModel):
+    days: int
+    starts_at: dt.datetime
+    generated_at: dt.datetime
+    sources: list[MonetizationSourceCounts]
+
+
 class GrowthMetricsResponse(BaseModel):
     days: int
     starts_at: dt.datetime

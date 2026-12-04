@@ -150,6 +150,17 @@ class Settings(BaseSettings):
     MEAL_NUDGES_ENABLED: bool = True
     # B4 waits this long so a person still in the app is not pinged.
     ANALYSIS_READY_PUSH_DELAY_SECONDS: int = 120
+    # A/B experiments (app.core.experiments). JSON: {"<key>": {"starts_at":
+    # ISO-8601, "ends_at": ISO-8601 | null}}. An experiment runs only when it is
+    # scheduled here, so every Phase 2 change ships switched off.
+    EXPERIMENT_SCHEDULE: str = "{}"
+    # Growth features given to everyone, no A/B split: comma-separated keys
+    # from app.core.experiments.KNOWN_EXPERIMENTS. Empty switches them all off
+    # without a deploy. Only clients that announce support (X-Client-Features)
+    # get the server-side parts, so older app builds keep today's behaviour.
+    LAUNCHED_FEATURES: str = "reverse_trial_v1,free_insights_v1,quick_photo_v1"
+    # Promotional Pro granted to the reverse-trial treatment arm (RevenueCat duration).
+    REVERSE_TRIAL_DURATION: str = "three_day"
 
     @property
     def proactive_insight_type_cooldowns(self) -> dict[str, int]:

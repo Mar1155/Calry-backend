@@ -7,13 +7,14 @@ from app.models.base import Base
 
 
 class UserAiUsage(Base):
-    """One row per AI meal analysis charged against a free user's daily quota.
+    """One row per AI meal analysis charged against a free user's quota.
 
     A row per request (rather than a single counter) makes charging idempotent:
     a retry or reconnect with the same request key finds its existing row
     instead of consuming a second credit, and a failed or cancelled analysis
-    is refunded by deleting exactly its own row. The day's usage is the number
-    of rows for that date.
+    is refunded by deleting exactly its own row. Usage is the number of meal
+    analysis rows whose ``created_at`` falls in the rolling 7-day window (the
+    legacy daily policy counts rows by ``usage_date``).
     """
 
     __tablename__ = "user_ai_usage"

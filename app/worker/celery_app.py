@@ -22,6 +22,7 @@ celery_app = Celery(
         "app.tasks.proactive_insights",
         "app.tasks.ingredient_images",
         "app.tasks.notifications",
+        "app.tasks.growth",
     ],
 )
 

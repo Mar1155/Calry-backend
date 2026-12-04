@@ -19,9 +19,11 @@ from app.services.premium_service import PremiumService
 from app.services.revenuecat_service import RevenueCatAPIError
 
 FREE_HISTORY_DAYS = 7
-# AI meal analyses (text, photo, and voice) a free account may start per UTC week
-# (Monday 00:00 UTC reset). Barcode scans and saved/recent meals are not counted.
+# AI meal analyses (text, photo, and voice) a free account may start in any
+# rolling 7-day window: each analysis comes back exactly 7 days after it was
+# used. Barcode scans and saved/recent meals are not counted.
 FREE_WEEKLY_AI_CREDITS = 5
+AI_QUOTA_WINDOW = dt.timedelta(days=7)
 FREE_LEGACY_DAILY_AI_CREDITS = 3
 PRO_AI_CREDITS: int | None = None  # unlimited
 
@@ -143,33 +145,35 @@ class AiQuotaStatus:
     free_menu_scan_available: bool = False
 
 
-def _ai_usage_today() -> dt.date:
+def _ai_usage_now() -> dt.datetime:
     # Deliberately UTC, unlike diary days: a quota keyed on the device zone
     # could be refilled by switching timezones. The app shows reset_at locally.
-    return dt.datetime.now(dt.UTC).date()
+    return dt.datetime.now(dt.UTC)
 
 
-def _ai_usage_week_bounds(today: dt.date) -> tuple[dt.date, dt.date]:
-    week_start = today - dt.timedelta(days=today.weekday())
-    return week_start, week_start + dt.timedelta(days=7)
+def _ai_usage_today() -> dt.date:
+    return _ai_usage_now().date()
 
 
-def _ai_quota_reset_at(today: dt.date) -> dt.datetime:
-    _, next_week_start = _ai_usage_week_bounds(today)
-    return dt.datetime.combine(next_week_start, dt.time.min, tzinfo=dt.UTC)
+def _as_utc(value: dt.datetime) -> dt.datetime:
+    return value.replace(tzinfo=dt.UTC) if value.tzinfo is None else value.astimezone(dt.UTC)
 
 
-async def _ai_credits_used(db: AsyncSession, user_id: int, today: dt.date) -> int:
-    week_start, next_week_start = _ai_usage_week_bounds(today)
+async def _ai_rolling_usage(db: AsyncSession, user_id: int, now: dt.datetime) -> tuple[int, dt.datetime]:
+    """Meal analyses charged in the trailing window (now - 7 days, now], and
+    when the next one comes back: the oldest counted analysis + 7 days, or
+    now + 7 days when none is counted (when one started now would return)."""
     result = await db.execute(
-        select(func.count(UserAiUsage.id)).where(
+        select(func.count(UserAiUsage.id), func.min(UserAiUsage.created_at)).where(
             UserAiUsage.user_id == user_id,
-            UserAiUsage.usage_date >= week_start,
-            UserAiUsage.usage_date < next_week_start,
+            UserAiUsage.created_at > now - AI_QUOTA_WINDOW,
+            UserAiUsage.created_at <= now,
             UserAiUsage.source_type.in_(MEAL_AI_SOURCE_TYPES),
         )
     )
-    return int(result.scalar_one())
+    used, oldest = result.one()
+    reset_at = (_as_utc(oldest) if oldest is not None else now) + AI_QUOTA_WINDOW
+    return int(used), reset_at
 
 
 async def has_used_free_taste(db: AsyncSession, user_id: int, source_type: str) -> bool:
@@ -200,8 +204,7 @@ async def has_recent_free_taste(
     created_at = result.scalar_one_or_none()
     if created_at is None:
         return False
-    normalized = created_at.replace(tzinfo=dt.UTC) if created_at.tzinfo is None else created_at.astimezone(dt.UTC)
-    return (dt.datetime.now(dt.UTC) - normalized) <= within
+    return (dt.datetime.now(dt.UTC) - _as_utc(created_at)) <= within
 
 
 async def ensure_pro_or_free_taste_preview(
@@ -298,7 +301,8 @@ async def _ai_daily_credits_used(db: AsyncSession, user_id: int, today: dt.date)
 
 
 async def get_ai_quota_status(user: User, db: AsyncSession) -> AiQuotaStatus:
-    today = _ai_usage_today()
+    now = _ai_usage_now()
+    today = now.date()
     if current_quota_policy() == LEGACY_DAILY_QUOTA_POLICY:
         reset_at = _ai_daily_reset_at(today)
         used = await _ai_daily_credits_used(db, user.id, today)
@@ -324,8 +328,7 @@ async def get_ai_quota_status(user: User, db: AsyncSession) -> AiQuotaStatus:
             free_menu_scan_available=False,
         )
 
-    reset_at = _ai_quota_reset_at(today)
-    used = await _ai_credits_used(db, user.id, today)
+    used, reset_at = await _ai_rolling_usage(db, user.id, now)
     if await has_premium_access(user, db):
         return AiQuotaStatus(
             unlimited=True,
@@ -380,7 +383,8 @@ async def check_and_consume_ai_credit(
     if existing.scalar_one_or_none() is not None:
         return True
 
-    today = _ai_usage_today()
+    now = _ai_usage_now()
+    today = now.date()
     if legacy_daily:
         used = await _ai_daily_credits_used(db, user.id, today)
         if used >= FREE_LEGACY_DAILY_AI_CREDITS:
@@ -399,7 +403,7 @@ async def check_and_consume_ai_credit(
                 },
             )
     else:
-        used = await _ai_credits_used(db, user.id, today)
+        used, reset_at = await _ai_rolling_usage(db, user.id, now)
         if used >= FREE_WEEKLY_AI_CREDITS:
             # A purchase made seconds ago on the paywall may not have reached us
             # through the webhook yet.
@@ -413,14 +417,22 @@ async def check_and_consume_ai_credit(
                     "period": "week",
                     "limit": FREE_WEEKLY_AI_CREDITS,
                     "remaining": 0,
-                    "reset_at": _ai_quota_reset_at(today).isoformat(),
-                    "message": "Weekly free AI analyses used up.",
+                    "reset_at": reset_at.isoformat(),
+                    "message": "Free AI analyses for the last 7 days used up.",
                 },
             )
 
     try:
         async with db.begin_nested():
-            db.add(UserAiUsage(user_id=user.id, usage_date=today, source_type=source_type, request_key=request_key))
+            db.add(
+                UserAiUsage(
+                    user_id=user.id,
+                    usage_date=today,
+                    source_type=source_type,
+                    request_key=request_key,
+                    created_at=now,
+                )
+            )
     except IntegrityError:
         # A concurrent retry of the same request charged it first. Only the
         # savepoint is rolled back, so the caller's loaded objects stay valid.

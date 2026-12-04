@@ -5,7 +5,7 @@ from hashlib import sha256
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from sqlalchemy import desc, select, text
+from sqlalchemy import desc, or_, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,6 +37,7 @@ from app.proactive_insights.verbalizer import (
     PROACTIVE_INSIGHT_PROMPT_VERSION,
     ProactiveInsightVerbalizer,
 )
+from app.services import insight_teaser
 from app.services.premium_service import PremiumService
 
 logger = logging.getLogger("app.proactive_insights")
@@ -403,7 +404,8 @@ class ProactiveInsightService:
         # authoritative language for generated, stored insight copy.
         locale = locale or user.locale
         premium = await PremiumService(self.db).get_premium_status(user)
-        if not premium.is_premium:
+        teaser = not premium.is_premium and insight_teaser.in_free_insights(user)
+        if not premium.is_premium and not teaser:
             event.status = "completed"
             event.processed_at = now
             event.result_json = {"persisted": 0, "reason": "premium_required"}
@@ -417,6 +419,12 @@ class ProactiveInsightService:
             if not CandidateEligibility.passes(candidate):
                 counts["ineligible"] += 1
                 continue
+            week_count = 0
+            if teaser:
+                week_count = await insight_teaser.insights_this_week(self.db, user.id, now=now)
+                if week_count >= insight_teaser.FREE_WEEKLY_INSIGHT_CAP:
+                    counts["teaser_cap"] = counts.get("teaser_cap", 0) + 1
+                    continue
             duplicate, related = await self._deduplicated(candidate, now=now)
             if duplicate:
                 counts["deduplicated"] += 1
@@ -452,6 +460,10 @@ class ProactiveInsightService:
             score, notification_status, notification_ready_at = await self.notification_policy.state(
                 self.db, candidate, now=now
             )
+            if teaser and week_count >= insight_teaser.FREE_WEEKLY_UNLOCKED_INSIGHTS:
+                # Shown locked in the diary; never pushed.
+                notification_status = insight_teaser.LOCKED_NOTIFICATION_STATUS
+                notification_ready_at = None
             insight_id = f"insight_{_hash(candidate.candidate_id)[:40]}"
             insight = ProactiveInsight(
                 id=insight_id,
@@ -523,17 +535,7 @@ class ProactiveInsightService:
         if trigger is None:
             raise ValueError(f"Unsupported proactive insight period: {period}")
         evaluation_date = evaluation_date or dt.date.today()
-        users = list(
-            (
-                await self.db.scalars(
-                    select(User).where(
-                        User.access_status == "active",
-                        User.deletion_in_progress.is_(False),
-                        User.is_premium.is_(True),
-                    )
-                )
-            ).all()
-        )
+        users = await self._insight_users()
         event_ids = []
         for user in users:
             discriminator = {
@@ -553,20 +555,20 @@ class ProactiveInsightService:
             event_ids.append(event.event_id)
         return event_ids
 
+    async def _insight_users(self) -> list[User]:
+        """Pro accounts, plus free accounts with free insights on an app that supports them."""
+        conditions = [User.access_status == "active", User.deletion_in_progress.is_(False)]
+        if insight_teaser.free_insights_running():
+            conditions.append(or_(User.is_premium.is_(True), User.growth_client_seen_at.is_not(None)))
+        else:
+            conditions.append(User.is_premium.is_(True))
+        users = (await self.db.scalars(select(User).where(*conditions))).all()
+        return [user for user in users if user.is_premium or insight_teaser.in_free_insights(user)]
+
     async def stage_due_periodic(self, *, now: dt.datetime | None = None) -> list[str]:
         """Stage local-time evaluations; stable event IDs make repeated sweeps safe."""
         now = now or dt.datetime.now(dt.UTC)
-        users = list(
-            (
-                await self.db.scalars(
-                    select(User).where(
-                        User.access_status == "active",
-                        User.deletion_in_progress.is_(False),
-                        User.is_premium.is_(True),
-                    )
-                )
-            ).all()
-        )
+        users = await self._insight_users()
         preferences = {
             row.user_id: row
             for row in (

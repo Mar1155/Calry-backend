@@ -54,6 +54,13 @@ class User(Base):
     premium_store: Mapped[str | None] = mapped_column(String(50), nullable=True)
     premium_product_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
     premium_last_verified_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Reverse-trial experiment: free Pro granted after skipping the onboarding offer.
+    reverse_trial_granted_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    reverse_trial_expires_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # First request from an app build that supports the growth features
+    # (X-Client-Features: growth_v1). Older builds never set it, so the
+    # server keeps their behaviour unchanged.
+    growth_client_seen_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # Macro goals (premium feature)
     daily_protein_goal: Mapped[int | None] = mapped_column(Integer, nullable=True)
     daily_carbs_goal: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -104,3 +111,10 @@ class User(Base):
     promo_code_attempts: Mapped[list["PromoCodeAttempt"]] = relationship(
         "PromoCodeAttempt", back_populates="user", cascade="all, delete-orphan"
     )
+
+    @property
+    def experiments(self) -> dict[str, str]:
+        """Running A/B variants for this account (see ``app.core.experiments``)."""
+        from app.core.experiments import active_assignments
+
+        return active_assignments(self)
