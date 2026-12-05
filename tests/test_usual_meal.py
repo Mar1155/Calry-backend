@@ -97,16 +97,26 @@ async def test_usual_endpoint_and_logging_it_keeps_the_category(client, db_sessi
         day = today - dt.timedelta(days=days_ago)
         at = dt.datetime.combine(day, dt.time(8), tzinfo=dt.UTC)
         meal = Meal(
-            user_id=user.id, source_type="text", original_input="Toast avocado", meal_name="Toast avocado",
-            meal_category="breakfast", estimated_calories=410, confirmed_calories=410,
-            confirmed_at=at, created_at=at, local_date=day, items=[],
+            user_id=user.id,
+            source_type="text",
+            original_input="Toast avocado",
+            meal_name="Toast avocado",
+            meal_category="breakfast",
+            estimated_calories=410,
+            confirmed_calories=410,
+            confirmed_at=at,
+            created_at=at,
+            local_date=day,
+            items=[],
         )
         db_session.add(meal)
         await db_session.flush()
         await FoodMemoryRepository(db_session).upsert_from_meal(meal, 410)
     await db_session.commit()
 
-    response = await client.get("/api/v1/food-memory/usual?category=breakfast", headers={**headers, "X-Timezone": "UTC"})
+    response = await client.get(
+        "/api/v1/food-memory/usual?category=breakfast", headers={**headers, "X-Timezone": "UTC"}
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["reason"] == "usual" and body["memory"]["learned_calories"] > 0
@@ -120,3 +130,31 @@ async def test_usual_endpoint_and_logging_it_keeps_the_category(client, db_sessi
     assert logged.status_code == 201
     saved = await db_session.scalar(select(Meal).where(Meal.id == logged.json()["id"]))
     assert saved.meal_category == "breakfast"
+
+
+@pytest.mark.asyncio
+async def test_food_profile_lists_one_habit_per_moment(db_session):
+    from app.services.usual_meal import food_profile
+
+    user = await _user(db_session)
+    for days_ago in (1, 3, 5, 7):
+        await _meal(db_session, user, "Yogurt greco e muesli", days_ago)
+    for days_ago in (2, 4, 6):
+        await _meal(db_session, user, "Pasta al pomodoro", days_ago, category="lunch", calories=550)
+    # Twice is not yet a habit.
+    for days_ago in (2, 4):
+        await _meal(db_session, user, "Salmone e verdure", days_ago, category="dinner", calories=600)
+
+    profile = await food_profile(db_session, user.id, TODAY)
+    assert profile.remembered_foods == 3
+    assert [(h.category, h.days) for h in profile.habits] == [("breakfast", 4), ("lunch", 3)]
+    assert profile.habits[1].memory.learned_calories == 550
+
+
+@pytest.mark.asyncio
+async def test_food_profile_is_empty_for_a_new_account(db_session):
+    from app.services.usual_meal import food_profile
+
+    user = await _user(db_session)
+    profile = await food_profile(db_session, user.id, TODAY)
+    assert profile.remembered_foods == 0 and profile.habits == []
