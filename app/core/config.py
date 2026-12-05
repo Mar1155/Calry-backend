@@ -158,7 +158,8 @@ class Settings(BaseSettings):
     # from app.core.experiments.KNOWN_EXPERIMENTS. Empty switches them all off
     # without a deploy. Only clients that announce support (X-Client-Features)
     # get the server-side parts, so older app builds keep today's behaviour.
-    LAUNCHED_FEATURES: str = "reverse_trial_v1,free_insights_v1,quick_photo_v1"
+    # reverse_trial_v1 (free Pro days without a card) is deliberately off.
+    LAUNCHED_FEATURES: str = "free_insights_v1,quick_photo_v1"
     # Promotional Pro granted to the reverse-trial treatment arm (RevenueCat duration).
     REVERSE_TRIAL_DURATION: str = "three_day"
 

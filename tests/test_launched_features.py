@@ -6,6 +6,7 @@ from uuid import uuid4
 import pytest
 
 from app.core import experiments as experiments_module
+from app.core.config import Settings
 from app.core.experiments import (
     FREE_INSIGHTS,
     QUICK_PHOTO,
@@ -46,6 +47,12 @@ async def _free_user(db, *, new_app: bool) -> User:
     db.add(user)
     await db.flush()
     return user
+
+
+def test_free_pro_days_are_off_by_default():
+    defaults = load_launched(Settings.model_fields["LAUNCHED_FEATURES"].default)
+    assert defaults == {FREE_INSIGHTS, QUICK_PHOTO}
+    assert REVERSE_TRIAL not in defaults
 
 
 def test_default_launch_list_is_valid_and_unknown_keys_fail():
