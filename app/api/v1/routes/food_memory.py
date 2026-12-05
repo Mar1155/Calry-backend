@@ -13,11 +13,11 @@ from app.dependencies.db import get_db
 from app.models.meal import Meal, MealItem
 from app.models.user import User
 from app.repositories.food_memory import FoodMemoryRepository
-from app.schemas.food_memory import FoodMemoryResponse, UsualMealResponse
+from app.schemas.food_memory import FoodMemoryResponse, FoodProfileResponse, MealHabitResponse, UsualMealResponse
 from app.schemas.meal import MealResponse
 from app.services.meal_invariants import normalize_meal_ingredients
 from app.services.summary import SummaryService
-from app.services.usual_meal import find_usual_meal
+from app.services.usual_meal import find_usual_meal, food_profile
 
 logger = logging.getLogger("app.api.food_memory")
 router = APIRouter()
@@ -80,6 +80,26 @@ async def get_usual_meal(
         memory=FoodMemoryResponse.model_validate(usual.memory),
         reason=usual.reason,
         days=usual.days,
+    )
+
+
+@router.get("/profile", response_model=FoodProfileResponse)
+async def get_food_profile(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> FoodProfileResponse:
+    """Habits per moment of the day and how many foods are remembered."""
+    profile = await food_profile(db, current_user.id, client_today())
+    return FoodProfileResponse(
+        remembered_foods=profile.remembered_foods,
+        habits=[
+            MealHabitResponse(
+                category=habit.category,
+                memory=FoodMemoryResponse.model_validate(habit.memory),
+                days=habit.days,
+            )
+            for habit in profile.habits
+        ],
     )
 
 
@@ -207,8 +227,11 @@ async def log_from_memory(
     await db.flush()
 
     from app.proactive_insights.analytics import InsightAnalytics
+
     await InsightAnalytics(db).record(
-        user_id=current_user.id, event_name="meal_save_confirmed", source="backend",
+        user_id=current_user.id,
+        event_name="meal_save_confirmed",
+        source="backend",
         event_id=f"meal:{meal.id}:confirmed",
     )
 

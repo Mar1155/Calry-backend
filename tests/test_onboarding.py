@@ -105,3 +105,25 @@ async def test_account_switch_cannot_complete_or_handle_another_journey(client):
     response = await client.post('/api/v1/onboarding/offer/handled', json={'journey_id':'e' * 32}, headers=HEADERS)
     assert response.status_code == 409
     assert (await client.get('/api/v1/users/me', headers=HEADERS)).json()['onboarding_offer_status'] == 'pending'
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "next_step_shown",
+        "next_step_weekly_report_tapped",
+        "usual_meal_logged_usual",
+        "launch_action_photo",
+        "save_reward_week_days",
+        "save_reward_plain",
+        "insight_viewed",
+    ],
+)
+def test_growth_experience_events_are_accepted(name):
+    # One unknown name rejects the whole batch, valid events with it.
+    import datetime as dt
+
+    from app.schemas.onboarding_event import OnboardingEventBatch
+
+    event = {"event_id": "b" * 32, "journey_id": "c" * 32, "event_name": name, "locale": "it", "platform": "ios", "occurred_at": dt.datetime.now(dt.UTC).isoformat()}
+    assert OnboardingEventBatch.model_validate({"events": [event]}).events[0].event_name == name

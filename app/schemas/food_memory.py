@@ -34,3 +34,16 @@ class UsualMealResponse(BaseModel):
     memory: FoodMemoryResponse
     reason: Literal["usual", "yesterday"]
     days: int
+
+
+class MealHabitResponse(BaseModel):
+    category: Literal["breakfast", "lunch", "dinner", "snack"]
+    memory: FoodMemoryResponse
+    days: int
+
+
+class FoodProfileResponse(BaseModel):
+    """What CueBite has learned from logging alone, for every account."""
+
+    remembered_foods: int
+    habits: list[MealHabitResponse]
