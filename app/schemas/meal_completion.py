@@ -32,3 +32,9 @@ class MealCompletionResponse(BaseModel):
     remaining_calories: int
     consumed_calories: int
     daily_goal: int
+    # The slice of remaining_calories meant for this meal; the rest stays for
+    # the meals still ahead today (upcoming_meals).
+    meal_type: str | None = None
+    meal_calorie_budget: int | None = None
+    reserved_for_later_calories: int = 0
+    upcoming_meals: list[str] = Field(default_factory=list)

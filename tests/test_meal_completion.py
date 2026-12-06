@@ -103,10 +103,18 @@ async def test_meal_completion_success(client: AsyncClient, db_session: AsyncSes
     db_session.add(meal)
     await db_session.commit()
 
-    # 3. Patch the AICalorieEstimationService.suggest_meal_completion method
-    with patch(
-        "app.api.v1.routes.meal_completion.AICalorieEstimationService.suggest_meal_completion", new_callable=AsyncMock
-    ) as mock_complete:
+    # 3. Patch the AI call; it is evening, so with no meal type the request is for dinner.
+    mock_completion_result.suggestions[1].meal_type = "dinner"
+    with (
+        patch(
+            "app.api.v1.routes.meal_completion.AICalorieEstimationService.suggest_meal_completion",
+            new_callable=AsyncMock,
+        ) as mock_complete,
+        patch(
+            "app.api.v1.routes.meal_completion.client_now",
+            return_value=dt.datetime.combine(today, dt.time(19, 30), tzinfo=dt.UTC),
+        ),
+    ):
         mock_complete.return_value = mock_completion_result
 
         # 4. Trigger the route
@@ -124,6 +132,13 @@ async def test_meal_completion_success(client: AsyncClient, db_session: AsyncSes
         assert completion_req.target_protein_g == 130
         assert completion_req.target_carbs_g == 220
         assert completion_req.target_fat_g == 65
+        # Dinner is the last meal: its budget is everything left today.
+        assert completion_req.requested_meal_type == "dinner"
+        assert completion_req.meal_calorie_budget == 800
+        assert completion_req.upcoming_meals == []
+        assert data["meal_type"] == "dinner"
+        assert data["meal_calorie_budget"] == 800
+        assert data["reserved_for_later_calories"] == 0
 
 
 @pytest.mark.asyncio
@@ -471,12 +486,13 @@ async def test_complete_day_gives_free_user_one_taste_and_guardrail_does_not_bur
     await db_session.delete(feast)
     await db_session.commit()
 
+    mock_completion_result.suggestions[1].meal_type = "dinner"
     with patch(
         "app.api.v1.routes.meal_completion.AICalorieEstimationService.suggest_meal_completion",
         new_callable=AsyncMock,
         return_value=mock_completion_result,
     ):
-        first_res = await client.post("/api/v1/meals/complete-day", headers=headers)
+        first_res = await client.post("/api/v1/meals/complete-day", headers=headers, json={"meal_type": "dinner"})
     assert first_res.status_code == 200
     assert len(first_res.json()["suggestions"]) == 2
 
@@ -524,3 +540,81 @@ async def test_day_review_returns_locked_teaser_for_free_user_without_calling_ai
     assert body["headline"]
     assert body["standout"]
     mock_review.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_meal_completion_lunch_keeps_room_for_snack_and_dinner(
+    client: AsyncClient, db_session: AsyncSession, mock_completion_result
+) -> None:
+    """At lunch the suggestion is sized to lunch, not to the whole day's remainder."""
+    headers = {"Authorization": "Bearer mock_token_completion_lunch_budget"}
+    await client.get("/api/v1/users/me", headers=headers)
+    await client.post(
+        "/api/v1/premium/sync",
+        headers=headers,
+        json={
+            "is_premium": True,
+            "entitlement": "pro_subscription",
+            "expires_at": "2030-01-01T00:00:00Z",
+            "revenuecat_app_user_id": "completion_lunch_budget",
+        },
+    )
+    # 2000 kcal left (nothing logged). Lunch with snack + dinner ahead:
+    # 2000 x 0.35 / (0.35 + 0.10 + 0.30) = 933 -> 930 kcal.
+    lunch_fit = mock_completion_result.suggestions[0]
+    lunch_fit.meal_type = "lunch"
+    lunch_fit.estimated_calories = 850
+    whole_day = mock_completion_result.suggestions[1]
+    whole_day.meal_type = "lunch"
+    whole_day.estimated_calories = 1800
+    with patch(
+        "app.api.v1.routes.meal_completion.AICalorieEstimationService.suggest_meal_completion",
+        new_callable=AsyncMock,
+        return_value=mock_completion_result,
+    ) as complete:
+        response = await client.post("/api/v1/meals/complete-day", headers=headers, json={"meal_type": "lunch"})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert [item["estimated_calories"] for item in data["suggestions"]] == [850]
+    assert data["remaining_calories"] == 2000
+    assert data["meal_calorie_budget"] == 930
+    assert data["reserved_for_later_calories"] == 1070
+    assert data["upcoming_meals"] == ["snack", "dinner"]
+    request = complete.await_args.kwargs["completion_req"]
+    assert request.meal_calorie_budget == 930
+    assert request.upcoming_meals == ["snack", "dinner"]
+
+
+@pytest.mark.asyncio
+async def test_meal_completion_falls_back_to_closest_when_all_over_budget(
+    client: AsyncClient, db_session: AsyncSession, mock_completion_result
+) -> None:
+    """If every idea overshoots the meal budget, return the smallest ones instead of a 502."""
+    headers = {"Authorization": "Bearer mock_token_completion_budget_fallback"}
+    await client.get("/api/v1/users/me", headers=headers)
+    await client.post(
+        "/api/v1/premium/sync",
+        headers=headers,
+        json={
+            "is_premium": True,
+            "entitlement": "pro_subscription",
+            "expires_at": "2030-01-01T00:00:00Z",
+            "revenuecat_app_user_id": "completion_budget_fallback",
+        },
+    )
+    # Breakfast budget with 2000 left is 500; both ideas overshoot it.
+    for suggestion, calories in zip(mock_completion_result.suggestions, (1400, 900), strict=True):
+        suggestion.meal_type = "breakfast"
+        suggestion.estimated_calories = calories
+    with patch(
+        "app.api.v1.routes.meal_completion.AICalorieEstimationService.suggest_meal_completion",
+        new_callable=AsyncMock,
+        return_value=mock_completion_result,
+    ):
+        response = await client.post("/api/v1/meals/complete-day", headers=headers, json={"meal_type": "breakfast"})
+
+    assert response.status_code == 200
+    data = response.json()
+    assert [item["estimated_calories"] for item in data["suggestions"]] == [900, 1400]
+    assert data["meal_calorie_budget"] == 500

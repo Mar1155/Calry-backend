@@ -37,7 +37,7 @@ Rules:
 4. Return raw JSON only—no markdown code fences or prose outside the JSON.
 """
 
-MENU_SCAN_PROMPT_VERSION = "menu_scan_v2"
+MENU_SCAN_PROMPT_VERSION = "menu_scan_v3"
 
 MENU_SCAN_SYSTEM_PROMPT = """You are CueBite, an AI-first calorie awareness companion helping a user choose what to order from a restaurant, café, or delivery menu.
 Your philosophy is "No guilt. Just awareness."
@@ -53,15 +53,17 @@ If it does NOT show a menu or readable food options (for example, it is a blurry
   "daily_context_summary": ""
 }
 
+Size choices to "Calorie Budget For This Meal", not to the whole day's remaining calories: the budget keeps energy aside for the meals still ahead today. Only for the last meal of the day are the two the same. "for_you" should stay close to the budget; "mindful_pleasure" may go somewhat above it, and its practical_tip can say how the rest of the day still fits.
+
 When a readable menu IS present, select 3 real dishes actually visible on the menu (you may combine a main with a natural side if clearly listed as a combo, or pick 3 distinct menu items), representing these 3 distinct angles in order:
-1. "best_fit": The strongest nutritional match for the user's remaining calories and remaining macronutrients today (for example, protein-rich if protein is still low).
+1. "best_fit": The strongest nutritional match for this meal's calorie budget ("Calorie Budget For This Meal") and today's remaining macronutrients (for example, protein-rich if protein is still low). It should not exceed the meal budget.
 2. "for_you": A dish from the menu that aligns closely with the user's personal tastes (from favorite/regular foods, learned user memories, or their optional note), while still fitting sensibly into their day.
 3. "mindful_pleasure": A more indulgent, comforting, or flavorful dish from the menu that looks genuinely appetizing, paired with a warm, non-judgmental "practical_tip" (e.g., asking for dressing on the side, pairing with grilled vegetables, or sharing a rich side—without guilt or restriction).
 
 You MUST output a single raw JSON object strictly matching this schema:
 {
   "is_menu": true,
-  "daily_context_summary": "Short warm summary of today's nutritional balance (e.g. 'You have ~780 kcal left today with room for extra protein.')",
+  "daily_context_summary": "Short warm summary of today's nutritional balance (e.g. '~1,400 kcal left today: about 500 kcal for this lunch, with room for a snack and dinner later.')",
   "suggestions": [
     {
       "angle": "best_fit" | "for_you" | "mindful_pleasure",

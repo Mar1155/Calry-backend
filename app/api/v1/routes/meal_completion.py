@@ -10,7 +10,7 @@ from app.ai.schemas.meal_review import DayReviewMealFact, DayReviewRequest, Meal
 from app.ai.schemas.menu_scan import MenuCategoriesAIRequest, MenuScanAIRequest
 from app.ai.services.calorie_estimation_service import AICalorieEstimationService
 from app.ai.services.menu_url_loader import MenuUrlError, fetch_digital_menu
-from app.core.client_time import client_today
+from app.core.client_time import client_now, client_today
 from app.dependencies.auth import get_current_user
 from app.dependencies.db import get_db
 from app.dependencies.premium import (
@@ -36,10 +36,27 @@ from app.schemas.menu_scan import (
     MenuScanRequest,
     MenuScanResponse,
 )
+from app.services.meal_budget import MealBudget, meal_macro_targets, plan_meal_budget, resolve_target_slot
 from app.services.summary import SummaryService
 
 logger = logging.getLogger("app.api.meal_completion")
 router = APIRouter()
+
+# A suggestion may run this far past its meal budget before it is dropped:
+# estimates are approximate, and the next meals still absorb a small overshoot.
+_MEAL_BUDGET_TOLERANCE = 1.10
+
+
+def _plan_budget(requested_meal_type: str | None, meals: list, remaining_calories: int, daily_goal: int) -> MealBudget:
+    logged = [m.meal_category for m in meals if m.meal_category]
+    target = resolve_target_slot(requested_meal_type, client_now(), logged)
+    return plan_meal_budget(
+        target=target,
+        remaining_calories=remaining_calories,
+        daily_goal=daily_goal,
+        logged_categories=logged,
+    )
+
 
 _CATEGORY_LABELS = {
     "en": {"breakfast": "breakfast", "lunch": "lunch", "dinner": "dinner", "snack": "snack"},
@@ -647,8 +664,16 @@ async def suggest_daily_completion(
     # 3. Build user context with parsed language code
     user_context = await _build_user_context(db, current_user, lang)
 
-    # 4. Construct request for AI Service
+    # 4. Size this meal inside the day: breakfast, lunch and snacks must leave
+    # room for the meals still ahead, so only dinner gets everything left.
     target_protein, target_carbs, target_fat = _macro_targets(current_user)
+    budget = _plan_budget(preferences.meal_type, meals, summary.remaining_calories, current_user.daily_calorie_goal)
+    meal_protein, meal_carbs, meal_fat = meal_macro_targets(
+        budget,
+        consumed=(consumed_protein, consumed_carbs, consumed_fat),
+        targets=(target_protein, target_carbs, target_fat),
+    )
+    max_suggestion_calories = min(summary.remaining_calories, int(budget.calories * _MEAL_BUDGET_TOLERANCE))
     completion_req = MealCompletionRequest(
         remaining_calories=summary.remaining_calories,
         consumed_calories=summary.consumed_calories,
@@ -660,7 +685,13 @@ async def suggest_daily_completion(
         target_carbs_g=target_carbs,
         target_fat_g=target_fat,
         meals_eaten_today=meals_eaten_today,
-        requested_meal_type=preferences.meal_type,
+        requested_meal_type=budget.meal_type,
+        meal_calorie_budget=budget.calories,
+        reserved_for_later_calories=budget.reserved_calories,
+        upcoming_meals=list(budget.upcoming_meals),
+        meal_protein_target_g=meal_protein,
+        meal_carbs_target_g=meal_carbs,
+        meal_fat_target_g=meal_fat,
         max_prep_minutes=preferences.max_prep_minutes,
         dietary_preference=preferences.dietary_preference,
         available_ingredients=[item.strip() for item in preferences.available_ingredients if item.strip()],
@@ -682,7 +713,9 @@ async def suggest_daily_completion(
             user_id=user_id,
         )
 
-        valid_suggestions = [
+        # Hard constraints: usable, within today's remainder, the user's own
+        # choices (meal type only when they picked one, as before budgets).
+        candidates = [
             suggestion
             for suggestion in ai_result.suggestions
             if suggestion.meal_name.strip()
@@ -692,11 +725,25 @@ async def suggest_daily_completion(
             and (preferences.max_prep_minutes is None or suggestion.prep_time_minutes <= preferences.max_prep_minutes)
             and (preferences.dietary_preference == "any" or preferences.dietary_preference in suggestion.dietary_tags)
         ]
+        valid_suggestions = [s for s in candidates if s.estimated_calories <= max_suggestion_calories]
+        if candidates and not valid_suggestions:
+            # The model overshot the meal budget with every idea. Better the
+            # closest ideas than an error: keep the two smallest.
+            logger.warning(
+                "Meal completion over meal budget; falling back to closest for user_id=%s meal=%s budget=%s got=%s",
+                user_id,
+                budget.meal_type,
+                budget.calories,
+                [s.estimated_calories for s in candidates],
+            )
+            valid_suggestions = sorted(candidates, key=lambda s: s.estimated_calories)[:2]
         if not valid_suggestions:
             logger.warning(
-                "Meal completion returned no usable suggestions for user_id=%s remaining=%s",
+                "Meal completion returned no usable suggestions for user_id=%s remaining=%s meal=%s budget=%s",
                 user_id,
                 summary.remaining_calories,
+                budget.meal_type,
+                budget.calories,
             )
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
@@ -732,6 +779,10 @@ async def suggest_daily_completion(
         remaining_calories=summary.remaining_calories,
         consumed_calories=summary.consumed_calories,
         daily_goal=current_user.daily_calorie_goal,
+        meal_type=budget.meal_type,
+        meal_calorie_budget=budget.calories,
+        reserved_for_later_calories=budget.reserved_calories,
+        upcoming_meals=list(budget.upcoming_meals),
     )
 
 
@@ -868,6 +919,7 @@ async def scan_menu_and_recommend(
             logger.warning("Could not load preference hints for menu scan: %s", exc)
 
         user_context = await _build_user_context(db, current_user, lang)
+        budget = _plan_budget(payload.meal_type, meals, summary.remaining_calories, current_user.daily_calorie_goal)
         menu_req = MenuScanAIRequest(
             image_urls=payload.image_urls,
             menu_url=resolved_url or payload.menu_url,
@@ -877,6 +929,9 @@ async def scan_menu_and_recommend(
             user_note=payload.user_note,
             requested_meal_type=payload.meal_type,
             remaining_calories=summary.remaining_calories,
+            meal_calorie_budget=budget.calories if summary.remaining_calories > 0 else None,
+            reserved_for_later_calories=budget.reserved_calories,
+            upcoming_meals=list(budget.upcoming_meals),
             consumed_calories=summary.consumed_calories,
             daily_goal=current_user.daily_calorie_goal,
             consumed_protein_g=consumed_protein,
@@ -944,4 +999,8 @@ async def scan_menu_and_recommend(
         remaining_calories=summary.remaining_calories,
         consumed_calories=summary.consumed_calories,
         daily_goal=current_user.daily_calorie_goal,
+        meal_type=budget.meal_type,
+        meal_calorie_budget=budget.calories if summary.remaining_calories > 0 else None,
+        reserved_for_later_calories=budget.reserved_calories,
+        upcoming_meals=list(budget.upcoming_meals),
     )

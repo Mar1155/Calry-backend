@@ -83,3 +83,7 @@ class MenuScanResponse(BaseModel):
     remaining_calories: int
     consumed_calories: int
     daily_goal: int
+    meal_type: str | None = None
+    meal_calorie_budget: int | None = None
+    reserved_for_later_calories: int = 0
+    upcoming_meals: list[str] = Field(default_factory=list)

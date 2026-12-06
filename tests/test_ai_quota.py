@@ -497,7 +497,9 @@ async def test_free_tastes_flip_availability_without_using_weekly_meal_credits(c
         new_callable=AsyncMock,
         return_value=completion_result,
     ):
-        assert (await client.post("/api/v1/meals/complete-day", headers=headers)).status_code == 200
+        assert (
+            await client.post("/api/v1/meals/complete-day", headers=headers, json={"meal_type": "snack"})
+        ).status_code == 200
 
     with patch(
         "app.api.v1.routes.meal_completion.AICalorieEstimationService.scan_menu",

@@ -67,6 +67,9 @@ class MenuScanAIRequest(BaseModel):
     user_note: str | None = None
     requested_meal_type: Literal["breakfast", "lunch", "dinner", "snack"] | None = None
     remaining_calories: int
+    meal_calorie_budget: int | None = None
+    reserved_for_later_calories: int = 0
+    upcoming_meals: list[str] = Field(default_factory=list)
     consumed_calories: int
     daily_goal: int
     consumed_protein_g: float

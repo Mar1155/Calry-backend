@@ -42,6 +42,12 @@ class MealCompletionRequest(BaseModel):
     target_fat_g: float | None = None
     meals_eaten_today: list[str]
     requested_meal_type: Literal["breakfast", "lunch", "dinner", "snack"] | None = None
+    meal_calorie_budget: int | None = None
+    reserved_for_later_calories: int = 0
+    upcoming_meals: list[str] = Field(default_factory=list)
+    meal_protein_target_g: float | None = None
+    meal_carbs_target_g: float | None = None
+    meal_fat_target_g: float | None = None
     max_prep_minutes: int | None = None
     dietary_preference: Literal["any", "vegetarian", "vegan"] = "any"
     available_ingredients: list[str] = Field(default_factory=list)

@@ -153,6 +153,22 @@ async def close_shared_client() -> None:
         await client.aclose()
 
 
+
+def _grams_or_unset(value: float | None) -> str:
+    return f"{value:g}g" if value is not None else "not set"
+
+
+def _meal_budget_lines(budget: int | None, reserved: int, upcoming: list[str]) -> str:
+    """Prompt lines that size one meal inside the day (see app.services.meal_budget)."""
+    if budget is None:
+        return ""
+    ahead = ", ".join(upcoming) if upcoming else "none (this is the last meal of the day)"
+    return (
+        f"Calorie Budget For This Meal: {budget} kcal\n"
+        f"Kept For Later Meals Today: {reserved} kcal\n"
+        f"Meals Still Ahead Today: {ahead}\n"
+    )
+
 class OpenRouterProvider(BaseAIProvider):
     """OpenRouter API model provider implementation using OpenAI-compatible endpoints."""
 
@@ -1423,6 +1439,10 @@ class OpenRouterProvider(BaseAIProvider):
             f"Target Fat: {f'{completion_req.target_fat_g}g' if completion_req.target_fat_g is not None else 'not set'}\n"
             f"Meals Eaten Today: {', '.join(completion_req.meals_eaten_today) if completion_req.meals_eaten_today else 'None'}\n"
             f"Requested Meal Type: {completion_req.requested_meal_type or 'any'}\n"
+            f"{_meal_budget_lines(completion_req.meal_calorie_budget, completion_req.reserved_for_later_calories, completion_req.upcoming_meals)}"
+            f"Meal Protein Target: {_grams_or_unset(completion_req.meal_protein_target_g)}\n"
+            f"Meal Carbs Target: {_grams_or_unset(completion_req.meal_carbs_target_g)}\n"
+            f"Meal Fat Target: {_grams_or_unset(completion_req.meal_fat_target_g)}\n"
             f"Maximum Preparation Time: {completion_req.max_prep_minutes or 'not set'} minutes\n"
             f"Dietary Preference: {completion_req.dietary_preference}\n"
             f"Available Ingredients: {', '.join(completion_req.available_ingredients) if completion_req.available_ingredients else 'not provided'}"
@@ -1667,6 +1687,7 @@ class OpenRouterProvider(BaseAIProvider):
             f"Favorite / Recurring Foods: {', '.join(menu_req.favorite_and_regular_foods) if menu_req.favorite_and_regular_foods else 'None'}\n"
             f"Selected Menu Categories: {selected_cats}\n"
             f"Requested Meal Category: {menu_req.requested_meal_type or 'infer from menu/context'}\n"
+            f"{_meal_budget_lines(menu_req.meal_calorie_budget, menu_req.reserved_for_later_calories, menu_req.upcoming_meals)}"
             f"User Note / Craving: {menu_req.user_note.strip() if menu_req.user_note and menu_req.user_note.strip() else 'None'}"
         )
         output_lang = self._output_language(user_context)
