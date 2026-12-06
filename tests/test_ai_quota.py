@@ -23,8 +23,8 @@ def _pinned_weekly_allowance(monkeypatch):
     monkeypatch.setattr(premium_deps, "FREE_WEEKLY_AI_CREDITS", TEST_WEEKLY_AI_CREDITS)
 
 
-def test_free_accounts_get_eight_ai_analyses_a_week() -> None:
-    assert SHIPPED_WEEKLY_AI_CREDITS == 8
+def test_free_accounts_get_ten_ai_analyses_a_week() -> None:
+    assert SHIPPED_WEEKLY_AI_CREDITS == 10
 
 
 @pytest.fixture(autouse=True)
