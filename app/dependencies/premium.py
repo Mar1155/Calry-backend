@@ -22,7 +22,7 @@ FREE_HISTORY_DAYS = 7
 # AI meal analyses (text, photo, and voice) a free account may start in any
 # rolling 7-day window: each analysis comes back exactly 7 days after it was
 # used. Barcode scans and saved/recent meals are not counted.
-FREE_WEEKLY_AI_CREDITS = 5
+FREE_WEEKLY_AI_CREDITS = 10
 AI_QUOTA_WINDOW = dt.timedelta(days=7)
 FREE_LEGACY_DAILY_AI_CREDITS = 3
 PRO_AI_CREDITS: int | None = None  # unlimited

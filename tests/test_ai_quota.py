@@ -12,6 +12,20 @@ from app.services.revenuecat_service import RevenueCatAPIError
 
 PHOTO = {"image_url": "https://storage.googleapis.com/calry/photo.jpg"}
 
+# What production gives free accounts; the tests below pin a smaller
+# allowance so the arithmetic stays readable whatever the shipped number.
+SHIPPED_WEEKLY_AI_CREDITS = premium_deps.FREE_WEEKLY_AI_CREDITS
+TEST_WEEKLY_AI_CREDITS = 5
+
+
+@pytest.fixture(autouse=True)
+def _pinned_weekly_allowance(monkeypatch):
+    monkeypatch.setattr(premium_deps, "FREE_WEEKLY_AI_CREDITS", TEST_WEEKLY_AI_CREDITS)
+
+
+def test_free_accounts_get_ten_ai_analyses_a_week() -> None:
+    assert SHIPPED_WEEKLY_AI_CREDITS == 10
+
 
 @pytest.fixture(autouse=True)
 def _revenuecat_unavailable():
