@@ -610,3 +610,55 @@ async def test_refine_meal_returns_unsaved_revision(client: AsyncClient, db_sess
     assert len(revisions) == 1
     assert revisions[0].previous_calories == 850
     assert revisions[0].revised_calories == 1050
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("refinement_type", "failing_call", "event"),
+    [
+        (
+            "text",
+            "app.api.v1.routes.meals.AICalorieEstimationService.refine_estimate",
+            "event=meal_refine_failed",
+        ),
+        (
+            "voice",
+            "app.ai.services.speech_service.AISpeechService.transcribe_audio",
+            "event=meal_refine_transcription_failed",
+        ),
+    ],
+)
+async def test_refine_meal_failure_is_logged(
+    client: AsyncClient,
+    mock_estimation_result,
+    refinement_type: str,
+    failing_call: str,
+    event: str,
+) -> None:
+    headers = {"Authorization": "Bearer mock_token_refine_failure"}
+    await client.get("/api/v1/users/me", headers=headers)
+    await client.post(
+        "/api/v1/premium/sync",
+        json={"is_premium": True, "revenuecat_app_user_id": "refine_failure_uid"},
+        headers=headers,
+    )
+    with patch(
+        "app.api.v1.routes.meals.AICalorieEstimationService.estimate_from_text",
+        new_callable=AsyncMock,
+        return_value=mock_estimation_result,
+    ):
+        create_res = await client.post("/api/v1/meals/text", json={"text": "burger"}, headers=headers)
+    meal_id = create_res.json()["id"]
+
+    with (
+        patch(failing_call, new_callable=AsyncMock, side_effect=RuntimeError("provider down")),
+        patch("app.api.v1.routes.meals.logger.exception") as log_exception,
+    ):
+        response = await client.post(
+            f"/api/v1/meals/{meal_id}/refine",
+            json={"user_refinement": "double burger", "refinement_type": refinement_type},
+            headers=headers,
+        )
+
+    assert response.status_code == 502
+    log_exception.assert_called_once_with(f"{event} meal_id=%s", meal_id)

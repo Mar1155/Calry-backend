@@ -1671,11 +1671,12 @@ async def refine_meal_estimate(
             )
             user_refinement = transcription.transcript
             transcription_log_id = transcription.inference_log_id
-        except Exception:
+        except Exception as exc:
+            logger.exception("event=meal_refine_transcription_failed meal_id=%s", id)
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail="I couldn't confidently update this estimate. Try adding a little more detail.",
-            )
+            ) from exc
 
     try:
         estimation = await ai_service.refine_estimate(
@@ -1685,11 +1686,12 @@ async def refine_meal_estimate(
             user_context=user_context,
             user_id=current_user.id,
         )
-    except Exception:
+    except Exception as exc:
+        logger.exception("event=meal_refine_failed meal_id=%s", id)
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="I couldn't confidently update this estimate. Try adding a little more detail.",
-        )
+        ) from exc
 
     estimation = enforce_estimate_ingredient_invariants(estimation)
     if transcription_log_id is not None:
