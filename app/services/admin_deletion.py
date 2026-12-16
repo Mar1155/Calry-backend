@@ -16,6 +16,7 @@ from app.core.security import init_firebase
 from app.db.session import SessionLocal
 from app.models.admin import AdminAuditLog, UserDeletionJob
 from app.models.ai_usage import UserAiUsage
+from app.models.app_feedback import AppFeedback
 from app.models.burned_calories import BurnedCalories
 from app.models.daily_summary import DailySummary
 from app.models.food_memory import UserFoodMemory
@@ -80,6 +81,7 @@ async def user_inventory(db: AsyncSession, user: User) -> dict[str, int]:
         "water_records": await _count(db, DailySummary, DailySummary.user_id == user.id),
         "activity_records": await _count(db, BurnedCalories, BurnedCalories.user_id == user.id),
         "weight_entries": await _count(db, WeightEntry, WeightEntry.user_id == user.id),
+        "feedback": await _count(db, AppFeedback, AppFeedback.user_id == user.id),
         "profile_onboarding_records": 1,
         "daily_summaries": await _count(db, DailySummary, DailySummary.user_id == user.id),
         "food_memories": await _count(db, UserFoodMemory, UserFoodMemory.user_id == user.id),
@@ -226,6 +228,7 @@ async def _delete_database_records(db: AsyncSession, job: UserDeletionJob) -> bo
         delete(BurnedCalories).where(BurnedCalories.user_id == user_id),
         delete(WeightEntry).where(WeightEntry.user_id == user_id),
         delete(PushDevice).where(PushDevice.user_id == user_id),
+        delete(AppFeedback).where(AppFeedback.user_id == user_id),
         delete(DailySummary).where(DailySummary.user_id == user_id),
         delete(UserFoodMemory).where(UserFoodMemory.user_id == user_id),
         delete(PromoCodeRedemption).where(PromoCodeRedemption.user_id == user_id),

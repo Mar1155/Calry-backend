@@ -18,6 +18,7 @@ from app.core.security import init_firebase
 from app.dependencies.admin import AdminIdentity, enforce_admin_rate_limit, get_current_admin, new_audit
 from app.dependencies.db import get_db
 from app.models.admin import AdminAuditLog, UserDeletionJob
+from app.models.app_feedback import AppFeedback
 from app.models.app_setting import AppSetting
 from app.models.meal import Meal
 from app.models.onboarding_event import OnboardingEvent
@@ -37,6 +38,8 @@ from app.schemas.admin import (
     DeletionJobCreatedResponse,
     DeletionJobResponse,
     DeletionPreviewResponse,
+    FeedbackItemResponse,
+    FeedbackListResponse,
     GrowthMetricsDay,
     GrowthMetricsResponse,
     GrowthMetricsSubscriptions,
@@ -1183,3 +1186,48 @@ async def get_audit_log(
         await db.scalars(select(AdminAuditLog).order_by(AdminAuditLog.timestamp.desc()).offset(offset).limit(limit))
     ).all()
     return AuditLogListResponse(results=list(entries), total=total)
+
+
+@router.get("/feedback", response_model=FeedbackListResponse)
+async def list_feedback(
+    request: Request,
+    category: str | None = Query(None, pattern="^(idea|problem|other)$"),
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    admin: AdminIdentity = Depends(get_current_admin),
+    db: AsyncSession = Depends(get_db),
+) -> FeedbackListResponse:
+    """Notes users sent from Settings → Send feedback, newest first."""
+    enforce_admin_rate_limit(request, "feedback", settings.ADMIN_SEARCH_RATE_LIMIT_PER_MINUTE)
+    conditions = [AppFeedback.category == category] if category else []
+    total = int((await db.execute(select(func.count()).select_from(AppFeedback).where(*conditions))).scalar_one())
+    rows = (
+        await db.execute(
+            select(AppFeedback, User.email)
+            .join(User, User.id == AppFeedback.user_id)
+            .where(*conditions)
+            .order_by(AppFeedback.created_at.desc(), AppFeedback.id.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+    ).all()
+    db.add(new_audit(request, admin, "feedback_view", "success", metadata={"result_count": len(rows)}))
+    return FeedbackListResponse(
+        results=[
+            FeedbackItemResponse(
+                id=entry.id,
+                user_id=entry.user_id,
+                user_email=email,
+                category=entry.category,
+                message=entry.message,
+                app_version=entry.app_version,
+                platform=entry.platform,
+                locale=entry.locale,
+                created_at=entry.created_at,
+            )
+            for entry, email in rows
+        ],
+        total=total,
+        limit=limit,
+        offset=offset,
+    )

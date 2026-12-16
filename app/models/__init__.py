@@ -1,5 +1,6 @@
 from app.models.admin import AdminAuditLog, UserDeletionJob
 from app.models.ai_usage import UserAiUsage
+from app.models.app_feedback import AppFeedback
 from app.models.app_setting import AppSetting
 from app.models.barcode_product import BarcodeProduct
 from app.models.base import Base
@@ -41,6 +42,7 @@ __all__ = [
     "Base",
     "OnboardingEvent",
     "AppSetting",
+    "AppFeedback",
     "AdminAuditLog",
     "UserDeletionJob",
     "User",

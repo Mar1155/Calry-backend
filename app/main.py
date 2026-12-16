@@ -18,6 +18,7 @@ from app.api.v1.routes.admin import router as admin_router
 from app.api.v1.routes.admin_scans import router as admin_scans_router
 from app.api.v1.routes.awareness import router as awareness_router
 from app.api.v1.routes.burned_calories import router as burned_router
+from app.api.v1.routes.feedback import router as feedback_router
 from app.api.v1.routes.food_memory import router as food_memory_router
 from app.api.v1.routes.habits import router as habits_router
 from app.api.v1.routes.insights import router as insights_router
@@ -209,6 +210,7 @@ app.include_router(webhook_router, prefix="/api/v1/webhooks", tags=["Webhooks"])
 app.include_router(food_memory_router, prefix="/api/v1/food-memory", tags=["Food Memory"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(habits_router, prefix="/api/v1/habits", tags=["Habits"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(awareness_router, prefix="/api/v1/awareness", tags=["Awareness"], dependencies=[Depends(enforce_min_app_version)])
+app.include_router(feedback_router, prefix="/api/v1/feedback", tags=["Feedback"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(admin_router, prefix="/api/v1/admin", tags=["Admin"])
 app.include_router(admin_scans_router, prefix="/api/v1/admin", tags=["Admin Scans"])
 

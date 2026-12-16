@@ -302,3 +302,22 @@ class AuditLogResponse(BaseModel):
 class AuditLogListResponse(BaseModel):
     results: list[AuditLogResponse]
     total: int
+
+
+class FeedbackItemResponse(BaseModel):
+    id: int
+    user_id: int
+    user_email: str | None
+    category: str
+    message: str
+    app_version: str | None
+    platform: str | None
+    locale: str | None
+    created_at: dt.datetime
+
+
+class FeedbackListResponse(BaseModel):
+    results: list[FeedbackItemResponse]
+    total: int
+    limit: int
+    offset: int
