@@ -1120,14 +1120,18 @@ class OpenRouterProvider(BaseAIProvider):
         """Per-100 g micronutrients for each food, keyed by the food's id.
         Values that are missing, negative or not numbers come back as None."""
         model = model or settings.OPENROUTER_MICRONUTRIENT_MODEL
-        raw_text, latency_ms, usage, _ = await self._post_openrouter(
+        # Reasoning stays on at the configured (minimal) effort: left out, the
+        # model thinks at its default and the hidden tokens cut the JSON short.
+        raw_text, latency_ms, usage, finish_reason = await self._post_openrouter(
             model=model,
             system_prompt=MICRONUTRIENT_SYSTEM_PROMPT,
             messages=[{"role": "user", "content": build_micronutrient_user_text(foods)}],
             response_format=self._response_format(MICRONUTRIENT_RESPONSE_SCHEMA, "micronutrients"),
-            max_completion_tokens=200 + 220 * len(foods),
-            include_reasoning=False,
+            max_completion_tokens=1200 + 300 * len(foods),
         )
+        if finish_reason == "length":
+            # A cut-off answer parses into partial foods: never store those.
+            raise AIInvalidResponseError("Micronutrient lookup was cut off.")
         try:
             parsed = json.loads(self._extract_json(raw_text))
         except json.JSONDecodeError as exc:

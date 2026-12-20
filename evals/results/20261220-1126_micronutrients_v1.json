@@ -1,0 +1,5646 @@
+{
+ "ran_at": "2026-12-20T10:24:34+00:00",
+ "micronutrient_model": "google/gemini-3.8-flash",
+ "estimate_model": "google/gemini-3.8-flash",
+ "prompt_version": "micronutrients_v1",
+ "cases": 36,
+ "items": {
+  "summary": {
+   "fiber_g": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.0,
+    "within_20": 1.0,
+    "within_35": 1.0,
+    "median_bias": 0.0
+   },
+   "sugars_g": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.004,
+    "p75_error": 0.034,
+    "within_20": 1.0,
+    "within_35": 1.0,
+    "median_bias": 0.0
+   },
+   "water_g": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.001,
+    "p75_error": 0.001,
+    "within_20": 1.0,
+    "within_35": 1.0,
+    "median_bias": 0.0
+   },
+   "sodium_mg": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.019,
+    "within_20": 0.86,
+    "within_35": 0.89,
+    "median_bias": 0.0
+   },
+   "calcium_mg": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.0,
+    "within_20": 0.97,
+    "within_35": 0.97,
+    "median_bias": 0.0
+   },
+   "iron_mg": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.009,
+    "p75_error": 0.052,
+    "within_20": 0.86,
+    "within_35": 0.97,
+    "median_bias": 0.0
+   },
+   "potassium_mg": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.01,
+    "within_20": 0.94,
+    "within_35": 1.0,
+    "median_bias": 0.0
+   },
+   "vitamin_a_ug": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.003,
+    "within_20": 0.92,
+    "within_35": 0.92,
+    "median_bias": 0.0
+   },
+   "vitamin_c_mg": {
+    "cases": 35,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.0,
+    "within_20": 0.86,
+    "within_35": 0.94,
+    "median_bias": 0.0
+   },
+   "vitamin_d_ug": {
+    "cases": 35,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.0,
+    "within_20": 0.94,
+    "within_35": 0.94,
+    "median_bias": 0.0
+   },
+   "vitamin_b12_ug": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.008,
+    "within_20": 0.89,
+    "within_35": 0.92,
+    "median_bias": 0.0
+   }
+  },
+  "results": [
+   {
+    "id": "banana",
+    "items": [
+     "Banana"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.12,
+      "pred": 3.12,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 14.68,
+      "pred": 14.64,
+      "rel": 0.0024529844644318177,
+      "signed": -0.0024529844644318177
+     },
+     "water_g": {
+      "ref": 89.89,
+      "pred": 89.88,
+      "rel": 0.0001334935255640152,
+      "signed": -0.0001334935255640152
+     },
+     "sodium_mg": {
+      "ref": 1.2,
+      "pred": 1.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 6.0,
+      "pred": 6.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.31,
+      "pred": 0.31,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 429.6,
+      "pred": 429.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 3.6,
+      "pred": 3.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 10.44,
+      "pred": 10.44,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2681
+   },
+   {
+    "id": "orange",
+    "items": [
+     "Arancia"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.6,
+      "pred": 3.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 14.03,
+      "pred": 14.1,
+      "rel": 0.00534759358288765,
+      "signed": 0.00534759358288765
+     },
+     "water_g": {
+      "ref": 130.12,
+      "pred": 130.2,
+      "rel": 0.0005763688760806043,
+      "signed": 0.0005763688760806043
+     },
+     "sodium_mg": {
+      "ref": 0.0,
+      "pred": 1.5,
+      "rel": 0.0125,
+      "signed": 0.0125
+     },
+     "calcium_mg": {
+      "ref": 60.0,
+      "pred": 60.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 271.5,
+      "pred": 271.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 16.5,
+      "pred": 16.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 79.8,
+      "pred": 79.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2984
+   },
+   {
+    "id": "apple",
+    "items": [
+     "Mela"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.32,
+      "pred": 4.32,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 18.7,
+      "pred": 18.72,
+      "rel": 0.0009624639076033113,
+      "signed": 0.0009624639076033113
+     },
+     "water_g": {
+      "ref": 154.01,
+      "pred": 154.08,
+      "rel": 0.00046750818139300755,
+      "signed": 0.00046750818139300755
+     },
+     "sodium_mg": {
+      "ref": 1.8,
+      "pred": 1.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 10.8,
+      "pred": 10.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.22,
+      "pred": 0.22,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 192.6,
+      "pred": 192.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 5.4,
+      "pred": 5.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 8.28,
+      "pred": 8.28,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2591
+   },
+   {
+    "id": "kiwi",
+    "items": [
+     "Kiwi"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.5,
+      "pred": 4.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 13.48,
+      "pred": 13.5,
+      "rel": 0.0011123470522803537,
+      "signed": 0.0011123470522803537
+     },
+     "water_g": {
+      "ref": 124.6,
+      "pred": 124.65,
+      "rel": 0.0003611412062118706,
+      "signed": 0.0003611412062118706
+     },
+     "sodium_mg": {
+      "ref": 4.5,
+      "pred": 4.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 51.0,
+      "pred": 51.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.47,
+      "pred": 0.47,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 468.0,
+      "pred": 468.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 6.0,
+      "pred": 6.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 139.05,
+      "pred": 139.05,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2253
+   },
+   {
+    "id": "avocado",
+    "items": [
+     "Avocado"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 6.8,
+      "pred": 6.7,
+      "rel": 0.014705882352941124,
+      "signed": -0.014705882352941124
+     },
+     "sugars_g": {
+      "ref": 0.3,
+      "pred": 0.7,
+      "rel": 0.08888888888888888,
+      "signed": 0.08888888888888888
+     },
+     "water_g": {
+      "ref": 72.33,
+      "pred": 73.2,
+      "rel": 0.012028204064703505,
+      "signed": 0.012028204064703505
+     },
+     "sodium_mg": {
+      "ref": 8.0,
+      "pred": 7.0,
+      "rel": 0.008333333333333333,
+      "signed": -0.008333333333333333
+     },
+     "calcium_mg": {
+      "ref": 13.0,
+      "pred": 12.0,
+      "rel": 0.025,
+      "signed": -0.025
+     },
+     "iron_mg": {
+      "ref": 0.61,
+      "pred": 0.55,
+      "rel": 0.08571428571428562,
+      "signed": -0.08571428571428562
+     },
+     "potassium_mg": {
+      "ref": 507.0,
+      "pred": 485.0,
+      "rel": 0.04339250493096647,
+      "signed": -0.04339250493096647
+     },
+     "vitamin_a_ug": {
+      "ref": 7.0,
+      "pred": 7.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 8.8,
+      "pred": 10.0,
+      "rel": 0.13636363636363627,
+      "signed": 0.13636363636363627
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3192
+   },
+   {
+    "id": "spinach_raw",
+    "items": [
+     "Spinaci crudi"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 2.2,
+      "pred": 2.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.42,
+      "pred": 0.4,
+      "rel": 0.004444444444444436,
+      "signed": -0.004444444444444436
+     },
+     "water_g": {
+      "ref": 91.4,
+      "pred": 91.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sodium_mg": {
+      "ref": 79.0,
+      "pred": 79.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 99.0,
+      "pred": 99.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.71,
+      "pred": 2.7,
+      "rel": 0.003690036900368925,
+      "signed": -0.003690036900368925
+     },
+     "potassium_mg": {
+      "ref": 558.0,
+      "pred": 558.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 469.0,
+      "pred": 469.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 28.1,
+      "pred": 28.1,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2361
+   },
+   {
+    "id": "broccoli_boiled",
+    "items": [
+     "Broccoli lessati"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.95,
+      "pred": 4.95,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 2.08,
+      "pred": 2.1,
+      "rel": 0.0033333333333334597,
+      "signed": 0.0033333333333334597
+     },
+     "water_g": {
+      "ref": 133.88,
+      "pred": 133.95,
+      "rel": 0.0005602240896357694,
+      "signed": 0.0005602240896357694
+     },
+     "sodium_mg": {
+      "ref": 61.5,
+      "pred": 61.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 60.0,
+      "pred": 60.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.0,
+      "pred": 1.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 439.5,
+      "pred": 439.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 115.5,
+      "pred": 115.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 97.35,
+      "pred": 97.35,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2267
+   },
+   {
+    "id": "carrots",
+    "items": [
+     "Carote"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 2.8,
+      "pred": 2.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 4.74,
+      "pred": 4.7,
+      "rel": 0.008438818565400852,
+      "signed": -0.008438818565400852
+     },
+     "water_g": {
+      "ref": 88.29,
+      "pred": 88.3,
+      "rel": 0.0001132631102049032,
+      "signed": 0.0001132631102049032
+     },
+     "sodium_mg": {
+      "ref": 69.0,
+      "pred": 69.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 33.0,
+      "pred": 33.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.3,
+      "pred": 0.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 320.0,
+      "pred": 320.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 835.0,
+      "pred": 835.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 5.9,
+      "pred": 5.9,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2178
+   },
+   {
+    "id": "tomato",
+    "items": [
+     "Pomodori"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 1.8,
+      "pred": 1.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 3.94,
+      "pred": 3.9,
+      "rel": 0.009999999999999985,
+      "signed": -0.009999999999999985
+     },
+     "water_g": {
+      "ref": 141.78,
+      "pred": 141.75,
+      "rel": 0.00021159542953873,
+      "signed": -0.00021159542953873
+     },
+     "sodium_mg": {
+      "ref": 7.5,
+      "pred": 7.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 15.0,
+      "pred": 15.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.41,
+      "pred": 0.45,
+      "rel": 0.06428571428571425,
+      "signed": 0.06428571428571425
+     },
+     "potassium_mg": {
+      "ref": 355.5,
+      "pred": 355.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 63.0,
+      "pred": 63.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 20.55,
+      "pred": 20.55,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2109
+   },
+   {
+    "id": "potato_baked",
+    "items": [
+     "Patata al forno"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.4,
+      "pred": 4.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 2.36,
+      "pred": 2.4,
+      "rel": 0.008888888888888898,
+      "signed": 0.008888888888888898
+     },
+     "water_g": {
+      "ref": 149.78,
+      "pred": 150.0,
+      "rel": 0.0014688209373748089,
+      "signed": 0.0014688209373748089
+     },
+     "sodium_mg": {
+      "ref": 20.0,
+      "pred": 20.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 30.0,
+      "pred": 30.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.16,
+      "pred": 2.2,
+      "rel": 0.018518518518518535,
+      "signed": 0.018518518518518535
+     },
+     "potassium_mg": {
+      "ref": 1070.0,
+      "pred": 1070.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 2.0,
+      "pred": 2.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 19.2,
+      "pred": 25.6,
+      "rel": 0.3333333333333335,
+      "signed": 0.3333333333333335
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2144
+   },
+   {
+    "id": "sweet_potato",
+    "items": [
+     "Patata dolce al forno"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.95,
+      "pred": 4.95,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 9.72,
+      "pred": 9.75,
+      "rel": 0.0030864197530863537,
+      "signed": 0.0030864197530863537
+     },
+     "water_g": {
+      "ref": 113.67,
+      "pred": 113.7,
+      "rel": 0.00026392187912378936,
+      "signed": 0.00026392187912378936
+     },
+     "sodium_mg": {
+      "ref": 54.0,
+      "pred": 54.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 57.0,
+      "pred": 57.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.03,
+      "pred": 1.03,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 712.5,
+      "pred": 712.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 1441.5,
+      "pred": 1441.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 29.4,
+      "pred": 29.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3767
+   },
+   {
+    "id": "milk",
+    "items": [
+     "Latte intero"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 12.62,
+      "pred": 12.0,
+      "rel": 0.04950495049504951,
+      "signed": -0.04950495049504951
+     },
+     "water_g": {
+      "ref": 220.32,
+      "pred": 220.25,
+      "rel": 0.0003404062180868655,
+      "signed": -0.0003404062180868655
+     },
+     "sodium_mg": {
+      "ref": 107.5,
+      "pred": 110.0,
+      "rel": 0.020833333333333332,
+      "signed": 0.020833333333333332
+     },
+     "calcium_mg": {
+      "ref": 282.5,
+      "pred": 300.0,
+      "rel": 0.061946902654867256,
+      "signed": 0.061946902654867256
+     },
+     "iron_mg": {
+      "ref": 0.07,
+      "pred": 0.12,
+      "rel": 0.07142857142857142,
+      "signed": 0.07142857142857142
+     },
+     "potassium_mg": {
+      "ref": 330.0,
+      "pred": 375.0,
+      "rel": 0.13636363636363635,
+      "signed": 0.13636363636363635
+     },
+     "vitamin_a_ug": {
+      "ref": 115.0,
+      "pred": 92.5,
+      "rel": 0.1956521739130435,
+      "signed": -0.1956521739130435
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 2.5,
+      "rel": 0.625,
+      "signed": 0.625
+     },
+     "vitamin_d_ug": {
+      "ref": 0.25,
+      "pred": 0.25,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.12,
+      "pred": 1.12,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3155
+   },
+   {
+    "id": "greek_yogurt",
+    "items": [
+     "Yogurt greco 0%"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 5.51,
+      "pred": 6.12,
+      "rel": 0.11111111111111095,
+      "signed": 0.11111111111111095
+     },
+     "water_g": {
+      "ref": 144.67,
+      "pred": 144.5,
+      "rel": 0.0011750881316097844,
+      "signed": -0.0011750881316097844
+     },
+     "sodium_mg": {
+      "ref": 61.2,
+      "pred": 61.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 187.0,
+      "pred": 187.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.12,
+      "pred": 0.09,
+      "rel": 0.04857142857142857,
+      "signed": -0.04857142857142857
+     },
+     "potassium_mg": {
+      "ref": 239.7,
+      "pred": 239.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 1.7,
+      "pred": 1.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.27,
+      "pred": 0.88,
+      "rel": 0.3066666666666666,
+      "signed": -0.3066666666666666
+     }
+    },
+    "latency_ms": 2089
+   },
+   {
+    "id": "parmesan",
+    "items": [
+     "Parmigiano"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.03,
+      "pred": 0.24,
+      "rel": 0.046,
+      "signed": 0.046
+     },
+     "water_g": {
+      "ref": 9.0,
+      "pred": 9.3,
+      "rel": 0.030000000000000072,
+      "signed": 0.030000000000000072
+     },
+     "sodium_mg": {
+      "ref": 352.5,
+      "pred": 417.0,
+      "rel": 0.1829787234042553,
+      "signed": 0.1829787234042553
+     },
+     "calcium_mg": {
+      "ref": 355.2,
+      "pred": 355.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.25,
+      "pred": 0.06,
+      "rel": 0.2657142857142856,
+      "signed": -0.2657142857142856
+     },
+     "potassium_mg": {
+      "ref": 27.6,
+      "pred": 37.5,
+      "rel": 0.09899999999999999,
+      "signed": 0.09899999999999999
+     },
+     "vitamin_a_ug": {
+      "ref": 62.1,
+      "pred": 63.0,
+      "rel": 0.014492753623188383,
+      "signed": 0.014492753623188383
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.36,
+      "pred": 0.57,
+      "rel": 0.5833333333333333,
+      "signed": 0.5833333333333333
+     }
+    },
+    "latency_ms": 15931
+   },
+   {
+    "id": "eggs",
+    "items": [
+     "Uova sode"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 1.12,
+      "pred": 1.1,
+      "rel": 0.004444444444444449,
+      "signed": -0.004444444444444449
+     },
+     "water_g": {
+      "ref": 74.62,
+      "pred": 74.6,
+      "rel": 0.0002680246582686978,
+      "signed": -0.0002680246582686978
+     },
+     "sodium_mg": {
+      "ref": 124.0,
+      "pred": 124.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 50.0,
+      "pred": 50.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.19,
+      "pred": 1.2,
+      "rel": 0.008403361344537823,
+      "signed": 0.008403361344537823
+     },
+     "potassium_mg": {
+      "ref": 126.0,
+      "pred": 126.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 149.0,
+      "pred": 149.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 2.2,
+      "pred": 2.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.11,
+      "pred": 1.1,
+      "rel": 0.009009009009009016,
+      "signed": -0.009009009009009016
+     }
+    },
+    "latency_ms": 2435
+   },
+   {
+    "id": "salmon",
+    "items": [
+     "Salmone al forno"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 97.12,
+      "pred": 96.0,
+      "rel": 0.011583011583011582,
+      "signed": -0.011583011583011582
+     },
+     "sodium_mg": {
+      "ref": 91.5,
+      "pred": 480.0,
+      "rel": 3.2375,
+      "signed": 3.2375
+     },
+     "calcium_mg": {
+      "ref": 22.5,
+      "pred": 22.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.51,
+      "pred": 0.75,
+      "rel": 0.34285714285714264,
+      "signed": 0.34285714285714264
+     },
+     "potassium_mg": {
+      "ref": 576.0,
+      "pred": 576.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 103.5,
+      "pred": 22.5,
+      "rel": 0.782608695652174,
+      "signed": -0.782608695652174
+     },
+     "vitamin_c_mg": {
+      "ref": 5.55,
+      "pred": 0.0,
+      "rel": 1.0,
+      "signed": -1.0
+     },
+     "vitamin_d_ug": {
+      "ref": 19.65,
+      "pred": 16.5,
+      "rel": 0.16030534351145032,
+      "signed": -0.16030534351145032
+     },
+     "vitamin_b12_ug": {
+      "ref": 4.2,
+      "pred": 4.8,
+      "rel": 0.14285714285714277,
+      "signed": 0.14285714285714277
+     }
+    },
+    "latency_ms": 3189
+   },
+   {
+    "id": "tuna_can",
+    "items": [
+     "Tonno al naturale"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 62.51,
+      "pred": 62.56,
+      "rel": 0.0007678525723061463,
+      "signed": 0.0007678525723061463
+     },
+     "sodium_mg": {
+      "ref": 197.6,
+      "pred": 304.0,
+      "rel": 0.5384615384615385,
+      "signed": 0.5384615384615385
+     },
+     "calcium_mg": {
+      "ref": 13.6,
+      "pred": 9.6,
+      "rel": 0.1,
+      "signed": -0.1
+     },
+     "iron_mg": {
+      "ref": 1.3,
+      "pred": 1.04,
+      "rel": 0.2024539877300612,
+      "signed": -0.2024539877300612
+     },
+     "potassium_mg": {
+      "ref": 143.2,
+      "pred": 192.0,
+      "rel": 0.340782122905028,
+      "signed": 0.340782122905028
+     },
+     "vitamin_a_ug": {
+      "ref": 13.6,
+      "pred": 6.4,
+      "rel": 0.18,
+      "signed": -0.18
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.96,
+      "pred": 1.76,
+      "rel": 0.8333333333333334,
+      "signed": 0.8333333333333334
+     },
+     "vitamin_b12_ug": {
+      "ref": 2.04,
+      "pred": 2.0,
+      "rel": 0.01960784313725492,
+      "signed": -0.01960784313725492
+     }
+    },
+    "latency_ms": 3129
+   },
+   {
+    "id": "sardines_oil",
+    "items": [
+     "Sardine sott'olio"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 53.65,
+      "pred": 53.64,
+      "rel": 0.0001677570877368308,
+      "signed": -0.0001677570877368308
+     },
+     "sodium_mg": {
+      "ref": 276.3,
+      "pred": 454.5,
+      "rel": 0.6449511400651465,
+      "signed": 0.6449511400651465
+     },
+     "calcium_mg": {
+      "ref": 343.8,
+      "pred": 343.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.63,
+      "pred": 2.61,
+      "rel": 0.006849315068493241,
+      "signed": -0.006849315068493241
+     },
+     "potassium_mg": {
+      "ref": 357.3,
+      "pred": 357.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 28.8,
+      "pred": 28.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 4.32,
+      "pred": 4.32,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 8.05,
+      "pred": 8.01,
+      "rel": 0.004474272930648718,
+      "signed": -0.004474272930648718
+     }
+    },
+    "latency_ms": 2110
+   },
+   {
+    "id": "chicken_breast",
+    "items": [
+     "Petto di pollo arrosto"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 97.89,
+      "pred": 97.95,
+      "rel": 0.0006129328838492417,
+      "signed": 0.0006129328838492417
+     },
+     "sodium_mg": {
+      "ref": 111.0,
+      "pred": 111.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 22.5,
+      "pred": 22.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.56,
+      "pred": 1.5,
+      "rel": 0.03846153846153849,
+      "signed": -0.03846153846153849
+     },
+     "potassium_mg": {
+      "ref": 384.0,
+      "pred": 384.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 9.0,
+      "pred": 9.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.51,
+      "pred": 0.51,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3591
+   },
+   {
+    "id": "lentils",
+    "items": [
+     "Lenticchie lessate"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 15.8,
+      "pred": 15.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 3.6,
+      "pred": 3.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 139.28,
+      "pred": 139.2,
+      "rel": 0.0005743825387709111,
+      "signed": -0.0005743825387709111
+     },
+     "sodium_mg": {
+      "ref": 4.0,
+      "pred": 4.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 38.0,
+      "pred": 38.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 6.66,
+      "pred": 6.6,
+      "rel": 0.009009009009009084,
+      "signed": -0.009009009009009084
+     },
+     "potassium_mg": {
+      "ref": 738.0,
+      "pred": 738.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 3.0,
+      "pred": 3.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2034
+   },
+   {
+    "id": "chickpeas",
+    "items": [
+     "Ceci lessati"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 11.4,
+      "pred": 11.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 7.2,
+      "pred": 7.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 90.31,
+      "pred": 90.3,
+      "rel": 0.00016608536787909614,
+      "signed": -0.00016608536787909614
+     },
+     "sodium_mg": {
+      "ref": 10.5,
+      "pred": 10.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 73.5,
+      "pred": 73.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 4.33,
+      "pred": 4.35,
+      "rel": 0.003460207612456674,
+      "signed": 0.003460207612456674
+     },
+     "potassium_mg": {
+      "ref": 436.5,
+      "pred": 436.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 1.5,
+      "pred": 1.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 1.95,
+      "pred": 1.95,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2173
+   },
+   {
+    "id": "almonds",
+    "items": [
+     "Mandorle"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.75,
+      "pred": 3.75,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 1.3,
+      "pred": 1.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 1.32,
+      "pred": 1.32,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sodium_mg": {
+      "ref": 0.3,
+      "pred": 0.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 80.7,
+      "pred": 80.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.11,
+      "pred": 1.11,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 219.9,
+      "pred": 219.9,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2502
+   },
+   {
+    "id": "oats",
+    "items": [
+     "Fiocchi d'avena"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 5.05,
+      "pred": 5.05,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.49,
+      "pred": 0.5,
+      "rel": 0.0011111111111111122,
+      "signed": 0.0011111111111111122
+     },
+     "water_g": {
+      "ref": 5.42,
+      "pred": 5.4,
+      "rel": 0.0019999999999999575,
+      "signed": -0.0019999999999999575
+     },
+     "sodium_mg": {
+      "ref": 3.0,
+      "pred": 3.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 26.0,
+      "pred": 26.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.12,
+      "pred": 2.15,
+      "rel": 0.0117647058823529,
+      "signed": 0.0117647058823529
+     },
+     "potassium_mg": {
+      "ref": 181.0,
+      "pred": 180.0,
+      "rel": 0.0055248618784530384,
+      "signed": -0.0055248618784530384
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2321
+   },
+   {
+    "id": "rice_cooked",
+    "items": [
+     "Riso bianco cotto"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.8,
+      "pred": 0.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.1,
+      "pred": 0.1,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 136.88,
+      "pred": 136.8,
+      "rel": 0.0005844535359437762,
+      "signed": -0.0005844535359437762
+     },
+     "sodium_mg": {
+      "ref": 2.0,
+      "pred": 2.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 20.0,
+      "pred": 20.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.4,
+      "pred": 2.4,
+      "rel": 2.8571428571428568,
+      "signed": 2.8571428571428568
+     },
+     "potassium_mg": {
+      "ref": 70.0,
+      "pred": 70.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2300
+   },
+   {
+    "id": "wholewheat_bread",
+    "items": [
+     "Pane integrale"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.6,
+      "pred": 3.9,
+      "rel": 0.08333333333333329,
+      "signed": 0.08333333333333329
+     },
+     "sugars_g": {
+      "ref": 2.6,
+      "pred": 1.92,
+      "rel": 0.15199999999999994,
+      "signed": -0.15199999999999994
+     },
+     "water_g": {
+      "ref": 23.41,
+      "pred": 21.9,
+      "rel": 0.06434247628813126,
+      "signed": -0.06434247628813126
+     },
+     "sodium_mg": {
+      "ref": 273.0,
+      "pred": 288.0,
+      "rel": 0.054945054945054944,
+      "signed": 0.054945054945054944
+     },
+     "calcium_mg": {
+      "ref": 96.6,
+      "pred": 32.4,
+      "rel": 0.6645962732919254,
+      "signed": -0.6645962732919254
+     },
+     "iron_mg": {
+      "ref": 1.48,
+      "pred": 1.56,
+      "rel": 0.052631578947368314,
+      "signed": 0.052631578947368314
+     },
+     "potassium_mg": {
+      "ref": 152.4,
+      "pred": 150.0,
+      "rel": 0.01574803149606303,
+      "signed": -0.01574803149606303
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3602
+   },
+   {
+    "id": "dark_chocolate",
+    "items": [
+     "Cioccolato fondente"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.27,
+      "pred": 3.27,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 7.2,
+      "pred": 7.2,
+      "rel": 0.0004168403501460334,
+      "signed": 0.0004168403501460334
+     },
+     "water_g": {
+      "ref": 0.41,
+      "pred": 0.42,
+      "rel": 0.0008999999999999952,
+      "signed": 0.0008999999999999952
+     },
+     "sodium_mg": {
+      "ref": 6.0,
+      "pred": 6.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 21.9,
+      "pred": 21.9,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 3.57,
+      "pred": 3.57,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 214.5,
+      "pred": 214.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 0.6,
+      "pred": 0.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.08,
+      "pred": 0.0,
+      "rel": 0.672,
+      "signed": -0.672
+     }
+    },
+    "latency_ms": 3492
+   },
+   {
+    "id": "cola",
+    "items": [
+     "Cola"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 29.6,
+      "pred": 31.68,
+      "rel": 0.07023411371237448,
+      "signed": 0.07023411371237448
+     },
+     "water_g": {
+      "ref": 298.02,
+      "pred": 297.33,
+      "rel": 0.002325323884398129,
+      "signed": -0.002325323884398129
+     },
+     "sodium_mg": {
+      "ref": 13.2,
+      "pred": 13.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 6.6,
+      "pred": 6.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.36,
+      "pred": 0.33,
+      "rel": 0.0471428571428571,
+      "signed": -0.0471428571428571
+     },
+     "potassium_mg": {
+      "ref": 6.6,
+      "pred": 6.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2177
+   },
+   {
+    "id": "pasta_tomato",
+    "items": [
+     "Pasta",
+     "Passata di pomodoro",
+     "Olio d'oliva"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 5.48,
+      "pred": 5.48,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 8.47,
+      "pred": 8.1,
+      "rel": 0.04323175053153787,
+      "signed": -0.04323175053153787
+     },
+     "water_g": {
+      "ref": 115.36,
+      "pred": 115.6,
+      "rel": 0.00211519123409272,
+      "signed": 0.00211519123409272
+     },
+     "sodium_mg": {
+      "ref": 39.8,
+      "pred": 294.2,
+      "rel": 2.1199999999999997,
+      "signed": 2.1199999999999997
+     },
+     "calcium_mg": {
+      "ref": 42.7,
+      "pred": 39.1,
+      "rel": 0.08430913348946138,
+      "signed": -0.08430913348946138
+     },
+     "iron_mg": {
+      "ref": 3.49,
+      "pred": 2.68,
+      "rel": 0.23367697594501713,
+      "signed": -0.23367697594501713
+     },
+     "potassium_mg": {
+      "ref": 749.9,
+      "pred": 559.1,
+      "rel": 0.25443392452326974,
+      "signed": -0.25443392452326974
+     },
+     "vitamin_a_ug": {
+      "ref": 31.2,
+      "pred": 30.0,
+      "rel": 0.02999999999999998,
+      "signed": -0.02999999999999998
+     },
+     "vitamin_c_mg": {
+      "ref": 12.72,
+      "pred": 16.8,
+      "rel": 0.32075471698113206,
+      "signed": 0.32075471698113206
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3607
+   },
+   {
+    "id": "spinach_salad",
+    "items": [
+     "Spinaci",
+     "Pomodori",
+     "Parmigiano",
+     "Olio d'oliva"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.4,
+      "pred": 3.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 3.08,
+      "pred": 3.24,
+      "rel": 0.034888888888889,
+      "signed": 0.034888888888889
+     },
+     "water_g": {
+      "ref": 194.92,
+      "pred": 195.2,
+      "rel": 0.0014364867638005394,
+      "signed": 0.0014364867638005394
+     },
+     "sodium_mg": {
+      "ref": 436.7,
+      "pred": 564.2,
+      "rel": 0.2919624456148387,
+      "signed": 0.2919624456148387
+     },
+     "calcium_mg": {
+      "ref": 464.3,
+      "pred": 464.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 3.28,
+      "pred": 3.3,
+      "rel": 0.004265691651432125,
+      "signed": 0.004265691651432125
+     },
+     "potassium_mg": {
+      "ref": 822.7,
+      "pred": 832.6,
+      "rel": 0.01203354807341677,
+      "signed": 0.01203354807341677
+     },
+     "vitamin_a_ug": {
+      "ref": 573.1,
+      "pred": 573.1,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 41.8,
+      "pred": 41.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.36,
+      "pred": 0.57,
+      "rel": 0.5833333333333333,
+      "signed": 0.5833333333333333
+     }
+    },
+    "latency_ms": 3996
+   },
+   {
+    "id": "porridge",
+    "items": [
+     "Latte intero",
+     "Fiocchi d'avena",
+     "Banana"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 7.16,
+      "pred": 7.16,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 27.7,
+      "pred": 27.04,
+      "rel": 0.02386540058490094,
+      "signed": -0.02386540058490094
+     },
+     "water_g": {
+      "ref": 314.55,
+      "pred": 314.45,
+      "rel": 0.00032744879241338864,
+      "signed": -0.00032744879241338864
+     },
+     "sodium_mg": {
+      "ref": 111.1,
+      "pred": 111.1,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 309.3,
+      "pred": 309.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.09,
+      "pred": 2.09,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 904.4,
+      "pred": 904.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 118.6,
+      "pred": 73.6,
+      "rel": 0.3794266441821248,
+      "signed": -0.3794266441821248
+     },
+     "vitamin_c_mg": {
+      "ref": 10.44,
+      "pred": 12.94,
+      "rel": 0.23946360153256707,
+      "signed": 0.23946360153256707
+     },
+     "vitamin_d_ug": {
+      "ref": 0.25,
+      "pred": 0.25,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.12,
+      "pred": 1.12,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3442
+   },
+   {
+    "id": "salmon_plate",
+    "items": [
+     "Salmone",
+     "Broccoli",
+     "Riso bianco cotto"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 5.55,
+      "pred": 5.55,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 2.16,
+      "pred": 2.18,
+      "rel": 0.0033333333333334597,
+      "signed": 0.0033333333333334597
+     },
+     "water_g": {
+      "ref": 333.66,
+      "pred": 333.75,
+      "rel": 0.0002697356590542224,
+      "signed": 0.0002697356590542224
+     },
+     "sodium_mg": {
+      "ref": 154.5,
+      "pred": 154.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 97.5,
+      "pred": 93.0,
+      "rel": 0.046153846153846156,
+      "signed": -0.046153846153846156
+     },
+     "iron_mg": {
+      "ref": 1.82,
+      "pred": 1.87,
+      "rel": 0.0330578512396692,
+      "signed": 0.0330578512396692
+     },
+     "potassium_mg": {
+      "ref": 1068.0,
+      "pred": 1068.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 219.0,
+      "pred": 75.0,
+      "rel": 0.6575342465753424,
+      "signed": -0.6575342465753424
+     },
+     "vitamin_c_mg": {
+      "ref": 102.9,
+      "pred": 97.35,
+      "rel": 0.05393586005830901,
+      "signed": -0.05393586005830901
+     },
+     "vitamin_d_ug": {
+      "ref": 19.65,
+      "pred": 16.35,
+      "rel": 0.1679389312977098,
+      "signed": -0.1679389312977098
+     },
+     "vitamin_b12_ug": {
+      "ref": 4.2,
+      "pred": 4.77,
+      "rel": 0.13571428571428557,
+      "signed": 0.13571428571428557
+     }
+    },
+    "latency_ms": 3720
+   },
+   {
+    "id": "avocado_toast",
+    "items": [
+     "Pane integrale",
+     "Avocado",
+     "Uova sode"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 9.04,
+      "pred": 9.26,
+      "rel": 0.02433628318584058,
+      "signed": 0.02433628318584058
+     },
+     "sugars_g": {
+      "ref": 3.96,
+      "pred": 4.24,
+      "rel": 0.06133333333333349,
+      "signed": 0.06133333333333349
+     },
+     "water_g": {
+      "ref": 155.89,
+      "pred": 154.28,
+      "rel": 0.010327795240233403,
+      "signed": -0.010327795240233403
+     },
+     "sodium_mg": {
+      "ref": 403.4,
+      "pred": 412.8,
+      "rel": 0.023301933564700134,
+      "signed": 0.023301933564700134
+     },
+     "calcium_mg": {
+      "ref": 157.0,
+      "pred": 156.2,
+      "rel": 0.005095541401273958,
+      "signed": -0.005095541401273958
+     },
+     "iron_mg": {
+      "ref": 3.16,
+      "pred": 3.14,
+      "rel": 0.0063291139240507785,
+      "signed": -0.0063291139240507785
+     },
+     "potassium_mg": {
+      "ref": 684.0,
+      "pred": 666.4,
+      "rel": 0.025730994152046816,
+      "signed": -0.025730994152046816
+     },
+     "vitamin_a_ug": {
+      "ref": 154.6,
+      "pred": 155.2,
+      "rel": 0.003880983182406173,
+      "signed": 0.003880983182406173
+     },
+     "vitamin_c_mg": {
+      "ref": 7.04,
+      "pred": 8.0,
+      "rel": 0.13636363636363635,
+      "signed": 0.13636363636363635
+     },
+     "vitamin_d_ug": {
+      "ref": 2.2,
+      "pred": 2.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.11,
+      "pred": 1.1,
+      "rel": 0.009009009009009016,
+      "signed": -0.009009009009009016
+     }
+    },
+    "latency_ms": 3729
+   },
+   {
+    "id": "lentil_soup",
+    "items": [
+     "Lenticchie",
+     "Carote",
+     "Olio d'oliva"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 17.2,
+      "pred": 17.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 5.97,
+      "pred": 5.95,
+      "rel": 0.003350083752093879,
+      "signed": -0.003350083752093879
+     },
+     "water_g": {
+      "ref": 183.43,
+      "pred": 183.35,
+      "rel": 0.00040888646585807305,
+      "signed": -0.00040888646585807305
+     },
+     "sodium_mg": {
+      "ref": 38.7,
+      "pred": 38.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 54.6,
+      "pred": 54.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 6.87,
+      "pred": 6.81,
+      "rel": 0.008738712496358941,
+      "signed": -0.008738712496358941
+     },
+     "potassium_mg": {
+      "ref": 898.1,
+      "pred": 898.1,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 417.5,
+      "pred": 417.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 5.95,
+      "pred": 5.95,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3612
+   },
+   {
+    "id": "chicken_potatoes",
+    "items": [
+     "Petto di pollo",
+     "Patata al forno"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.4,
+      "pred": 4.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 2.36,
+      "pred": 2.4,
+      "rel": 0.008888888888888898,
+      "signed": 0.008888888888888898
+     },
+     "water_g": {
+      "ref": 247.67,
+      "pred": 247.95,
+      "rel": 0.001130536601122351,
+      "signed": 0.001130536601122351
+     },
+     "sodium_mg": {
+      "ref": 131.0,
+      "pred": 131.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 52.5,
+      "pred": 52.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 3.72,
+      "pred": 3.7,
+      "rel": 0.00537634408602151,
+      "signed": -0.00537634408602151
+     },
+     "potassium_mg": {
+      "ref": 1454.0,
+      "pred": 1454.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 11.0,
+      "pred": 9.0,
+      "rel": 0.05,
+      "signed": -0.05
+     },
+     "vitamin_c_mg": {
+      "ref": 19.2,
+      "pred": 19.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.51,
+      "pred": 0.51,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 2827
+   },
+   {
+    "id": "yogurt_bowl",
+    "items": [
+     "Yogurt greco 0%",
+     "Mandorle",
+     "Kiwi"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 8.25,
+      "pred": 8.25,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 20.3,
+      "pred": 20.94,
+      "rel": 0.03162873189476793,
+      "signed": 0.03162873189476793
+     },
+     "water_g": {
+      "ref": 270.6,
+      "pred": 270.64,
+      "rel": 0.00015521179018333477,
+      "signed": 0.00015521179018333477
+     },
+     "sodium_mg": {
+      "ref": 66.0,
+      "pred": 66.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 318.7,
+      "pred": 318.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.7,
+      "pred": 1.73,
+      "rel": 0.01944608131997638,
+      "signed": 0.01944608131997638
+     },
+     "potassium_mg": {
+      "ref": 927.6,
+      "pred": 927.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 7.7,
+      "pred": 7.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 139.05,
+      "pred": 139.05,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.27,
+      "pred": 1.27,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3597
+   },
+   {
+    "id": "en_oatmeal",
+    "items": [
+     "Rolled oats",
+     "Whole milk",
+     "Apple"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 9.37,
+      "pred": 9.37,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 31.82,
+      "pred": 31.22,
+      "rel": 0.01891772987241543,
+      "signed": -0.01891772987241543
+     },
+     "water_g": {
+      "ref": 379.75,
+      "pred": 379.73,
+      "rel": 6.05656834836531e-05,
+      "signed": -6.05656834836531e-05
+     },
+     "sodium_mg": {
+      "ref": 112.3,
+      "pred": 112.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 319.3,
+      "pred": 319.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.42,
+      "pred": 2.44,
+      "rel": 0.010347682119205075,
+      "signed": 0.010347682119205075
+     },
+     "potassium_mg": {
+      "ref": 703.6,
+      "pred": 731.1,
+      "rel": 0.03908470722001137,
+      "signed": 0.03908470722001137
+     },
+     "vitamin_a_ug": {
+      "ref": 120.4,
+      "pred": 120.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 8.28,
+      "pred": 8.28,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.25,
+      "pred": 3.0,
+      "rel": 11.0,
+      "signed": 11.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.12,
+      "pred": 1.12,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 3588
+   }
+  ]
+ },
+ "text": {
+  "summary": {
+   "fiber_g": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.0,
+    "within_20": 0.94,
+    "within_35": 1.0,
+    "median_bias": 0.0
+   },
+   "sugars_g": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.005,
+    "p75_error": 0.042,
+    "within_20": 0.92,
+    "within_35": 0.97,
+    "median_bias": 0.0
+   },
+   "water_g": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.001,
+    "p75_error": 0.011,
+    "within_20": 1.0,
+    "within_35": 1.0,
+    "median_bias": -0.0
+   },
+   "sodium_mg": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.01,
+    "within_20": 0.89,
+    "within_35": 0.89,
+    "median_bias": 0.0
+   },
+   "calcium_mg": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.014,
+    "within_20": 1.0,
+    "within_35": 1.0,
+    "median_bias": 0.0
+   },
+   "iron_mg": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.02,
+    "p75_error": 0.065,
+    "within_20": 0.86,
+    "within_35": 0.97,
+    "median_bias": 0.0
+   },
+   "potassium_mg": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.022,
+    "within_20": 0.94,
+    "within_35": 0.97,
+    "median_bias": 0.0
+   },
+   "vitamin_a_ug": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.042,
+    "within_20": 0.89,
+    "within_35": 0.92,
+    "median_bias": 0.0
+   },
+   "vitamin_c_mg": {
+    "cases": 35,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.0,
+    "within_20": 0.91,
+    "within_35": 0.94,
+    "median_bias": 0.0
+   },
+   "vitamin_d_ug": {
+    "cases": 35,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.0,
+    "within_20": 0.94,
+    "within_35": 0.94,
+    "median_bias": 0.0
+   },
+   "vitamin_b12_ug": {
+    "cases": 36,
+    "missing": 0,
+    "median_error": 0.0,
+    "p75_error": 0.0,
+    "within_20": 0.94,
+    "within_35": 0.97,
+    "median_bias": 0.0
+   }
+  },
+  "results": [
+   {
+    "id": "banana",
+    "items": [
+     "Banana 120 g @89"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.12,
+      "pred": 3.12,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 14.68,
+      "pred": 14.64,
+      "rel": 0.0024529844644318177,
+      "signed": -0.0024529844644318177
+     },
+     "water_g": {
+      "ref": 89.89,
+      "pred": 89.88,
+      "rel": 0.0001334935255640152,
+      "signed": -0.0001334935255640152
+     },
+     "sodium_mg": {
+      "ref": 1.2,
+      "pred": 1.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 6.0,
+      "pred": 6.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.31,
+      "pred": 0.31,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 429.6,
+      "pred": 429.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 3.6,
+      "pred": 3.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 10.44,
+      "pred": 10.44,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 5776
+   },
+   {
+    "id": "orange",
+    "items": [
+     "Polpa Di Arancia 150 g @46"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.6,
+      "pred": 3.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 14.03,
+      "pred": 13.95,
+      "rel": 0.0053475935828877766,
+      "signed": -0.0053475935828877766
+     },
+     "water_g": {
+      "ref": 130.12,
+      "pred": 130.2,
+      "rel": 0.0005763688760806043,
+      "signed": 0.0005763688760806043
+     },
+     "sodium_mg": {
+      "ref": 0.0,
+      "pred": 1.5,
+      "rel": 0.0125,
+      "signed": 0.0125
+     },
+     "calcium_mg": {
+      "ref": 60.0,
+      "pred": 60.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 271.5,
+      "pred": 271.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 16.5,
+      "pred": 16.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 79.8,
+      "pred": 79.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 6727
+   },
+   {
+    "id": "apple",
+    "items": [
+     "Mela Con Buccia 180 g @52"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.32,
+      "pred": 4.32,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 18.7,
+      "pred": 18.72,
+      "rel": 0.0009624639076033113,
+      "signed": 0.0009624639076033113
+     },
+     "water_g": {
+      "ref": 154.01,
+      "pred": 154.08,
+      "rel": 0.00046750818139300755,
+      "signed": 0.00046750818139300755
+     },
+     "sodium_mg": {
+      "ref": 1.8,
+      "pred": 1.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 10.8,
+      "pred": 10.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.22,
+      "pred": 0.22,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 192.6,
+      "pred": 192.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 5.4,
+      "pred": 5.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 8.28,
+      "pred": 8.28,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 4931
+   },
+   {
+    "id": "kiwi",
+    "items": [
+     "Kiwi Fresco 150 g @61"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.5,
+      "pred": 4.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 13.48,
+      "pred": 13.5,
+      "rel": 0.0011123470522803537,
+      "signed": 0.0011123470522803537
+     },
+     "water_g": {
+      "ref": 124.6,
+      "pred": 124.65,
+      "rel": 0.0003611412062118706,
+      "signed": 0.0003611412062118706
+     },
+     "sodium_mg": {
+      "ref": 4.5,
+      "pred": 4.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 51.0,
+      "pred": 51.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.47,
+      "pred": 0.45,
+      "rel": 0.021428571428571446,
+      "signed": -0.021428571428571446
+     },
+     "potassium_mg": {
+      "ref": 468.0,
+      "pred": 468.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 6.0,
+      "pred": 6.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 139.05,
+      "pred": 139.05,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 5251
+   },
+   {
+    "id": "avocado",
+    "items": [
+     "Polpa Di Avocado 100 g @160"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 6.8,
+      "pred": 6.7,
+      "rel": 0.014705882352941124,
+      "signed": -0.014705882352941124
+     },
+     "sugars_g": {
+      "ref": 0.3,
+      "pred": 0.7,
+      "rel": 0.08888888888888888,
+      "signed": 0.08888888888888888
+     },
+     "water_g": {
+      "ref": 72.33,
+      "pred": 73.2,
+      "rel": 0.012028204064703505,
+      "signed": 0.012028204064703505
+     },
+     "sodium_mg": {
+      "ref": 8.0,
+      "pred": 7.0,
+      "rel": 0.008333333333333333,
+      "signed": -0.008333333333333333
+     },
+     "calcium_mg": {
+      "ref": 13.0,
+      "pred": 12.0,
+      "rel": 0.025,
+      "signed": -0.025
+     },
+     "iron_mg": {
+      "ref": 0.61,
+      "pred": 0.6,
+      "rel": 0.014285714285714297,
+      "signed": -0.014285714285714297
+     },
+     "potassium_mg": {
+      "ref": 507.0,
+      "pred": 485.0,
+      "rel": 0.04339250493096647,
+      "signed": -0.04339250493096647
+     },
+     "vitamin_a_ug": {
+      "ref": 7.0,
+      "pred": 7.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 8.8,
+      "pred": 10.0,
+      "rel": 0.13636363636363627,
+      "signed": 0.13636363636363627
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 4975
+   },
+   {
+    "id": "spinach_raw",
+    "items": [
+     "Spinaci Crudi 100 g @23"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 2.2,
+      "pred": 2.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.42,
+      "pred": 0.4,
+      "rel": 0.004444444444444436,
+      "signed": -0.004444444444444436
+     },
+     "water_g": {
+      "ref": 91.4,
+      "pred": 91.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sodium_mg": {
+      "ref": 79.0,
+      "pred": 79.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 99.0,
+      "pred": 99.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.71,
+      "pred": 2.7,
+      "rel": 0.003690036900368925,
+      "signed": -0.003690036900368925
+     },
+     "potassium_mg": {
+      "ref": 558.0,
+      "pred": 558.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 469.0,
+      "pred": 469.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 28.1,
+      "pred": 28.1,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 5801
+   },
+   {
+    "id": "broccoli_boiled",
+    "items": [
+     "Broccoli Bolliti 150 g @35"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.95,
+      "pred": 4.95,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 2.08,
+      "pred": 2.1,
+      "rel": 0.0033333333333334597,
+      "signed": 0.0033333333333334597
+     },
+     "water_g": {
+      "ref": 133.88,
+      "pred": 133.95,
+      "rel": 0.0005602240896357694,
+      "signed": 0.0005602240896357694
+     },
+     "sodium_mg": {
+      "ref": 61.5,
+      "pred": 61.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 60.0,
+      "pred": 60.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.0,
+      "pred": 1.05,
+      "rel": 0.04477611940298523,
+      "signed": 0.04477611940298523
+     },
+     "potassium_mg": {
+      "ref": 439.5,
+      "pred": 439.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 115.5,
+      "pred": 58.5,
+      "rel": 0.4935064935064935,
+      "signed": -0.4935064935064935
+     },
+     "vitamin_c_mg": {
+      "ref": 97.35,
+      "pred": 97.35,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 4855
+   },
+   {
+    "id": "carrots",
+    "items": [
+     "Carote Crude 100 g @41"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 2.8,
+      "pred": 2.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 4.74,
+      "pred": 4.7,
+      "rel": 0.008438818565400852,
+      "signed": -0.008438818565400852
+     },
+     "water_g": {
+      "ref": 88.29,
+      "pred": 88.3,
+      "rel": 0.0001132631102049032,
+      "signed": 0.0001132631102049032
+     },
+     "sodium_mg": {
+      "ref": 69.0,
+      "pred": 69.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 33.0,
+      "pred": 33.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.3,
+      "pred": 0.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 320.0,
+      "pred": 320.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 835.0,
+      "pred": 835.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 5.9,
+      "pred": 5.9,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 5416
+   },
+   {
+    "id": "tomato",
+    "items": [
+     "Pomodori Freschi Crudi 150 g @18"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 1.8,
+      "pred": 1.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 3.94,
+      "pred": 3.9,
+      "rel": 0.009999999999999985,
+      "signed": -0.009999999999999985
+     },
+     "water_g": {
+      "ref": 141.78,
+      "pred": 141.75,
+      "rel": 0.00021159542953873,
+      "signed": -0.00021159542953873
+     },
+     "sodium_mg": {
+      "ref": 7.5,
+      "pred": 7.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 15.0,
+      "pred": 15.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.41,
+      "pred": 0.45,
+      "rel": 0.06428571428571425,
+      "signed": 0.06428571428571425
+     },
+     "potassium_mg": {
+      "ref": 355.5,
+      "pred": 355.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 63.0,
+      "pred": 63.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 20.55,
+      "pred": 20.55,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 4903
+   },
+   {
+    "id": "potato_baked",
+    "items": [
+     "Patata Al Forno Con Buccia 200 g @93"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.4,
+      "pred": 4.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 2.36,
+      "pred": 2.4,
+      "rel": 0.008888888888888898,
+      "signed": 0.008888888888888898
+     },
+     "water_g": {
+      "ref": 149.78,
+      "pred": 149.8,
+      "rel": 0.00013352917612505162,
+      "signed": 0.00013352917612505162
+     },
+     "sodium_mg": {
+      "ref": 20.0,
+      "pred": 20.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 30.0,
+      "pred": 30.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.16,
+      "pred": 2.2,
+      "rel": 0.018518518518518535,
+      "signed": 0.018518518518518535
+     },
+     "potassium_mg": {
+      "ref": 1070.0,
+      "pred": 1070.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 2.0,
+      "pred": 2.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 19.2,
+      "pred": 19.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 6189
+   },
+   {
+    "id": "sweet_potato",
+    "items": [
+     "Patata Dolce Cotta Al Forno 150 g @90",
+     "Olio Extravergine D'Oliva 4 g @884"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.95,
+      "pred": 4.95,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 9.72,
+      "pred": 9.75,
+      "rel": 0.0030864197530863537,
+      "signed": 0.0030864197530863537
+     },
+     "water_g": {
+      "ref": 113.67,
+      "pred": 113.7,
+      "rel": 0.00026392187912378936,
+      "signed": 0.00026392187912378936
+     },
+     "sodium_mg": {
+      "ref": 54.0,
+      "pred": 54.08,
+      "rel": 0.0006666666666666524,
+      "signed": 0.0006666666666666524
+     },
+     "calcium_mg": {
+      "ref": 57.0,
+      "pred": 57.04,
+      "rel": 0.0007017543859648974,
+      "signed": 0.0007017543859648974
+     },
+     "iron_mg": {
+      "ref": 1.03,
+      "pred": 1.06,
+      "rel": 0.021642512077294663,
+      "signed": 0.021642512077294663
+     },
+     "potassium_mg": {
+      "ref": 712.5,
+      "pred": 712.54,
+      "rel": 5.6140350877141925e-05,
+      "signed": 5.6140350877141925e-05
+     },
+     "vitamin_a_ug": {
+      "ref": 1441.5,
+      "pred": 1441.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 29.4,
+      "pred": 29.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 6121
+   },
+   {
+    "id": "milk",
+    "items": [
+     "Latte Intero Vaccino 250 g @64"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 12.62,
+      "pred": 12.0,
+      "rel": 0.04950495049504951,
+      "signed": -0.04950495049504951
+     },
+     "water_g": {
+      "ref": 220.32,
+      "pred": 219.0,
+      "rel": 0.00601384318620215,
+      "signed": -0.00601384318620215
+     },
+     "sodium_mg": {
+      "ref": 107.5,
+      "pred": 107.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 282.5,
+      "pred": 300.0,
+      "rel": 0.061946902654867256,
+      "signed": 0.061946902654867256
+     },
+     "iron_mg": {
+      "ref": 0.07,
+      "pred": 0.12,
+      "rel": 0.07142857142857142,
+      "signed": 0.07142857142857142
+     },
+     "potassium_mg": {
+      "ref": 330.0,
+      "pred": 375.0,
+      "rel": 0.13636363636363635,
+      "signed": 0.13636363636363635
+     },
+     "vitamin_a_ug": {
+      "ref": 115.0,
+      "pred": 92.5,
+      "rel": 0.1956521739130435,
+      "signed": -0.1956521739130435
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 2.5,
+      "rel": 0.625,
+      "signed": 0.625
+     },
+     "vitamin_d_ug": {
+      "ref": 0.25,
+      "pred": 0.25,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.12,
+      "pred": 1.12,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 5274
+   },
+   {
+    "id": "greek_yogurt",
+    "items": [
+     "Yogurt Greco 0% Di Grassi 170 g @57"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 5.51,
+      "pred": 6.8,
+      "rel": 0.23456790123456767,
+      "signed": 0.23456790123456767
+     },
+     "water_g": {
+      "ref": 144.67,
+      "pred": 144.5,
+      "rel": 0.0011750881316097844,
+      "signed": -0.0011750881316097844
+     },
+     "sodium_mg": {
+      "ref": 61.2,
+      "pred": 61.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 187.0,
+      "pred": 187.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.12,
+      "pred": 0.09,
+      "rel": 0.04857142857142857,
+      "signed": -0.04857142857142857
+     },
+     "potassium_mg": {
+      "ref": 239.7,
+      "pred": 239.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 1.7,
+      "pred": 3.4,
+      "rel": 0.042499999999999996,
+      "signed": 0.042499999999999996
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.27,
+      "pred": 0.88,
+      "rel": 0.3066666666666666,
+      "signed": -0.3066666666666666
+     }
+    },
+    "latency_ms": 5288
+   },
+   {
+    "id": "parmesan",
+    "items": [
+     "Parmigiano Reggiano 30 g @402"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.03,
+      "pred": 0.0,
+      "rel": 0.007333333333333334,
+      "signed": -0.007333333333333334
+     },
+     "water_g": {
+      "ref": 9.0,
+      "pred": 9.3,
+      "rel": 0.030000000000000072,
+      "signed": 0.030000000000000072
+     },
+     "sodium_mg": {
+      "ref": 352.5,
+      "pred": 195.0,
+      "rel": 0.44680851063829785,
+      "signed": -0.44680851063829785
+     },
+     "calcium_mg": {
+      "ref": 355.2,
+      "pred": 347.7,
+      "rel": 0.021114864864864864,
+      "signed": -0.021114864864864864
+     },
+     "iron_mg": {
+      "ref": 0.25,
+      "pred": 0.06,
+      "rel": 0.2657142857142856,
+      "signed": -0.2657142857142856
+     },
+     "potassium_mg": {
+      "ref": 27.6,
+      "pred": 30.0,
+      "rel": 0.023999999999999987,
+      "signed": 0.023999999999999987
+     },
+     "vitamin_a_ug": {
+      "ref": 62.1,
+      "pred": 81.6,
+      "rel": 0.3140096618357487,
+      "signed": 0.3140096618357487
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.36,
+      "pred": 0.42,
+      "rel": 0.16666666666666666,
+      "signed": 0.16666666666666666
+     }
+    },
+    "latency_ms": 5834
+   },
+   {
+    "id": "eggs",
+    "items": [
+     "Uovo Sodo 100 g @155"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 1.12,
+      "pred": 1.1,
+      "rel": 0.004444444444444449,
+      "signed": -0.004444444444444449
+     },
+     "water_g": {
+      "ref": 74.62,
+      "pred": 74.6,
+      "rel": 0.0002680246582686978,
+      "signed": -0.0002680246582686978
+     },
+     "sodium_mg": {
+      "ref": 124.0,
+      "pred": 124.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 50.0,
+      "pred": 50.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.19,
+      "pred": 1.2,
+      "rel": 0.008403361344537823,
+      "signed": 0.008403361344537823
+     },
+     "potassium_mg": {
+      "ref": 126.0,
+      "pred": 126.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 149.0,
+      "pred": 160.0,
+      "rel": 0.0738255033557047,
+      "signed": 0.0738255033557047
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 2.2,
+      "pred": 2.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.11,
+      "pred": 1.1,
+      "rel": 0.009009009009009016,
+      "signed": -0.009009009009009016
+     }
+    },
+    "latency_ms": 4794
+   },
+   {
+    "id": "salmon",
+    "items": [
+     "Salmone Cotto Al Forno 150 g @206",
+     "Olio Extravergine D'Oliva 5 g @884"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 97.12,
+      "pred": 96.91,
+      "rel": 0.0022136422136421023,
+      "signed": -0.0022136422136421023
+     },
+     "sodium_mg": {
+      "ref": 91.5,
+      "pred": 91.6,
+      "rel": 0.000833333333333286,
+      "signed": 0.000833333333333286
+     },
+     "calcium_mg": {
+      "ref": 22.5,
+      "pred": 18.05,
+      "rel": 0.11124999999999999,
+      "signed": -0.11124999999999999
+     },
+     "iron_mg": {
+      "ref": 0.51,
+      "pred": 0.6,
+      "rel": 0.1257142857142855,
+      "signed": 0.1257142857142855
+     },
+     "potassium_mg": {
+      "ref": 576.0,
+      "pred": 576.05,
+      "rel": 8.68055555554766e-05,
+      "signed": 8.68055555554766e-05
+     },
+     "vitamin_a_ug": {
+      "ref": 103.5,
+      "pred": 60.0,
+      "rel": 0.42028985507246375,
+      "signed": -0.42028985507246375
+     },
+     "vitamin_c_mg": {
+      "ref": 5.55,
+      "pred": 0.0,
+      "rel": 1.0,
+      "signed": -1.0
+     },
+     "vitamin_d_ug": {
+      "ref": 19.65,
+      "pred": 16.5,
+      "rel": 0.16030534351145032,
+      "signed": -0.16030534351145032
+     },
+     "vitamin_b12_ug": {
+      "ref": 4.2,
+      "pred": 4.58,
+      "rel": 0.08928571428571429,
+      "signed": 0.08928571428571429
+     }
+    },
+    "latency_ms": 6430
+   },
+   {
+    "id": "tuna_can",
+    "items": [
+     "Tonno Al Naturale Sgocciolato 80 g @101"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 62.51,
+      "pred": 59.2,
+      "rel": 0.05298182748912205,
+      "signed": -0.05298182748912205
+     },
+     "sodium_mg": {
+      "ref": 197.6,
+      "pred": 280.0,
+      "rel": 0.417004048582996,
+      "signed": 0.417004048582996
+     },
+     "calcium_mg": {
+      "ref": 13.6,
+      "pred": 6.4,
+      "rel": 0.18,
+      "signed": -0.18
+     },
+     "iron_mg": {
+      "ref": 1.3,
+      "pred": 1.04,
+      "rel": 0.2024539877300612,
+      "signed": -0.2024539877300612
+     },
+     "potassium_mg": {
+      "ref": 143.2,
+      "pred": 200.0,
+      "rel": 0.39664804469273757,
+      "signed": 0.39664804469273757
+     },
+     "vitamin_a_ug": {
+      "ref": 13.6,
+      "pred": 12.0,
+      "rel": 0.039999999999999994,
+      "signed": -0.039999999999999994
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.96,
+      "pred": 1.6,
+      "rel": 0.6666666666666669,
+      "signed": 0.6666666666666669
+     },
+     "vitamin_b12_ug": {
+      "ref": 2.04,
+      "pred": 2.4,
+      "rel": 0.17647058823529405,
+      "signed": 0.17647058823529405
+     }
+    },
+    "latency_ms": 5550
+   },
+   {
+    "id": "sardines_oil",
+    "items": [
+     "Sardine Sott'Olio Sgocciolate 90 g @208"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 53.65,
+      "pred": 53.64,
+      "rel": 0.0001677570877368308,
+      "signed": -0.0001677570877368308
+     },
+     "sodium_mg": {
+      "ref": 276.3,
+      "pred": 454.5,
+      "rel": 0.6449511400651465,
+      "signed": 0.6449511400651465
+     },
+     "calcium_mg": {
+      "ref": 343.8,
+      "pred": 343.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.63,
+      "pred": 2.63,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 357.3,
+      "pred": 357.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 28.8,
+      "pred": 28.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 4.32,
+      "pred": 4.32,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 8.05,
+      "pred": 8.05,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 6064
+   },
+   {
+    "id": "chicken_breast",
+    "items": [
+     "Petto Di Pollo Arrosto 150 g @165",
+     "Olio Extravergine D'Oliva (Da Cottura) 3 g @884"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 97.89,
+      "pred": 97.95,
+      "rel": 0.0006129328838492417,
+      "signed": 0.0006129328838492417
+     },
+     "sodium_mg": {
+      "ref": 111.0,
+      "pred": 111.06,
+      "rel": 0.000500000000000019,
+      "signed": 0.000500000000000019
+     },
+     "calcium_mg": {
+      "ref": 22.5,
+      "pred": 22.53,
+      "rel": 0.0007500000000000284,
+      "signed": 0.0007500000000000284
+     },
+     "iron_mg": {
+      "ref": 1.56,
+      "pred": 1.52,
+      "rel": 0.027692307692307773,
+      "signed": -0.027692307692307773
+     },
+     "potassium_mg": {
+      "ref": 384.0,
+      "pred": 384.03,
+      "rel": 7.812499999992895e-05,
+      "signed": 7.812499999992895e-05
+     },
+     "vitamin_a_ug": {
+      "ref": 9.0,
+      "pred": 9.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.51,
+      "pred": 0.51,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 6471
+   },
+   {
+    "id": "lentils",
+    "items": [
+     "Lenticchie Lesse 200 g @116"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 15.8,
+      "pred": 15.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 3.6,
+      "pred": 3.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 139.28,
+      "pred": 139.2,
+      "rel": 0.0005743825387709111,
+      "signed": -0.0005743825387709111
+     },
+     "sodium_mg": {
+      "ref": 4.0,
+      "pred": 4.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 38.0,
+      "pred": 38.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 6.66,
+      "pred": 6.6,
+      "rel": 0.009009009009009084,
+      "signed": -0.009009009009009084
+     },
+     "potassium_mg": {
+      "ref": 738.0,
+      "pred": 738.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 3.0,
+      "pred": 3.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 4604
+   },
+   {
+    "id": "chickpeas",
+    "items": [
+     "Ceci Lessati 150 g @139"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 11.4,
+      "pred": 8.7,
+      "rel": 0.236842105263158,
+      "signed": -0.236842105263158
+     },
+     "sugars_g": {
+      "ref": 7.2,
+      "pred": 0.45,
+      "rel": 0.9375,
+      "signed": -0.9375
+     },
+     "water_g": {
+      "ref": 90.31,
+      "pred": 95.4,
+      "rel": 0.05630293971101155,
+      "signed": 0.05630293971101155
+     },
+     "sodium_mg": {
+      "ref": 10.5,
+      "pred": 7.5,
+      "rel": 0.025,
+      "signed": -0.025
+     },
+     "calcium_mg": {
+      "ref": 73.5,
+      "pred": 81.0,
+      "rel": 0.10204081632653061,
+      "signed": 0.10204081632653061
+     },
+     "iron_mg": {
+      "ref": 4.33,
+      "pred": 3.3,
+      "rel": 0.2387543252595156,
+      "signed": -0.2387543252595156
+     },
+     "potassium_mg": {
+      "ref": 436.5,
+      "pred": 436.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 1.5,
+      "pred": 1.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 1.95,
+      "pred": 1.95,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 4817
+   },
+   {
+    "id": "almonds",
+    "items": [
+     "Mandorle Secche 30 g @579"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.75,
+      "pred": 3.75,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 1.3,
+      "pred": 1.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 1.32,
+      "pred": 1.32,
+      "rel": 0.00030000000000001136,
+      "signed": -0.00030000000000001136
+     },
+     "sodium_mg": {
+      "ref": 0.3,
+      "pred": 0.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 80.7,
+      "pred": 80.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.11,
+      "pred": 1.11,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 219.9,
+      "pred": 219.9,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 5842
+   },
+   {
+    "id": "oats",
+    "items": [
+     "Fiocchi D'Avena 50 g @370"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 5.05,
+      "pred": 5.0,
+      "rel": 0.009900990099009866,
+      "signed": -0.009900990099009866
+     },
+     "sugars_g": {
+      "ref": 0.49,
+      "pred": 0.5,
+      "rel": 0.0011111111111111122,
+      "signed": 0.0011111111111111122
+     },
+     "water_g": {
+      "ref": 5.42,
+      "pred": 4.4,
+      "rel": 0.10199999999999995,
+      "signed": -0.10199999999999995
+     },
+     "sodium_mg": {
+      "ref": 3.0,
+      "pred": 2.0,
+      "rel": 0.008333333333333333,
+      "signed": -0.008333333333333333
+     },
+     "calcium_mg": {
+      "ref": 26.0,
+      "pred": 26.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.12,
+      "pred": 2.25,
+      "rel": 0.058823529411764705,
+      "signed": 0.058823529411764705
+     },
+     "potassium_mg": {
+      "ref": 181.0,
+      "pred": 190.0,
+      "rel": 0.049723756906077346,
+      "signed": 0.049723756906077346
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 8061
+   },
+   {
+    "id": "rice_cooked",
+    "items": [
+     "Riso Bianco Bollito 200 g @130"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.8,
+      "pred": 0.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 0.1,
+      "pred": 0.1,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "water_g": {
+      "ref": 136.88,
+      "pred": 136.8,
+      "rel": 0.0005844535359437762,
+      "signed": -0.0005844535359437762
+     },
+     "sodium_mg": {
+      "ref": 2.0,
+      "pred": 2.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 20.0,
+      "pred": 20.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.4,
+      "pred": 0.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 70.0,
+      "pred": 70.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 5190
+   },
+   {
+    "id": "wholewheat_bread",
+    "items": [
+     "Pane Integrale 60 g @247"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.6,
+      "pred": 4.08,
+      "rel": 0.13333333333333333,
+      "signed": 0.13333333333333333
+     },
+     "sugars_g": {
+      "ref": 2.6,
+      "pred": 2.58,
+      "rel": 0.0053333333333332395,
+      "signed": -0.0053333333333332395
+     },
+     "water_g": {
+      "ref": 23.41,
+      "pred": 21.36,
+      "rel": 0.08741348372212251,
+      "signed": -0.08741348372212251
+     },
+     "sodium_mg": {
+      "ref": 273.0,
+      "pred": 270.0,
+      "rel": 0.01098901098901099,
+      "signed": -0.01098901098901099
+     },
+     "calcium_mg": {
+      "ref": 96.6,
+      "pred": 96.0,
+      "rel": 0.006211180124223544,
+      "signed": -0.006211180124223544
+     },
+     "iron_mg": {
+      "ref": 1.48,
+      "pred": 1.5,
+      "rel": 0.01214574898785411,
+      "signed": 0.01214574898785411
+     },
+     "potassium_mg": {
+      "ref": 152.4,
+      "pred": 150.0,
+      "rel": 0.01574803149606303,
+      "signed": -0.01574803149606303
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 4878
+   },
+   {
+    "id": "dark_chocolate",
+    "items": [
+     "Cioccolato Fondente (70-85% Cacao) 30 g @598"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.27,
+      "pred": 3.27,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 7.2,
+      "pred": 7.2,
+      "rel": 0.0004168403501460334,
+      "signed": 0.0004168403501460334
+     },
+     "water_g": {
+      "ref": 0.41,
+      "pred": 0.36,
+      "rel": 0.005100000000000005,
+      "signed": -0.005100000000000005
+     },
+     "sodium_mg": {
+      "ref": 6.0,
+      "pred": 6.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 21.9,
+      "pred": 21.9,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 3.57,
+      "pred": 3.57,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "potassium_mg": {
+      "ref": 214.5,
+      "pred": 214.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 0.6,
+      "pred": 0.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.08,
+      "pred": 0.08,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 5866
+   },
+   {
+    "id": "cola",
+    "items": [
+     "Coca-Cola Classica 330 g @42"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 29.6,
+      "pred": 34.98,
+      "rel": 0.18171683389074672,
+      "signed": 0.18171683389074672
+     },
+     "water_g": {
+      "ref": 298.02,
+      "pred": 293.7,
+      "rel": 0.014505591850293365,
+      "signed": -0.014505591850293365
+     },
+     "sodium_mg": {
+      "ref": 13.2,
+      "pred": 13.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 6.6,
+      "pred": 6.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 0.36,
+      "pred": 0.17,
+      "rel": 0.2828571428571428,
+      "signed": -0.2828571428571428
+     },
+     "potassium_mg": {
+      "ref": 6.6,
+      "pred": 3.3,
+      "rel": 0.033,
+      "signed": -0.033
+     },
+     "vitamin_a_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 5482
+   },
+   {
+    "id": "pasta_tomato",
+    "items": [
+     "Pasta Di Semola (A Crudo) 100 g @355",
+     "Passata Di Pomodoro 120 g @30",
+     "Olio Extravergine D'Oliva 10 g @884"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 5.48,
+      "pred": 4.8,
+      "rel": 0.12408759124087601,
+      "signed": -0.12408759124087601
+     },
+     "sugars_g": {
+      "ref": 8.47,
+      "pred": 7.52,
+      "rel": 0.11174108197495872,
+      "signed": -0.11174108197495872
+     },
+     "water_g": {
+      "ref": 115.36,
+      "pred": 120.8,
+      "rel": 0.04719303720656059,
+      "signed": 0.04719303720656059
+     },
+     "sodium_mg": {
+      "ref": 39.8,
+      "pred": 35.2,
+      "rel": 0.038333333333333344,
+      "signed": -0.038333333333333344
+     },
+     "calcium_mg": {
+      "ref": 42.7,
+      "pred": 39.1,
+      "rel": 0.08430913348946138,
+      "signed": -0.08430913348946138
+     },
+     "iron_mg": {
+      "ref": 3.49,
+      "pred": 2.06,
+      "rel": 0.41122565864833904,
+      "signed": -0.41122565864833904
+     },
+     "potassium_mg": {
+      "ref": 749.9,
+      "pred": 516.1,
+      "rel": 0.31177490332044266,
+      "signed": -0.31177490332044266
+     },
+     "vitamin_a_ug": {
+      "ref": 31.2,
+      "pred": 36.0,
+      "rel": 0.12000000000000002,
+      "signed": 0.12000000000000002
+     },
+     "vitamin_c_mg": {
+      "ref": 12.72,
+      "pred": 14.4,
+      "rel": 0.13207547169811318,
+      "signed": 0.13207547169811318
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 6748
+   },
+   {
+    "id": "spinach_salad",
+    "items": [
+     "Spinaci Crudi 100 g @23",
+     "Pomodori Freschi 100 g @18",
+     "Parmigiano Reggiano 30 g @402",
+     "Olio Extravergine D'Oliva 10 g @900"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 3.4,
+      "pred": 3.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 3.08,
+      "pred": 3.0,
+      "rel": 0.01844444444444439,
+      "signed": -0.01844444444444439
+     },
+     "water_g": {
+      "ref": 194.92,
+      "pred": 195.32,
+      "rel": 0.0020521239482863595,
+      "signed": 0.0020521239482863595
+     },
+     "sodium_mg": {
+      "ref": 436.7,
+      "pred": 279.0,
+      "rel": 0.3611174719487062,
+      "signed": -0.3611174719487062
+     },
+     "calcium_mg": {
+      "ref": 464.3,
+      "pred": 456.7,
+      "rel": 0.016368727116088784,
+      "signed": -0.016368727116088784
+     },
+     "iron_mg": {
+      "ref": 3.28,
+      "pred": 3.07,
+      "rel": 0.064594759293114,
+      "signed": -0.064594759293114
+     },
+     "potassium_mg": {
+      "ref": 822.7,
+      "pred": 825.0,
+      "rel": 0.0027956727847331404,
+      "signed": 0.0027956727847331404
+     },
+     "vitamin_a_ug": {
+      "ref": 573.1,
+      "pred": 592.6,
+      "rel": 0.034025475484208687,
+      "signed": 0.034025475484208687
+     },
+     "vitamin_c_mg": {
+      "ref": 41.8,
+      "pred": 41.8,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.36,
+      "pred": 0.57,
+      "rel": 0.5833333333333333,
+      "signed": 0.5833333333333333
+     }
+    },
+    "latency_ms": 8138
+   },
+   {
+    "id": "porridge",
+    "items": [
+     "Latte Vaccino Intero 250 g @64",
+     "Fiocchi D'Avena 40 g @370",
+     "Banana 80 g @89"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 7.16,
+      "pred": 6.08,
+      "rel": 0.15083798882681565,
+      "signed": -0.15083798882681565
+     },
+     "sugars_g": {
+      "ref": 27.7,
+      "pred": 22.16,
+      "rel": 0.1999133480160307,
+      "signed": -0.1999133480160307
+     },
+     "water_g": {
+      "ref": 314.55,
+      "pred": 282.77,
+      "rel": 0.10104179581819285,
+      "signed": -0.10104179581819285
+     },
+     "sodium_mg": {
+      "ref": 111.1,
+      "pred": 109.9,
+      "rel": 0.010000000000000142,
+      "signed": -0.010000000000000142
+     },
+     "calcium_mg": {
+      "ref": 309.3,
+      "pred": 322.3,
+      "rel": 0.04203039120594892,
+      "signed": 0.04203039120594892
+     },
+     "iron_mg": {
+      "ref": 2.09,
+      "pred": 2.13,
+      "rel": 0.022041207474844404,
+      "signed": 0.022041207474844404
+     },
+     "potassium_mg": {
+      "ref": 904.4,
+      "pred": 805.4,
+      "rel": 0.10946483856700587,
+      "signed": -0.10946483856700587
+     },
+     "vitamin_a_ug": {
+      "ref": 118.6,
+      "pred": 94.9,
+      "rel": 0.19983136593591896,
+      "signed": -0.19983136593591896
+     },
+     "vitamin_c_mg": {
+      "ref": 10.44,
+      "pred": 9.46,
+      "rel": 0.09386973180076616,
+      "signed": -0.09386973180076616
+     },
+     "vitamin_d_ug": {
+      "ref": 0.25,
+      "pred": 0.25,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.12,
+      "pred": 1.12,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 14047
+   },
+   {
+    "id": "salmon_plate",
+    "items": [
+     "Salmone Cotto Al Forno 150 g @206",
+     "Riso Bianco Cotto 150 g @130",
+     "Broccoli Lessati 150 g @35"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 5.55,
+      "pred": 4.05,
+      "rel": 0.2702702702702703,
+      "signed": -0.2702702702702703
+     },
+     "sugars_g": {
+      "ref": 2.16,
+      "pred": 2.25,
+      "rel": 0.020000000000000066,
+      "signed": 0.020000000000000066
+     },
+     "water_g": {
+      "ref": 333.66,
+      "pred": 335.4,
+      "rel": 0.0052148894083798155,
+      "signed": 0.0052148894083798155
+     },
+     "sodium_mg": {
+      "ref": 154.5,
+      "pred": 153.0,
+      "rel": 0.009708737864077669,
+      "signed": -0.009708737864077669
+     },
+     "calcium_mg": {
+      "ref": 97.5,
+      "pred": 97.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.82,
+      "pred": 2.1,
+      "rel": 0.1570247933884297,
+      "signed": 0.1570247933884297
+     },
+     "potassium_mg": {
+      "ref": 1068.0,
+      "pred": 1068.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 219.0,
+      "pred": 138.0,
+      "rel": 0.3698630136986301,
+      "signed": -0.3698630136986301
+     },
+     "vitamin_c_mg": {
+      "ref": 102.9,
+      "pred": 97.35,
+      "rel": 0.05393586005830901,
+      "signed": -0.05393586005830901
+     },
+     "vitamin_d_ug": {
+      "ref": 19.65,
+      "pred": 16.5,
+      "rel": 0.16030534351145032,
+      "signed": -0.16030534351145032
+     },
+     "vitamin_b12_ug": {
+      "ref": 4.2,
+      "pred": 4.8,
+      "rel": 0.14285714285714277,
+      "signed": 0.14285714285714277
+     }
+    },
+    "latency_ms": 7192
+   },
+   {
+    "id": "avocado_toast",
+    "items": [
+     "Pane Integrale 60 g @247",
+     "Avocado 80 g @160",
+     "Uova Sode 100 g @155"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 9.04,
+      "pred": 9.56,
+      "rel": 0.05752212389380525,
+      "signed": 0.05752212389380525
+     },
+     "sugars_g": {
+      "ref": 3.96,
+      "pred": 5.02,
+      "rel": 0.2346666666666667,
+      "signed": 0.2346666666666667
+     },
+     "water_g": {
+      "ref": 155.89,
+      "pred": 155.96,
+      "rel": 0.0004490345756622823,
+      "signed": 0.0004490345756622823
+     },
+     "sodium_mg": {
+      "ref": 403.4,
+      "pred": 399.6,
+      "rel": 0.009419930589985014,
+      "signed": -0.009419930589985014
+     },
+     "calcium_mg": {
+      "ref": 157.0,
+      "pred": 156.2,
+      "rel": 0.005095541401273958,
+      "signed": -0.005095541401273958
+     },
+     "iron_mg": {
+      "ref": 3.16,
+      "pred": 3.18,
+      "rel": 0.0063291139240504975,
+      "signed": 0.0063291139240504975
+     },
+     "potassium_mg": {
+      "ref": 684.0,
+      "pred": 664.0,
+      "rel": 0.029239766081871343,
+      "signed": -0.029239766081871343
+     },
+     "vitamin_a_ug": {
+      "ref": 154.6,
+      "pred": 154.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 7.04,
+      "pred": 8.0,
+      "rel": 0.13636363636363635,
+      "signed": 0.13636363636363635
+     },
+     "vitamin_d_ug": {
+      "ref": 2.2,
+      "pred": 2.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.11,
+      "pred": 1.1,
+      "rel": 0.009009009009009016,
+      "signed": -0.009009009009009016
+     }
+    },
+    "latency_ms": 6777
+   },
+   {
+    "id": "lentil_soup",
+    "items": [
+     "Lenticchie Lesse 200 g @116",
+     "Carote 50 g @35",
+     "Olio Extravergine D'Oliva 10 g @884"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 17.2,
+      "pred": 17.2,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 5.97,
+      "pred": 5.95,
+      "rel": 0.003350083752093879,
+      "signed": -0.003350083752093879
+     },
+     "water_g": {
+      "ref": 183.43,
+      "pred": 183.35,
+      "rel": 0.00040888646585807305,
+      "signed": -0.00040888646585807305
+     },
+     "sodium_mg": {
+      "ref": 38.7,
+      "pred": 38.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 54.6,
+      "pred": 54.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 6.87,
+      "pred": 6.81,
+      "rel": 0.008156131663268415,
+      "signed": -0.008156131663268415
+     },
+     "potassium_mg": {
+      "ref": 898.1,
+      "pred": 898.1,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 417.5,
+      "pred": 417.5,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 5.95,
+      "pred": 5.95,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 7496
+   },
+   {
+    "id": "chicken_potatoes",
+    "items": [
+     "Petto Di Pollo Arrosto 150 g @165",
+     "Patata Al Forno 200 g @93",
+     "Olio Extravergine D'Oliva (Cottura) 5 g @884"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 4.4,
+      "pred": 4.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 2.36,
+      "pred": 2.4,
+      "rel": 0.008888888888888898,
+      "signed": 0.008888888888888898
+     },
+     "water_g": {
+      "ref": 247.67,
+      "pred": 247.95,
+      "rel": 0.001130536601122351,
+      "signed": 0.001130536601122351
+     },
+     "sodium_mg": {
+      "ref": 131.0,
+      "pred": 131.1,
+      "rel": 0.0007633587786259108,
+      "signed": 0.0007633587786259108
+     },
+     "calcium_mg": {
+      "ref": 52.5,
+      "pred": 52.55,
+      "rel": 0.0009523809523808983,
+      "signed": 0.0009523809523808983
+     },
+     "iron_mg": {
+      "ref": 3.72,
+      "pred": 3.73,
+      "rel": 0.002150537634408604,
+      "signed": 0.002150537634408604
+     },
+     "potassium_mg": {
+      "ref": 1454.0,
+      "pred": 1454.05,
+      "rel": 3.4387895460766526e-05,
+      "signed": 3.4387895460766526e-05
+     },
+     "vitamin_a_ug": {
+      "ref": 11.0,
+      "pred": 11.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 19.2,
+      "pred": 25.6,
+      "rel": 0.3333333333333335,
+      "signed": 0.3333333333333335
+     },
+     "vitamin_d_ug": {
+      "ref": 0.15,
+      "pred": 0.15,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 0.51,
+      "pred": 0.51,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 8693
+   },
+   {
+    "id": "yogurt_bowl",
+    "items": [
+     "Yogurt Greco 0% Grassi 170 g @57",
+     "Mandorle Sgusciate 30 g @603",
+     "Kiwi 150 g @59"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 8.25,
+      "pred": 8.25,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 20.3,
+      "pred": 21.62,
+      "rel": 0.06512956941570576,
+      "signed": 0.06512956941570576
+     },
+     "water_g": {
+      "ref": 270.6,
+      "pred": 270.47,
+      "rel": 0.0004730264081771819,
+      "signed": -0.0004730264081771819
+     },
+     "sodium_mg": {
+      "ref": 66.0,
+      "pred": 66.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 318.7,
+      "pred": 318.7,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 1.7,
+      "pred": 1.66,
+      "rel": 0.021803182086034132,
+      "signed": -0.021803182086034132
+     },
+     "potassium_mg": {
+      "ref": 927.6,
+      "pred": 927.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 7.7,
+      "pred": 9.4,
+      "rel": 0.0425,
+      "signed": 0.0425
+     },
+     "vitamin_c_mg": {
+      "ref": 139.05,
+      "pred": 139.05,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.0,
+      "pred": 0.0,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.27,
+      "pred": 1.27,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 8308
+   },
+   {
+    "id": "en_oatmeal",
+    "items": [
+     "Rolled Oats (Dry Weight) 50 g @379",
+     "Whole Milk 250 g @62",
+     "Apple 180 g @52"
+    ],
+    "errors": {
+     "fiber_g": {
+      "ref": 9.37,
+      "pred": 9.37,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "sugars_g": {
+      "ref": 31.82,
+      "pred": 31.97,
+      "rel": 0.004650870466972413,
+      "signed": 0.004650870466972413
+     },
+     "water_g": {
+      "ref": 379.75,
+      "pred": 379.53,
+      "rel": 0.0005872238007336695,
+      "signed": -0.0005872238007336695
+     },
+     "sodium_mg": {
+      "ref": 112.3,
+      "pred": 112.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "calcium_mg": {
+      "ref": 319.3,
+      "pred": 319.3,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "iron_mg": {
+      "ref": 2.42,
+      "pred": 2.44,
+      "rel": 0.010347682119205075,
+      "signed": 0.010347682119205075
+     },
+     "potassium_mg": {
+      "ref": 703.6,
+      "pred": 703.6,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_a_ug": {
+      "ref": 120.4,
+      "pred": 120.4,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_c_mg": {
+      "ref": 8.28,
+      "pred": 8.28,
+      "rel": 0.0,
+      "signed": 0.0
+     },
+     "vitamin_d_ug": {
+      "ref": 0.25,
+      "pred": 3.0,
+      "rel": 11.0,
+      "signed": 11.0
+     },
+     "vitamin_b12_ug": {
+      "ref": 1.12,
+      "pred": 1.12,
+      "rel": 0.0,
+      "signed": 0.0
+     }
+    },
+    "latency_ms": 8554
+   }
+  ]
+ },
+ "shown": {
+  "fiber_g": true,
+  "sugars_g": true,
+  "water_g": true,
+  "sodium_mg": true,
+  "calcium_mg": true,
+  "iron_mg": true,
+  "potassium_mg": true,
+  "vitamin_a_ug": true,
+  "vitamin_c_mg": true,
+  "vitamin_d_ug": true,
+  "vitamin_b12_ug": true
+ }
+}

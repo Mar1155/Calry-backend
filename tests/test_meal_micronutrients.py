@@ -239,3 +239,19 @@ async def test_hidden_nutrients_are_not_returned(client: AsyncClient, db_session
     ):
         response = await client.get(f"/api/v1/meals/{meal['id']}/micronutrients", headers=headers)
     assert [row["key"] for row in response.json()["nutrients"]] == ["fiber_g", "potassium_mg"]
+
+
+@pytest.mark.asyncio
+async def test_a_cut_off_lookup_is_an_error_not_partial_values() -> None:
+    from app.ai.errors import AIInvalidResponseError
+    from app.ai.providers.openrouter import OpenRouterProvider
+    from app.ai.schemas.micronutrients import MicronutrientFood
+
+    partial = '{"foods":[{"id":0,"per_100g":{"fiber_g":3,"sugars_g":9'
+    with patch.object(
+        OpenRouterProvider, "_post_openrouter", AsyncMock(return_value=(partial, 900, None, "length"))
+    ):
+        with pytest.raises(AIInvalidResponseError):
+            await OpenRouterProvider().estimate_micronutrients(
+                [MicronutrientFood(id=0, name="Kiwi", calories_per_100g=61)]
+            )

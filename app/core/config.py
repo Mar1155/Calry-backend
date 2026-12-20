@@ -189,7 +189,11 @@ class Settings(BaseSettings):
     # so it runs without reasoning; see evals/micronutrients for its accuracy.
     OPENROUTER_MICRONUTRIENT_MODEL: str = "google/gemini-3.8-flash"
     # Nutrients the app shows, decided by evals/micronutrients. The rest are
-    # still estimated and stored, only not returned.
+    # still estimated and stored, only not returned. 2026-12-20 run
+    # (evals/results/20261220-1126_micronutrients_v1.json): all 11 pass the
+    # rule in evals/micronutrients/scoring.py on whole foods with stated grams;
+    # the misses are sodium of salted/canned foods, vitamin A, and vitamin D
+    # when English input makes the model assume US-fortified milk.
     MICRONUTRIENTS_SHOWN: str = "fiber_g,sugars_g,water_g,sodium_mg,calcium_mg,iron_mg,potassium_mg,vitamin_a_ug,vitamin_c_mg,vitamin_d_ug,vitamin_b12_ug"
     AI_REQUEST_TIMEOUT_SECONDS: float = 30.0
     AI_MAX_RETRIES: int = 1
