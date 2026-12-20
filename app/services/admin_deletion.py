@@ -24,6 +24,7 @@ from app.models.inference import AIInferenceLog
 from app.models.insight import DetectedPattern, InsightSnapshot, UserInsightVersion
 from app.models.meal import Meal, MealItem, MealRevision
 from app.models.meal_analysis import MealAnalysisJob
+from app.models.meal_micronutrients import MealMicronutrients
 from app.models.meal_share import MealShare
 from app.models.onboarding_event import OnboardingEvent
 from app.models.promo_code import PromoCodeAttempt, PromoCodeRedemption
@@ -228,6 +229,7 @@ async def _delete_database_records(db: AsyncSession, job: UserDeletionJob) -> bo
         update(MealShare)
         .where(MealShare.claimed_by_user_id == user_id)
         .values(claimed_by_user_id=None, claimed_meal_id=None),
+        delete(MealMicronutrients).where(MealMicronutrients.meal_id.in_(meal_ids)),
         delete(MealItem).where(MealItem.meal_id.in_(meal_ids)),
         delete(Meal).where(Meal.user_id == user_id),
         delete(BurnedCalories).where(BurnedCalories.user_id == user_id),

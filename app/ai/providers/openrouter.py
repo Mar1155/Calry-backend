@@ -58,6 +58,11 @@ from app.ai.prompts.menu_scan import (
     MENU_SCAN_PROMPT_VERSION,
     MENU_SCAN_SYSTEM_PROMPT,
 )
+from app.ai.prompts.micronutrients import (
+    MICRONUTRIENT_PROMPT_VERSION,
+    MICRONUTRIENT_SYSTEM_PROMPT,
+    build_micronutrient_user_text,
+)
 from app.ai.providers.base import BaseAIProvider
 from app.ai.schemas.ingredient_image import IngredientImageResult
 from app.ai.schemas.ingredient_translation import (
@@ -87,6 +92,12 @@ from app.ai.schemas.menu_scan import (
     MenuDishSuggestionItem,
     MenuScanAIRequest,
     MenuScanAIResult,
+)
+from app.ai.schemas.micronutrients import (
+    MICRONUTRIENT_RESPONSE_SCHEMA,
+    NUTRIENT_KEYS,
+    MicronutrientEstimate,
+    MicronutrientFood,
 )
 from app.core.config import settings
 from app.services.meal_invariants import normalize_meal_ingredients
@@ -1101,6 +1112,49 @@ class OpenRouterProvider(BaseAIProvider):
             prompt_version=INGREDIENT_TRANSLATION_PROMPT_VERSION,
             latency_ms=latency_ms,
             token_usage=self._normalize_usage(usage),
+        )
+
+    async def estimate_micronutrients(
+        self, foods: list[MicronutrientFood], *, model: str | None = None
+    ) -> MicronutrientEstimate:
+        """Per-100 g micronutrients for each food, keyed by the food's id.
+        Values that are missing, negative or not numbers come back as None."""
+        model = model or settings.OPENROUTER_MICRONUTRIENT_MODEL
+        raw_text, latency_ms, usage, _ = await self._post_openrouter(
+            model=model,
+            system_prompt=MICRONUTRIENT_SYSTEM_PROMPT,
+            messages=[{"role": "user", "content": build_micronutrient_user_text(foods)}],
+            response_format=self._response_format(MICRONUTRIENT_RESPONSE_SCHEMA, "micronutrients"),
+            max_completion_tokens=200 + 220 * len(foods),
+            include_reasoning=False,
+        )
+        try:
+            parsed = json.loads(self._extract_json(raw_text))
+        except json.JSONDecodeError as exc:
+            raise AIInvalidResponseError("Micronutrient lookup returned invalid JSON.") from exc
+        known = {food.id for food in foods}
+        result: dict[int, dict[str, float | None]] = {}
+        for entry in parsed.get("foods") or []:
+            if not isinstance(entry, dict):
+                continue
+            food_id = self._as_int(entry.get("id"))
+            values = entry.get("per_100g")
+            if food_id not in known or not isinstance(values, dict):
+                continue
+            result[food_id] = {
+                key: float(value)
+                if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
+                else None
+                for key in NUTRIENT_KEYS
+                for value in [values.get(key)]
+            }
+        return MicronutrientEstimate(
+            foods=result,
+            model_name=model,
+            prompt_version=MICRONUTRIENT_PROMPT_VERSION,
+            latency_ms=latency_ms,
+            token_usage=self._normalize_usage(usage),
+            raw_output=raw_text,
         )
 
     # ---- ingredient image generation (C29) -----------------------------------

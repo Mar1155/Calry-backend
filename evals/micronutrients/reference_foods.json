@@ -1,0 +1,633 @@
+{
+ "source": "USDA FoodData Central, SR Legacy (2018-04), https://fdc.nal.usda.gov",
+ "foods": {
+  "01033": {
+   "fdc_id": 170848,
+   "description": "Cheese, parmesan, hard",
+   "per_100g": {
+    "vitamin_d_ug": 0.5,
+    "vitamin_a_ug": 207.0,
+    "sodium_mg": 1175.0,
+    "water_g": 30.0,
+    "sugars_g": 0.11,
+    "fat_g": 25.0,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 1.2,
+    "fiber_g": 0.0,
+    "iron_mg": 0.82,
+    "protein_g": 35.75,
+    "carbs_g": 3.22,
+    "kcal": 392.0,
+    "calcium_mg": 1184.0,
+    "potassium_mg": 92.0
+   }
+  },
+  "01129": {
+   "fdc_id": 173424,
+   "description": "Egg, whole, cooked, hard-boiled",
+   "per_100g": {
+    "sugars_g": 1.12,
+    "fiber_g": 0.0,
+    "kcal": 155.0,
+    "vitamin_a_ug": 149.0,
+    "vitamin_d_ug": 2.2,
+    "protein_g": 12.58,
+    "iron_mg": 1.19,
+    "sodium_mg": 124.0,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 1.11,
+    "calcium_mg": 50.0,
+    "potassium_mg": 126.0,
+    "water_g": 74.62,
+    "fat_g": 10.61,
+    "carbs_g": 1.12
+   }
+  },
+  "01211": {
+   "fdc_id": 172217,
+   "description": "Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D",
+   "per_100g": {
+    "carbs_g": 4.78,
+    "sugars_g": 5.05,
+    "kcal": 61.0,
+    "vitamin_d_ug": 0.1,
+    "vitamin_a_ug": 46.0,
+    "water_g": 88.13,
+    "calcium_mg": 113.0,
+    "potassium_mg": 132.0,
+    "fat_g": 3.27,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 0.45,
+    "fiber_g": 0.0,
+    "iron_mg": 0.03,
+    "sodium_mg": 43.0,
+    "protein_g": 3.15
+   }
+  },
+  "01256": {
+   "fdc_id": 170894,
+   "description": "Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)",
+   "per_100g": {
+    "fiber_g": 0.0,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 0.75,
+    "iron_mg": 0.07,
+    "protein_g": 10.19,
+    "sodium_mg": 36.0,
+    "vitamin_a_ug": 1.0,
+    "vitamin_d_ug": 0.0,
+    "fat_g": 0.39,
+    "carbs_g": 3.6,
+    "kcal": 59.0,
+    "water_g": 85.1,
+    "sugars_g": 3.24,
+    "calcium_mg": 110.0,
+    "potassium_mg": 141.0
+   }
+  },
+  "04053": {
+   "fdc_id": 171413,
+   "description": "Oil, olive, salad or cooking",
+   "per_100g": {
+    "fat_g": 100.0,
+    "carbs_g": 0.0,
+    "kcal": 884.0,
+    "water_g": 0.0,
+    "calcium_mg": 1.0,
+    "potassium_mg": 1.0,
+    "iron_mg": 0.56,
+    "sodium_mg": 2.0,
+    "protein_g": 0.0,
+    "vitamin_a_ug": 0.0,
+    "fiber_g": 0.0,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 0.0,
+    "sugars_g": 0.0,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "05064": {
+   "fdc_id": 171477,
+   "description": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+   "per_100g": {
+    "vitamin_d_ug": 0.1,
+    "vitamin_a_ug": 6.0,
+    "fat_g": 3.57,
+    "carbs_g": 0.0,
+    "kcal": 165.0,
+    "water_g": 65.26,
+    "calcium_mg": 15.0,
+    "potassium_mg": 256.0,
+    "protein_g": 31.02,
+    "fiber_g": 0.0,
+    "iron_mg": 1.04,
+    "sodium_mg": 74.0,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 0.34,
+    "sugars_g": 0.0
+   }
+  },
+  "08120": {
+   "fdc_id": 173904,
+   "description": "Cereals, oats, regular and quick, not fortified, dry",
+   "per_100g": {
+    "vitamin_c_mg": 0.0,
+    "fiber_g": 10.1,
+    "iron_mg": 4.25,
+    "sugars_g": 0.99,
+    "potassium_mg": 362.0,
+    "water_g": 10.84,
+    "fat_g": 6.52,
+    "carbs_g": 67.7,
+    "kcal": 379.0,
+    "calcium_mg": 52.0,
+    "sodium_mg": 6.0,
+    "vitamin_a_ug": 0.0,
+    "protein_g": 13.15,
+    "vitamin_d_ug": 0.0,
+    "vitamin_b12_ug": 0.0
+   }
+  },
+  "09003": {
+   "fdc_id": 171688,
+   "description": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+   "per_100g": {
+    "carbs_g": 13.81,
+    "kcal": 52.0,
+    "fat_g": 0.17,
+    "sugars_g": 10.39,
+    "calcium_mg": 6.0,
+    "potassium_mg": 107.0,
+    "water_g": 85.56,
+    "vitamin_a_ug": 3.0,
+    "fiber_g": 2.4,
+    "iron_mg": 0.12,
+    "sodium_mg": 1.0,
+    "protein_g": 0.26,
+    "vitamin_b12_ug": 0.0,
+    "vitamin_c_mg": 4.6,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "09038": {
+   "fdc_id": 171706,
+   "description": "Avocados, raw, California",
+   "per_100g": {
+    "fat_g": 15.41,
+    "water_g": 72.33,
+    "sugars_g": 0.3,
+    "calcium_mg": 13.0,
+    "potassium_mg": 507.0,
+    "protein_g": 1.96,
+    "fiber_g": 6.8,
+    "iron_mg": 0.61,
+    "sodium_mg": 8.0,
+    "vitamin_c_mg": 8.8,
+    "vitamin_a_ug": 7.0,
+    "vitamin_b12_ug": 0.0,
+    "carbs_g": 8.64,
+    "kcal": 167.0,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "09040": {
+   "fdc_id": 173944,
+   "description": "Bananas, raw",
+   "per_100g": {
+    "vitamin_a_ug": 3.0,
+    "carbs_g": 22.84,
+    "kcal": 89.0,
+    "vitamin_b12_ug": 0.0,
+    "vitamin_d_ug": 0.0,
+    "vitamin_c_mg": 8.7,
+    "fiber_g": 2.6,
+    "iron_mg": 0.26,
+    "sodium_mg": 1.0,
+    "protein_g": 1.09,
+    "sugars_g": 12.23,
+    "calcium_mg": 5.0,
+    "potassium_mg": 358.0,
+    "water_g": 74.91,
+    "fat_g": 0.33
+   }
+  },
+  "09148": {
+   "fdc_id": 168153,
+   "description": "Kiwifruit, green, raw",
+   "per_100g": {
+    "protein_g": 1.14,
+    "fiber_g": 3.0,
+    "iron_mg": 0.31,
+    "vitamin_a_ug": 4.0,
+    "vitamin_c_mg": 92.7,
+    "fat_g": 0.52,
+    "water_g": 83.07,
+    "sugars_g": 8.99,
+    "calcium_mg": 34.0,
+    "potassium_mg": 312.0,
+    "sodium_mg": 3.0,
+    "carbs_g": 14.66,
+    "kcal": 61.0,
+    "vitamin_b12_ug": 0.0,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "09200": {
+   "fdc_id": 169097,
+   "description": "Oranges, raw, all commercial varieties",
+   "per_100g": {
+    "sugars_g": 9.35,
+    "vitamin_a_ug": 11.0,
+    "calcium_mg": 40.0,
+    "potassium_mg": 181.0,
+    "fat_g": 0.12,
+    "carbs_g": 11.75,
+    "kcal": 47.0,
+    "water_g": 86.75,
+    "vitamin_c_mg": 53.2,
+    "vitamin_b12_ug": 0.0,
+    "fiber_g": 2.4,
+    "iron_mg": 0.1,
+    "sodium_mg": 0.0,
+    "protein_g": 0.94,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "11091": {
+   "fdc_id": 169967,
+   "description": "Broccoli, cooked, boiled, drained, without salt",
+   "per_100g": {
+    "vitamin_c_mg": 64.9,
+    "vitamin_b12_ug": 0.0,
+    "fat_g": 0.41,
+    "water_g": 89.25,
+    "sugars_g": 1.39,
+    "calcium_mg": 40.0,
+    "potassium_mg": 293.0,
+    "fiber_g": 3.3,
+    "iron_mg": 0.67,
+    "sodium_mg": 41.0,
+    "protein_g": 2.38,
+    "carbs_g": 7.18,
+    "kcal": 35.0,
+    "vitamin_a_ug": 77.0,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "11124": {
+   "fdc_id": 170393,
+   "description": "Carrots, raw",
+   "per_100g": {
+    "iron_mg": 0.3,
+    "sodium_mg": 69.0,
+    "vitamin_c_mg": 5.9,
+    "protein_g": 0.93,
+    "fat_g": 0.24,
+    "water_g": 88.29,
+    "calcium_mg": 33.0,
+    "potassium_mg": 320.0,
+    "vitamin_b12_ug": 0.0,
+    "sugars_g": 4.74,
+    "carbs_g": 9.58,
+    "kcal": 41.0,
+    "vitamin_a_ug": 835.0,
+    "fiber_g": 2.8,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "11457": {
+   "fdc_id": 168462,
+   "description": "Spinach, raw",
+   "per_100g": {
+    "calcium_mg": 99.0,
+    "potassium_mg": 558.0,
+    "protein_g": 2.86,
+    "iron_mg": 2.71,
+    "sodium_mg": 79.0,
+    "vitamin_c_mg": 28.1,
+    "vitamin_b12_ug": 0.0,
+    "fiber_g": 2.2,
+    "water_g": 91.4,
+    "sugars_g": 0.42,
+    "fat_g": 0.39,
+    "carbs_g": 3.63,
+    "kcal": 23.0,
+    "vitamin_a_ug": 469.0,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "11508": {
+   "fdc_id": 168483,
+   "description": "Sweet potato, cooked, baked in skin, flesh, without salt",
+   "per_100g": {
+    "carbs_g": 20.71,
+    "kcal": 90.0,
+    "vitamin_a_ug": 961.0,
+    "iron_mg": 0.69,
+    "sodium_mg": 36.0,
+    "water_g": 75.78,
+    "calcium_mg": 38.0,
+    "potassium_mg": 475.0,
+    "fat_g": 0.15,
+    "sugars_g": 6.48,
+    "vitamin_b12_ug": 0.0,
+    "vitamin_d_ug": 0.0,
+    "vitamin_c_mg": 19.6,
+    "fiber_g": 3.3,
+    "protein_g": 2.01
+   }
+  },
+  "11529": {
+   "fdc_id": 170457,
+   "description": "Tomatoes, red, ripe, raw, year round average",
+   "per_100g": {
+    "vitamin_c_mg": 13.7,
+    "water_g": 94.52,
+    "vitamin_b12_ug": 0.0,
+    "sugars_g": 2.63,
+    "carbs_g": 3.89,
+    "kcal": 18.0,
+    "vitamin_a_ug": 42.0,
+    "calcium_mg": 10.0,
+    "potassium_mg": 237.0,
+    "fat_g": 0.2,
+    "fiber_g": 1.2,
+    "iron_mg": 0.27,
+    "sodium_mg": 5.0,
+    "protein_g": 0.88,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "11547": {
+   "fdc_id": 170460,
+   "description": "Tomato products, canned, puree, without salt added",
+   "per_100g": {
+    "carbs_g": 8.98,
+    "kcal": 38.0,
+    "sugars_g": 4.83,
+    "vitamin_a_ug": 26.0,
+    "vitamin_b12_ug": 0.0,
+    "protein_g": 1.65,
+    "vitamin_c_mg": 10.6,
+    "fiber_g": 1.9,
+    "iron_mg": 1.78,
+    "sodium_mg": 28.0,
+    "fat_g": 0.21,
+    "calcium_mg": 18.0,
+    "potassium_mg": 439.0,
+    "water_g": 87.88,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "11674": {
+   "fdc_id": 170093,
+   "description": "Potatoes, baked, flesh and skin, without salt",
+   "per_100g": {
+    "vitamin_a_ug": 1.0,
+    "fiber_g": 2.2,
+    "iron_mg": 1.08,
+    "sodium_mg": 10.0,
+    "protein_g": 2.5,
+    "vitamin_c_mg": 9.6,
+    "calcium_mg": 15.0,
+    "potassium_mg": 535.0,
+    "water_g": 74.89,
+    "fat_g": 0.13,
+    "vitamin_b12_ug": 0.0,
+    "carbs_g": 21.15,
+    "kcal": 93.0,
+    "sugars_g": 1.18,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "12061": {
+   "fdc_id": 170567,
+   "description": "Nuts, almonds",
+   "per_100g": {
+    "vitamin_d_ug": 0.0,
+    "protein_g": 21.15,
+    "fiber_g": 12.5,
+    "iron_mg": 3.71,
+    "water_g": 4.41,
+    "fat_g": 49.93,
+    "carbs_g": 21.55,
+    "kcal": 579.0,
+    "calcium_mg": 269.0,
+    "potassium_mg": 733.0,
+    "vitamin_c_mg": 0.0,
+    "vitamin_a_ug": 0.0,
+    "sodium_mg": 1.0,
+    "sugars_g": 4.35,
+    "vitamin_b12_ug": 0.0
+   }
+  },
+  "14400": {
+   "fdc_id": 175093,
+   "description": "Beverages, carbonated, cola, fast-food cola",
+   "per_100g": {
+    "fat_g": 0.02,
+    "water_g": 90.31,
+    "calcium_mg": 2.0,
+    "potassium_mg": 2.0,
+    "protein_g": 0.07,
+    "iron_mg": 0.11,
+    "sodium_mg": 4.0,
+    "sugars_g": 8.97,
+    "vitamin_d_ug": 0.0,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 0.0,
+    "fiber_g": 0.0,
+    "vitamin_a_ug": 0.0,
+    "carbs_g": 9.56,
+    "kcal": 37.0
+   }
+  },
+  "15088": {
+   "fdc_id": 175139,
+   "description": "Fish, sardine, Atlantic, canned in oil, drained solids with bone",
+   "per_100g": {
+    "sugars_g": 0.0,
+    "vitamin_a_ug": 32.0,
+    "vitamin_d_ug": 4.8,
+    "sodium_mg": 307.0,
+    "calcium_mg": 382.0,
+    "potassium_mg": 397.0,
+    "fat_g": 11.45,
+    "carbs_g": 0.0,
+    "kcal": 208.0,
+    "water_g": 59.61,
+    "fiber_g": 0.0,
+    "iron_mg": 2.92,
+    "protein_g": 24.62,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 8.94
+   }
+  },
+  "15121": {
+   "fdc_id": 173709,
+   "description": "Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)",
+   "per_100g": {
+    "sugars_g": 0.0,
+    "vitamin_a_ug": 17.0,
+    "calcium_mg": 17.0,
+    "potassium_mg": 179.0,
+    "fat_g": 0.96,
+    "kcal": 86.0,
+    "water_g": 78.14,
+    "vitamin_d_ug": 1.2,
+    "vitamin_b12_ug": 2.55,
+    "protein_g": 19.44,
+    "iron_mg": 1.63,
+    "sodium_mg": 247.0,
+    "vitamin_c_mg": 0.0,
+    "fiber_g": 0.0,
+    "carbs_g": 0.0
+   }
+  },
+  "15237": {
+   "fdc_id": 175168,
+   "description": "Fish, salmon, Atlantic, farmed, cooked, dry heat",
+   "per_100g": {
+    "calcium_mg": 15.0,
+    "sugars_g": 0.0,
+    "vitamin_a_ug": 69.0,
+    "vitamin_d_ug": 13.1,
+    "water_g": 64.75,
+    "potassium_mg": 384.0,
+    "fat_g": 12.35,
+    "carbs_g": 0.0,
+    "protein_g": 22.1,
+    "vitamin_c_mg": 3.7,
+    "vitamin_b12_ug": 2.8,
+    "fiber_g": 0.0,
+    "iron_mg": 0.34,
+    "sodium_mg": 61.0,
+    "kcal": 206.0
+   }
+  },
+  "16057": {
+   "fdc_id": 173757,
+   "description": "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt",
+   "per_100g": {
+    "fiber_g": 7.6,
+    "sugars_g": 4.8,
+    "vitamin_a_ug": 1.0,
+    "carbs_g": 27.42,
+    "kcal": 164.0,
+    "vitamin_d_ug": 0.0,
+    "fat_g": 2.59,
+    "calcium_mg": 49.0,
+    "potassium_mg": 291.0,
+    "water_g": 60.21,
+    "iron_mg": 2.89,
+    "sodium_mg": 7.0,
+    "protein_g": 8.86,
+    "vitamin_c_mg": 1.3,
+    "vitamin_b12_ug": 0.0
+   }
+  },
+  "16070": {
+   "fdc_id": 172421,
+   "description": "Lentils, mature seeds, cooked, boiled, without salt",
+   "per_100g": {
+    "sugars_g": 1.8,
+    "vitamin_a_ug": 0.0,
+    "carbs_g": 20.13,
+    "kcal": 116.0,
+    "vitamin_d_ug": 0.0,
+    "protein_g": 9.02,
+    "fiber_g": 7.9,
+    "iron_mg": 3.33,
+    "sodium_mg": 2.0,
+    "vitamin_c_mg": 1.5,
+    "vitamin_b12_ug": 0.0,
+    "fat_g": 0.38,
+    "water_g": 69.64,
+    "calcium_mg": 19.0,
+    "potassium_mg": 369.0
+   }
+  },
+  "18075": {
+   "fdc_id": 172688,
+   "description": "Bread, whole-wheat, commercially prepared",
+   "per_100g": {
+    "fat_g": 3.5,
+    "carbs_g": 42.71,
+    "kcal": 252.0,
+    "water_g": 39.01,
+    "sugars_g": 4.34,
+    "calcium_mg": 161.0,
+    "potassium_mg": 254.0,
+    "protein_g": 12.45,
+    "fiber_g": 6.0,
+    "iron_mg": 2.47,
+    "sodium_mg": 455.0,
+    "vitamin_d_ug": 0.0,
+    "vitamin_b12_ug": 0.0,
+    "vitamin_a_ug": 0.0,
+    "vitamin_c_mg": 0.0
+   }
+  },
+  "19904": {
+   "fdc_id": 170273,
+   "description": "Chocolate, dark, 70-85% cacao solids",
+   "per_100g": {
+    "vitamin_a_ug": 2.0,
+    "fat_g": 42.63,
+    "carbs_g": 45.9,
+    "kcal": 598.0,
+    "water_g": 1.37,
+    "sugars_g": 23.99,
+    "calcium_mg": 73.0,
+    "potassium_mg": 715.0,
+    "protein_g": 7.79,
+    "vitamin_b12_ug": 0.28,
+    "fiber_g": 10.9,
+    "iron_mg": 11.9,
+    "sodium_mg": 20.0
+   }
+  },
+  "20420": {
+   "fdc_id": 168927,
+   "description": "Pasta, dry, unenriched",
+   "per_100g": {
+    "protein_g": 13.04,
+    "fiber_g": 3.2,
+    "vitamin_a_ug": 0.0,
+    "fat_g": 1.51,
+    "water_g": 9.9,
+    "sodium_mg": 6.0,
+    "carbs_g": 74.67,
+    "kcal": 371.0,
+    "sugars_g": 2.67,
+    "calcium_mg": 21.0,
+    "potassium_mg": 223.0,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 0.0,
+    "iron_mg": 1.3,
+    "vitamin_d_ug": 0.0
+   }
+  },
+  "20445": {
+   "fdc_id": 169757,
+   "description": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+   "per_100g": {
+    "sugars_g": 0.05,
+    "fat_g": 0.28,
+    "carbs_g": 28.17,
+    "kcal": 130.0,
+    "water_g": 68.44,
+    "calcium_mg": 10.0,
+    "potassium_mg": 35.0,
+    "protein_g": 2.69,
+    "fiber_g": 0.4,
+    "iron_mg": 0.2,
+    "sodium_mg": 1.0,
+    "vitamin_c_mg": 0.0,
+    "vitamin_b12_ug": 0.0,
+    "vitamin_d_ug": 0.0,
+    "vitamin_a_ug": 0.0
+   }
+  }
+ }
+}

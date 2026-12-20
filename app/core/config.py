@@ -185,6 +185,12 @@ class Settings(BaseSettings):
     # photo estimate. Editing an estimate is easier than reading a plate, so
     # a faster model keeps the wait short.
     OPENROUTER_PHOTO_DETAILS_MODEL: str = "google/gemini-2.5-flash-lite"
+    # Micronutrients per 100 g of each ingredient (Pro). A composition lookup,
+    # so it runs without reasoning; see evals/micronutrients for its accuracy.
+    OPENROUTER_MICRONUTRIENT_MODEL: str = "google/gemini-3.8-flash"
+    # Nutrients the app shows, decided by evals/micronutrients. The rest are
+    # still estimated and stored, only not returned.
+    MICRONUTRIENTS_SHOWN: str = "fiber_g,sugars_g,water_g,sodium_mg,calcium_mg,iron_mg,potassium_mg,vitamin_a_ug,vitamin_c_mg,vitamin_d_ug,vitamin_b12_ug"
     AI_REQUEST_TIMEOUT_SECONDS: float = 30.0
     AI_MAX_RETRIES: int = 1
     # Keep structured food responses bounded, but leave enough headroom for a
