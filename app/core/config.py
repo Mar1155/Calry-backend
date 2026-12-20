@@ -181,6 +181,10 @@ class Settings(BaseSettings):
     OPENROUTER_TEXT_MODEL: str = "google/gemini-3.8-flash"
     OPENROUTER_IMAGE_MODEL: str = "google/gemini-3.8-flash"
     OPENROUTER_TRANSCRIPTION_MODEL: str = "google/gemini-3.5-transcribe"
+    # Folds the details a person adds after the shutter into the finished
+    # photo estimate. Editing an estimate is easier than reading a plate, so
+    # a faster model keeps the wait short.
+    OPENROUTER_PHOTO_DETAILS_MODEL: str = "google/gemini-2.5-flash-lite"
     AI_REQUEST_TIMEOUT_SECONDS: float = 30.0
     AI_MAX_RETRIES: int = 1
     # Keep structured food responses bounded, but leave enough headroom for a

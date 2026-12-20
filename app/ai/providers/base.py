@@ -58,8 +58,12 @@ class BaseAIProvider(ABC):
         user_refinement: str,
         source_type: str,
         user_context: UserContext | None = None,
+        model: str | None = None,
     ) -> MealEstimateResult:
-        """Revises an existing structured meal estimate from conversational detail."""
+        """Revises an existing structured meal estimate from conversational detail.
+
+        ``model`` overrides the default text model (e.g. a faster one for the
+        photo details pass)."""
         pass
 
     @abstractmethod

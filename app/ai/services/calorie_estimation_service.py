@@ -662,6 +662,8 @@ class AICalorieEstimationService:
         user_context: UserContext | None = None,
         user_id: int | None = None,
         provider_override: str | None = None,
+        model: str | None = None,
+        input_type: str = "meal_refinement",
     ) -> MealEstimateResult:
         provider = self._get_provider(provider_override)
         start_time = time.perf_counter()
@@ -676,6 +678,7 @@ class AICalorieEstimationService:
                 user_refinement,
                 source_type,
                 user_context,
+                model=model,
             )
             raw_output = raw_result.raw_output
             validated_result = AIValidationService.validate_and_normalize_estimate(raw_result)
@@ -698,9 +701,9 @@ class AICalorieEstimationService:
             await self.inference_logger.log_call(
                 user_id=user_id,
                 provider=provider.provider_name,
-                model_name=settings.OPENROUTER_TEXT_MODEL,
+                model_name=model or settings.OPENROUTER_TEXT_MODEL,
                 prompt_version=prompt_version,
-                input_type="meal_refinement",
+                input_type=input_type,
                 raw_input=f"Snapshot: {meal_snapshot}\n\nUser refinement: {user_refinement}",
                 raw_output=str(raw_output) if raw_output else None,
                 latency_ms=latency_ms,

@@ -1,7 +1,7 @@
 import datetime as dt
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.ai.schemas.food_detection import DetectedRegion
 
@@ -115,6 +115,19 @@ class MealCreateMenuOrder(BaseModel):
 class MealRefineRequest(BaseModel):
     user_refinement: str = Field(..., min_length=2, max_length=2000)
     refinement_type: Literal["text", "voice"] = "text"
+
+
+class MealPhotoDetailsRequest(BaseModel):
+    """Details added after the shutter: typed, or a recorded note to transcribe."""
+
+    details: str | None = Field(default=None, min_length=2, max_length=1000)
+    audio_url: str | None = Field(default=None, min_length=5, max_length=1024)
+
+    @model_validator(mode="after")
+    def _one_source(self) -> "MealPhotoDetailsRequest":
+        if (self.details is None) == (self.audio_url is None):
+            raise ValueError("send either details or audio_url")
+        return self
 
 
 class MealUpdate(BaseModel):

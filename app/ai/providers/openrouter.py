@@ -1218,8 +1218,9 @@ class OpenRouterProvider(BaseAIProvider):
         user_refinement: str,
         source_type: str,
         user_context: UserContext | None = None,
+        model: str | None = None,
     ) -> MealEstimateResult:
-        model = settings.OPENROUTER_TEXT_MODEL
+        model = model or settings.OPENROUTER_TEXT_MODEL
         context_str = self._build_user_context(user_context)
         messages = [
             {

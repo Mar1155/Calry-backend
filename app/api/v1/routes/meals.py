@@ -48,6 +48,7 @@ from app.schemas.meal import (
     MealPhotoAnalysisCreate,
     MealPhotoAnalysisStartResponse,
     MealPhotoAnalysisStatusResponse,
+    MealPhotoDetailsRequest,
     MealRefineRequest,
     MealResponse,
     MealUpdate,
@@ -1716,6 +1717,117 @@ async def refine_meal_estimate(
     await db.flush()
     await AIInferenceLogger(db).link_to_meal(estimation.linked_inference_log_ids, meal.id)
 
+    return _meal_response_dict(meal, estimation)
+
+
+PHOTO_DETAILS_REVISION = "photo_details"
+
+
+@router.post("/{id}/photo-details", response_model=MealResponse)
+async def apply_photo_details(
+    id: int,
+    payload: MealPhotoDetailsRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+    accept_language: str | None = Header(default="en"),
+) -> dict:
+    """Folds the details added after the shutter into a finished photo estimate.
+
+    Part of logging the photo, so it is free and not charged again: it only
+    runs once, on a photo meal that has not been saved yet. Like ``/refine``
+    it returns the revised estimate without writing it; saving the meal
+    (``PATCH``) stores it."""
+    meal = await MealRepository(db).get(id)
+    if not meal or meal.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Meal record not found or access forbidden.",
+        )
+    if meal.source_type != "photo" or meal.confirmed_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Details can only be added to a photo that is still being logged.",
+        )
+    already_applied = await db.scalar(
+        select(MealRevision.id)
+        .where(MealRevision.meal_id == meal.id, MealRevision.refinement_type == PHOTO_DETAILS_REVISION)
+        .limit(1)
+    )
+    if already_applied is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Details were already added to this photo.",
+        )
+
+    ai_service = AICalorieEstimationService(db)
+    details = payload.details.strip() if payload.details else ""
+    transcription_log_id: int | None = None
+    if payload.audio_url is not None:
+        try:
+            transcription = await ai_service.speech_service.transcribe_audio(
+                audio_url=payload.audio_url,
+                user_id=current_user.id,
+            )
+        except Exception as exc:
+            logger.exception("event=photo_details_transcription_failed meal_id=%s", id)
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="I couldn't hear that note. Try again or type the details instead.",
+            ) from exc
+        details = transcription.transcript.strip()
+        transcription_log_id = transcription.inference_log_id
+    if len(details) < 2:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="I couldn't hear that note. Try again or type the details instead.",
+        )
+
+    user_context = await _build_user_context(db, current_user, _primary_locale(accept_language))
+    previous_items = _meal_items_payload(meal)
+    try:
+        estimation = await ai_service.refine_estimate(
+            meal_snapshot=_meal_snapshot(meal),
+            user_refinement=f"Details the person added right after taking the photo: {details}",
+            source_type=meal.source_type,
+            user_context=user_context,
+            user_id=current_user.id,
+            model=settings.OPENROUTER_PHOTO_DETAILS_MODEL,
+            input_type="photo_details",
+        )
+    except Exception as exc:
+        logger.exception("event=photo_details_failed meal_id=%s", id)
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="I couldn't add those details. The estimate from the photo is unchanged.",
+        ) from exc
+
+    estimation = enforce_estimate_ingredient_invariants(estimation)
+    if transcription_log_id is not None:
+        estimation.linked_inference_log_ids.append(transcription_log_id)
+    db.add(
+        MealRevision(
+            meal_id=meal.id,
+            user_id=current_user.id,
+            refinement_type=PHOTO_DETAILS_REVISION,
+            user_input=details,
+            previous_calories=meal.estimated_calories,
+            revised_calories=estimation.estimated_calories,
+            calorie_delta=estimation.estimated_calories - meal.estimated_calories,
+            previous_items_json=json.dumps(previous_items, ensure_ascii=False),
+            revised_items_json=json.dumps([item.model_dump() for item in estimation.items], ensure_ascii=False),
+            ai_summary=estimation.ai_summary,
+            model_name=estimation.model_name,
+            prompt_version=estimation.prompt_version,
+        )
+    )
+    await db.flush()
+    await AIInferenceLogger(db).link_to_meal(estimation.linked_inference_log_ids, meal.id)
+    logger.info(
+        "event=photo_details_applied meal_id=%s voice=%s calorie_delta=%s",
+        meal.id,
+        payload.audio_url is not None,
+        estimation.estimated_calories - meal.estimated_calories,
+    )
     return _meal_response_dict(meal, estimation)
 
 
