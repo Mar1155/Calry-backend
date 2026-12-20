@@ -1,6 +1,8 @@
 import pytest
 from httpx import AsyncClient
 
+from app.core.config import settings
+
 
 @pytest.mark.parametrize(
     ("path", "heading"),
@@ -44,3 +46,16 @@ async def test_legal_stylesheet_is_served(client: AsyncClient):
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/css")
+
+
+async def test_legal_pages_identify_the_operator(client: AsyncClient, monkeypatch):
+    monkeypatch.setattr(settings, "LEGAL_OPERATOR_NAME", "Ada Rossi")
+    monkeypatch.setattr(settings, "LEGAL_OPERATOR_ADDRESS", "Via Test 1, Milano")
+    monkeypatch.setattr(settings, "LEGAL_VAT_NUMBER", "IT000")
+    monkeypatch.setattr(settings, "LEGAL_CONTACT_EMAIL", "privacy@example.test")
+    for path in ("/privacy", "/terms"):
+        for lang in ("it", "en"):
+            text = (await client.get(f"{path}?lang={lang}")).text
+            assert "Ada Rossi" in text and "Via Test 1, Milano" in text and "IT000" in text
+            assert "mailto:privacy@example.test" in text
+            assert "{{" not in text

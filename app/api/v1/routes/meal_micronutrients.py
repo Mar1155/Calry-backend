@@ -13,6 +13,7 @@ from app.dependencies.premium import ensure_pro_feature
 from app.models.meal import Meal
 from app.models.user import User
 from app.schemas.micronutrients import MealMicronutrientsResponse
+from app.services.consent_service import require_ai_consent
 from app.services.micronutrients import MicronutrientService, response_nutrients
 
 logger = logging.getLogger("app.api.meal_micronutrients")
@@ -21,7 +22,11 @@ router = APIRouter()
 FEATURE = "micronutrients"
 
 
-@router.get("/{meal_id}/micronutrients", response_model=MealMicronutrientsResponse)
+@router.get(
+    "/{meal_id}/micronutrients",
+    response_model=MealMicronutrientsResponse,
+    dependencies=[Depends(require_ai_consent)],
+)
 async def get_meal_micronutrients(
     meal_id: int,
     current_user: User = Depends(get_current_user),

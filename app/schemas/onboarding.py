@@ -33,6 +33,8 @@ class CompleteOnboardingRequest(OnboardingInput):
     target_was_manually_adjusted: bool = False
     unsafe_target_confirmed: bool = False
     onboarding_version: int = Field(default=2, ge=1)
+    # Version of the health-data consent the user accepted; older apps omit it.
+    health_consent_version: str | None = Field(default=None, min_length=1, max_length=32)
 
 
 class OnboardingStatusResponse(BaseModel):

@@ -36,6 +36,7 @@ from app.schemas.menu_scan import (
     MenuScanRequest,
     MenuScanResponse,
 )
+from app.services.consent_service import require_ai_consent
 from app.services.meal_budget import MealBudget, meal_macro_targets, plan_meal_budget, resolve_target_slot
 from app.services.summary import SummaryService
 
@@ -299,7 +300,7 @@ def _meal_macros(meals: list) -> tuple[dict[str, float], bool, str | None]:
     return macros, known_macros, dominant
 
 
-@router.get("/review/day", response_model=DayReviewResponse)
+@router.get("/review/day", response_model=DayReviewResponse, dependencies=[Depends(require_ai_consent)])
 async def review_day(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -408,7 +409,7 @@ async def review_day(
     )
 
 
-@router.get("/review/{category}", response_model=MealOccasionReviewResponse)
+@router.get("/review/{category}", response_model=MealOccasionReviewResponse, dependencies=[Depends(require_ai_consent)])
 async def review_meal_occasion(
     category: str,
     current_user: User = Depends(require_premium_user),
@@ -606,7 +607,7 @@ async def _build_user_context(db: AsyncSession, user: User, locale: str | None =
     )
 
 
-@router.post("/complete-day", response_model=MealCompletionResponse)
+@router.post("/complete-day", response_model=MealCompletionResponse, dependencies=[Depends(require_ai_consent)])
 async def suggest_daily_completion(
     preferences: MealCompletionPreferences | None = Body(default=None),
     current_user: User = Depends(get_current_user),
@@ -810,7 +811,7 @@ async def _resolve_menu_url_content(menu_url: str | None) -> tuple[str | None, s
     return loaded.source_url, loaded.text_content, loaded.data_uris
 
 
-@router.post("/menu-categories", response_model=MenuCategoriesResponse)
+@router.post("/menu-categories", response_model=MenuCategoriesResponse, dependencies=[Depends(require_ai_consent)])
 async def extract_menu_categories(
     payload: MenuCategoriesRequest,
     current_user: User = Depends(get_current_user),
@@ -865,7 +866,7 @@ async def extract_menu_categories(
     )
 
 
-@router.post("/menu-scan", response_model=MenuScanResponse)
+@router.post("/menu-scan", response_model=MenuScanResponse, dependencies=[Depends(require_ai_consent)])
 async def scan_menu_and_recommend(
     payload: MenuScanRequest,
     current_user: User = Depends(get_current_user),

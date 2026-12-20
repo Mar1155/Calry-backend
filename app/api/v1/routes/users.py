@@ -20,6 +20,7 @@ from app.repositories.user import UserRepository
 from app.schemas.user import UserResponse, UserUpdate
 from app.services.admin_deletion import build_preview_snapshot, initial_steps, process_deletion_job
 from app.services.calorie_target_service import CalorieTargetService
+from app.services.consent_service import ConsentKind, record_consent
 from app.services.summary import SummaryService
 from app.services.weight_service import WeightService
 
@@ -149,6 +150,30 @@ async def update_user_profile(
         await InsightVersionService(db).record(updated_user.id, *events, affected_date=client_today())
 
     return await read_current_user_profile(updated_user, db)
+
+
+class ConsentUpdate(BaseModel):
+    kind: ConsentKind
+    granted: bool
+    version: str = Field(..., min_length=1, max_length=32)
+    locale: str | None = Field(default=None, max_length=35)
+
+
+@router.post("/me/consents", status_code=status.HTTP_204_NO_CONTENT)
+async def update_consent(
+    payload: ConsentUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    """Records a consent given or withdrawn in the app."""
+    await record_consent(
+        db,
+        current_user,
+        kind=payload.kind,
+        granted=payload.granted,
+        version=payload.version,
+        locale=payload.locale or current_user.locale,
+    )
 
 
 class FCMTokenUpdate(BaseModel):

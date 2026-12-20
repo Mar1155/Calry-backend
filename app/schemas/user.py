@@ -67,3 +67,6 @@ class UserResponse(UserBase):
     experiments: dict[str, str] = Field(default_factory=dict)
     # End of the reverse-trial Pro grant, when one was given.
     reverse_trial_expires_at: dt.datetime | None = None
+    # Null: the account has not answered yet.
+    health_data_consent: bool | None = None
+    ai_data_consent: bool | None = None

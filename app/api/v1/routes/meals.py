@@ -60,6 +60,7 @@ from app.services.barcode_lookup_service import (
     InvalidBarcodeFormatError,
     to_barcode_response,
 )
+from app.services.consent_service import require_ai_consent
 from app.services.meal_invariants import (
     InvalidMealIngredients,
     enforce_estimate_ingredient_invariants,
@@ -459,7 +460,7 @@ def _serialize_meal(meal: Meal) -> dict:
     return MealResponse.model_validate(meal).model_dump(mode="json")
 
 
-@router.post("/text", response_model=MealResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/text", response_model=MealResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_ai_consent)])
 async def log_meal_via_text(
     payload: MealCreateText,
     current_user: User = Depends(get_current_user),
@@ -666,7 +667,7 @@ async def log_meal_from_menu_order(
 
 
 
-@router.post("/photo", response_model=MealResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/photo", response_model=MealResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_ai_consent)])
 async def log_meal_via_photo(
     payload: MealCreatePhoto,
     current_user: User = Depends(get_current_user),
@@ -723,7 +724,7 @@ async def log_meal_via_photo(
     return meal
 
 
-@router.post("/photo/analysis", response_model=MealPhotoAnalysisStartResponse, status_code=status.HTTP_202_ACCEPTED)
+@router.post("/photo/analysis", response_model=MealPhotoAnalysisStartResponse, status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(require_ai_consent)])
 async def start_photo_analysis(
     payload: MealPhotoAnalysisCreate,
     current_user: User = Depends(get_current_user),
@@ -894,7 +895,7 @@ async def cancel_photo_analysis(
     )
 
 
-@router.post("/voice", response_model=MealResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/voice", response_model=MealResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(require_ai_consent)])
 async def log_meal_via_voice(
     payload: MealCreateVoice,
     current_user: User = Depends(get_current_user),
@@ -1188,7 +1189,7 @@ async def _durable_inline_stream(user: User, client_request_id: str | None, work
             yield protocol.line(ev)
 
 
-@router.post("/text/stream")
+@router.post("/text/stream", dependencies=[Depends(require_ai_consent)])
 async def stream_log_meal_via_text(
     payload: MealCreateText,
     current_user: User = Depends(get_current_user),
@@ -1220,7 +1221,7 @@ async def stream_log_meal_via_text(
     )
 
 
-@router.post("/voice/stream")
+@router.post("/voice/stream", dependencies=[Depends(require_ai_consent)])
 async def stream_log_meal_via_voice(
     payload: MealCreateVoice,
     current_user: User = Depends(get_current_user),
@@ -1295,7 +1296,7 @@ async def _photo_job_probe(job_id: str, user_id: int) -> tuple[dict | None, dict
         return diagnostics, None
 
 
-@router.post("/photo/stream")
+@router.post("/photo/stream", dependencies=[Depends(require_ai_consent)])
 async def stream_log_meal_via_photo(
     payload: MealCreatePhoto,
     current_user: User = Depends(get_current_user),
@@ -1631,7 +1632,7 @@ async def upload_media(
     return await save_upload(file, current_user.id)
 
 
-@router.post("/{id}/refine", response_model=MealResponse)
+@router.post("/{id}/refine", response_model=MealResponse, dependencies=[Depends(require_ai_consent)])
 async def refine_meal_estimate(
     id: int,
     payload: MealRefineRequest,
@@ -1723,7 +1724,7 @@ async def refine_meal_estimate(
 PHOTO_DETAILS_REVISION = "photo_details"
 
 
-@router.post("/{id}/photo-details", response_model=MealResponse)
+@router.post("/{id}/photo-details", response_model=MealResponse, dependencies=[Depends(require_ai_consent)])
 async def apply_photo_details(
     id: int,
     payload: MealPhotoDetailsRequest,

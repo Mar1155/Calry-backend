@@ -14,7 +14,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
         "body": """
 <section>
   <h2>1. Who is responsible</h2>
-  <p><strong>{{OPERATOR_NAME}}</strong> operates the CueBite mobile application and is the controller of the personal data described in this policy. For privacy questions or requests, contact {{CONTACT}}.</p>
+  <p>{{OPERATOR_DETAILS}} operates the CueBite mobile application and is the controller of the personal data described in this policy. For privacy questions or requests, contact {{CONTACT}}.</p>
   <p>This policy applies to the CueBite app, its backend services and these public legal pages. Third-party services linked from CueBite have their own privacy terms.</p>
 </section>
 <section>
@@ -27,7 +27,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
   </ul>
   <h3>Profile and wellness data</h3>
   <ul>
-    <li>Your calorie goal, goal type, age, height, weight, formula selection, activity level, preferred units and other settings you enter directly during onboarding or in your profile.</li>
+    <li>Your calorie goal, goal type, age, sex (used for the metabolic formula), height, weight and weight history, optional goal weight, activity level, preferred units and other settings you enter directly during onboarding or in your profile.</li>
     <li>Daily calorie summaries, consumed and burned calories, water entries, meal categories and progress history generated from the entries you save.</li>
   </ul>
   <h3>Meal and activity content</h3>
@@ -40,7 +40,10 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
   <ul>
     <li>Subscription entitlement, product, store, renewal and expiry information received from Apple App Store / Google Play and RevenueCat when you view or purchase a subscription. CueBite does not receive your complete payment-card details.</li>
     <li>IP address, request metadata, app version, device and diagnostic information, performance traces and error reports generated automatically when the service is used.</li>
-    <li>Messages and information you send when requesting support or exercising a privacy right.</li>
+    <li>Push-notification token, platform, language and time zone, used to deliver the notifications you allow and to assign entries to the right day.</li>
+    <li>First-party usage events, such as onboarding steps reached, screens shown around subscriptions and reactions to insights. They are not shared with advertising or analytics companies.</li>
+    <li>The consents you give or withdraw, with their date and text version.</li>
+    <li>Feedback, messages and information you send when requesting support or exercising a privacy right.</li>
   </ul>
 </section>
 <section>
@@ -52,13 +55,14 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
     <li><strong>Protect CueBite:</strong> secure accounts and infrastructure, investigate misuse and enforce these terms.</li>
     <li><strong>Meet legal duties:</strong> maintain records or respond to lawful requests where required.</li>
   </ul>
-  <p>Depending on where you live, the legal bases are performance of the contract you request, your consent, legitimate interests in operating and securing CueBite, and compliance with law. Where profile or meal information qualifies as health data, or when data is transmitted to third-party AI services, CueBite relies on your explicit consent. You may withdraw consent at any time in the app Settings or by contacting us, although AI features will then not run until you re-enable permission.</p>
+  <p>Depending on where you live, the legal bases are performance of the contract you request, your consent, legitimate interests in operating and securing CueBite, and compliance with law. Body measurements, weight goals and meals can reveal information about your health. CueBite processes them only with your explicit consent, which the app asks for separately. A second, separate consent covers sending data to third-party AI services. You can withdraw the AI consent at any time in Profile &rarr; Settings: AI features, including automatic insights, then stop until you allow them again. CueBite cannot work without your body and meal data, so you withdraw the health-data consent by deleting your account in the app or by contacting us. Withdrawal does not affect processing that took place before it.</p>
   <p class="note"><strong>No sale or third-party advertising.</strong> CueBite does not sell personal data and does not use meal or profile data for third-party targeted advertising.</p>
 </section>
 <section>
   <h2>4. AI processing and in-app permission</h2>
   <p>Before sending any personal data to a third-party AI service, CueBite displays a clear in-app disclosure explaining what data will be sent, who receives it, and asks for your explicit permission. You can grant, review or withdraw this permission at any time in Profile &rarr; Settings.</p>
   <p>When you grant permission and use an AI feature, CueBite transmits the meal text description, meal photo or voice recording you submit—together with relevant nutritional context (your daily calorie/macro goals, logged meals for the day or period being reviewed, and saved food memories)—to <strong>OpenRouter (OpenRouter, Inc.)</strong> and the AI model provider selected through it, <strong>Google Gemini (Google LLC)</strong>, solely to transcribe voice notes, recognize food items, estimate calories and macronutrients, and generate personalized meal suggestions and insights. Do not include information about other people or sensitive details that are unnecessary for a meal estimate.</p>
+  <p>Names of detected ingredients, without any link to you, may also be sent through OpenRouter to an image-generation model (Recraft) to create generic food illustrations.</p>
   <p>AI results can be inaccurate. CueBite may retain inference inputs, outputs, model identifiers, latency and error diagnostics to provide the feature, investigate quality and keep an audit trail. Access is restricted to operational needs.</p>
   <p>AI estimates do not make decisions that produce legal or similarly significant effects about you.</p>
 </section>
@@ -79,8 +83,8 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
 </section>
 <section>
   <h2>6. Retention and deletion</h2>
-  <p>Account, profile, meal and progress data are generally kept while your account is active so CueBite can provide history and personalized estimates. Subscription and transaction records may be kept for the period required for accounting, fraud prevention and legal compliance. Administrative security audit records are pseudonymized and normally retained for no more than {{AUDIT_RETENTION_DAYS}} days. Identifiers held only to complete a retryable deletion are erased when that deletion completes. Provider backups and other records may remain for a limited period where necessary and are deleted or de-identified when no longer required.</p>
-  <p>You may request account and data deletion through the deletion control in CueBite when available, or by contacting {{CONTACT}}. Deleting the app from your device does not by itself delete the account. CueBite may ask you to verify ownership before acting on a request.</p>
+  <p>Account, profile, meal, weight, progress, consent, feedback and AI diagnostic data, including photos and recordings, are kept while your account is active so CueBite can provide history and personalized estimates, and are deleted when you delete the account. Subscription and transaction records may be kept for the period required for accounting, fraud prevention and legal compliance. Administrative security audit records are pseudonymized and normally retained for no more than {{AUDIT_RETENTION_DAYS}} days. Identifiers held only to complete a retryable deletion are erased when that deletion completes. Provider backups and other records may remain for a limited period where necessary and are deleted or de-identified when no longer required.</p>
+  <p>You may request account and data deletion in Profile &rarr; Settings &rarr; Delete Account, or by contacting {{CONTACT}}. Deleting the app from your device does not by itself delete the account. CueBite may ask you to verify ownership before acting on a request.</p>
 </section>
 <section>
   <h2>7. Your choices and rights</h2>
@@ -93,12 +97,12 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
 </section>
 <section>
   <h2>9. Children</h2>
-  <p>CueBite is not directed to children who cannot lawfully consent to the processing of their data in their country. A parent or guardian who believes a child provided data without the required authorization should contact {{CONTACT}}.</p>
+  <p>CueBite is only for people aged 18 or over, and onboarding does not accept a lower age. A parent or guardian who believes a child provided data without the required authorization should contact {{CONTACT}}.</p>
 </section>
 <section>
   <h2>10. Changes and contact</h2>
   <p>CueBite may update this policy when the product, providers or legal requirements change. The effective date at the top will be revised, and material changes may also be communicated in the app.</p>
-  <p>Privacy questions and requests can be sent to {{CONTACT}}. You may also lodge a complaint with the data-protection authority where you live.</p>
+  <p>Privacy questions and requests can be sent to {{CONTACT}}. You may also lodge a complaint with the data-protection authority where you live; in Italy this is the Garante per la protezione dei dati personali (garanteprivacy.it).</p>
 </section>
 """,
     },
@@ -110,7 +114,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
         "body": """
 <section>
   <h2>1. Titolare del trattamento</h2>
-  <p><strong>{{OPERATOR_NAME}}</strong> gestisce l’app mobile CueBite ed è titolare del trattamento dei dati personali descritti in questa informativa. Per domande o richieste privacy è possibile contattare {{CONTACT}}.</p>
+  <p>{{OPERATOR_DETAILS}} gestisce l’app mobile CueBite ed è titolare del trattamento dei dati personali descritti in questa informativa. Per domande o richieste privacy è possibile contattare {{CONTACT}}.</p>
   <p>L’informativa si applica all’app CueBite, ai relativi servizi backend e a queste pagine legali pubbliche. I servizi di terze parti collegati da CueBite hanno informative proprie.</p>
 </section>
 <section>
@@ -123,7 +127,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
   </ul>
   <h3>Profilo e dati sul benessere</h3>
   <ul>
-    <li>Obiettivo calorico, tipo di obiettivo, età, altezza, peso, formula selezionata, livello di attività, unità preferite e altre impostazioni inserite direttamente durante l’onboarding o nel profilo.</li>
+    <li>Obiettivo calorico, tipo di obiettivo, età, sesso (usato per la formula metabolica), altezza, peso e storico del peso, eventuale peso obiettivo, livello di attività, unità preferite e altre impostazioni inserite direttamente durante l’onboarding o nel profilo.</li>
     <li>Riepiloghi giornalieri, calorie assunte e bruciate, registrazioni dell’acqua, categorie dei pasti e cronologia dei progressi generati a partire dalle voci salvate.</li>
   </ul>
   <h3>Contenuti relativi a pasti e attività</h3>
@@ -136,7 +140,10 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
   <ul>
     <li>Dati su entitlement, prodotto, store, rinnovo e scadenza ricevuti da Apple App Store / Google Play e RevenueCat. CueBite non riceve i dati completi della carta di pagamento.</li>
     <li>Indirizzo IP, metadati delle richieste, versione dell’app, informazioni su dispositivo e diagnostica, tracce di prestazione e segnalazioni di errore generate automaticamente durante l’uso.</li>
-    <li>Messaggi e informazioni inviati in caso di assistenza o esercizio di un diritto privacy.</li>
+    <li>Token per le notifiche push, piattaforma, lingua e fuso orario, usati per inviare le notifiche consentite e attribuire le voci al giorno corretto.</li>
+    <li>Eventi d’uso raccolti direttamente da CueBite, come passaggi dell’onboarding, schermate relative agli abbonamenti e reazioni agli insight. Non vengono condivisi con società di pubblicità o analisi.</li>
+    <li>I consensi prestati o revocati, con data e versione del testo.</li>
+    <li>Feedback, messaggi e informazioni inviati in caso di assistenza o esercizio di un diritto privacy.</li>
   </ul>
 </section>
 <section>
@@ -148,13 +155,14 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
     <li><strong>Proteggere CueBite:</strong> tutelare account e infrastruttura, indagare abusi e applicare i termini.</li>
     <li><strong>Adempiere a obblighi di legge:</strong> conservare registrazioni o rispondere a richieste legittime quando necessario.</li>
   </ul>
-  <p>A seconda del luogo in cui si trova l’utente, le basi giuridiche sono l’esecuzione del contratto richiesto, il consenso, il legittimo interesse a gestire e proteggere CueBite e l’adempimento di obblighi legali. Quando profilo o pasti costituiscono dati relativi alla salute o vengono trasmessi a servizi IA di terze parti, CueBite si basa sul consenso esplicito dell’utente. Il consenso può essere revocato in qualsiasi momento nelle Impostazioni dell’app o contattandoci; in tal caso le funzioni IA non invieranno dati finché il permesso non verrà nuovamente concesso.</p>
+  <p>A seconda del luogo in cui si trova l’utente, le basi giuridiche sono l’esecuzione del contratto richiesto, il consenso, il legittimo interesse a gestire e proteggere CueBite e l’adempimento di obblighi legali. Misure corporee, obiettivi di peso e pasti possono rivelare informazioni sulla salute. CueBite li tratta solo con il consenso esplicito dell’utente, richiesto separatamente nell’app. Un secondo consenso distinto riguarda l’invio di dati a servizi IA di terze parti. Il consenso IA può essere revocato in qualsiasi momento in Profilo &rarr; Impostazioni: le funzioni IA, inclusi gli insight automatici, si fermano finché non viene concesso di nuovo. CueBite non può funzionare senza dati corporei e pasti: il consenso ai dati sulla salute si revoca quindi eliminando l’account nell’app o contattandoci. La revoca non pregiudica i trattamenti avvenuti in precedenza.</p>
   <p class="note"><strong>Nessuna vendita o pubblicità di terze parti.</strong> CueBite non vende dati personali e non usa i dati di pasti o profilo per pubblicità mirata di terze parti.</p>
 </section>
 <section>
   <h2>4. Trattamento tramite IA e consenso nell’app</h2>
   <p>Prima di inviare qualsiasi dato personale a un servizio IA di terze parti, CueBite mostra una chiara informativa nell’app che spiega quali dati verranno inviati, a chi vengono trasmessi e richiede il permesso esplicito dell’utente. È possibile concedere, consultare o revocare tale permesso in qualsiasi momento in Profilo &rarr; Impostazioni.</p>
   <p>Quando l’utente concede il permesso e usa una funzione IA, CueBite trasmette la descrizione testuale del pasto, la foto del pasto o la registrazione vocale inviata—insieme al contesto nutrizionale pertinente (obiettivi giornalieri di calorie/macro, pasti registrati per il giorno o il periodo analizzato e memorie alimentari salvate)—a <strong>OpenRouter (OpenRouter, Inc.)</strong> e al provider del modello IA selezionato tramite esso, <strong>Google Gemini (Google LLC)</strong>, esclusivamente per trascrivere note vocali, riconoscere gli alimenti, stimare calorie e macronutrienti e generare suggerimenti e insight personalizzati. È opportuno non includere dati di altre persone o informazioni sensibili non necessarie alla stima.</p>
+  <p>I nomi degli ingredienti rilevati, senza alcun collegamento all’utente, possono inoltre essere inviati tramite OpenRouter a un modello che genera immagini (Recraft) per creare illustrazioni generiche degli alimenti.</p>
   <p>I risultati IA possono essere inesatti. CueBite può conservare input, output, identificativi dei modelli, latenza e diagnostica degli errori per fornire la funzione, verificarne la qualità e mantenere una traccia di audit. L’accesso è limitato alle necessità operative.</p>
   <p>Le stime IA non producono decisioni con effetti giuridici o analogamente significativi sull’utente.</p>
 </section>
@@ -175,8 +183,8 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
 </section>
 <section>
   <h2>6. Conservazione e cancellazione</h2>
-  <p>I dati di account, profilo, pasti e progressi sono generalmente conservati mentre l’account è attivo, per offrire cronologia e stime personalizzate. I dati relativi ad abbonamenti e transazioni possono essere conservati per i periodi necessari a contabilità, prevenzione frodi e obblighi legali. I registri amministrativi di sicurezza sono pseudonimizzati e normalmente conservati per non più di {{AUDIT_RETENTION_DAYS}} giorni. Gli identificativi necessari soltanto a completare una cancellazione ripetibile vengono eliminati al suo completamento. Backup dei fornitori e altri registri possono permanere per un periodo limitato quando necessario e vengono eliminati o de-identificati quando non più richiesti.</p>
-  <p>È possibile richiedere la cancellazione dell’account e dei dati tramite il comando disponibile in CueBite, quando presente, oppure contattando {{CONTACT}}. Disinstallare l’app non cancella automaticamente l’account. Prima di procedere CueBite può chiedere di verificarne la titolarità.</p>
+  <p>I dati di account, profilo, pasti, peso, progressi, consensi, feedback e diagnostica IA, inclusi foto e registrazioni, sono conservati mentre l’account è attivo, per offrire cronologia e stime personalizzate, e vengono eliminati con la cancellazione dell’account. I dati relativi ad abbonamenti e transazioni possono essere conservati per i periodi necessari a contabilità, prevenzione frodi e obblighi legali. I registri amministrativi di sicurezza sono pseudonimizzati e normalmente conservati per non più di {{AUDIT_RETENTION_DAYS}} giorni. Gli identificativi necessari soltanto a completare una cancellazione ripetibile vengono eliminati al suo completamento. Backup dei fornitori e altri registri possono permanere per un periodo limitato quando necessario e vengono eliminati o de-identificati quando non più richiesti.</p>
+  <p>È possibile richiedere la cancellazione dell’account e dei dati in Profilo &rarr; Impostazioni &rarr; Elimina account, oppure contattando {{CONTACT}}. Disinstallare l’app non cancella automaticamente l’account. Prima di procedere CueBite può chiedere di verificarne la titolarità.</p>
 </section>
 <section>
   <h2>7. Scelte e diritti</h2>
@@ -189,12 +197,12 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
 </section>
 <section>
   <h2>9. Minori</h2>
-  <p>CueBite non è destinata a minori che, nel proprio Paese, non possono prestare validamente il consenso al trattamento. Un genitore o tutore che ritenga siano stati forniti dati senza l’autorizzazione necessaria può contattare {{CONTACT}}.</p>
+  <p>CueBite è riservata a persone di almeno 18 anni e l’onboarding non accetta un’età inferiore. Un genitore o tutore che ritenga siano stati forniti dati senza l’autorizzazione necessaria può contattare {{CONTACT}}.</p>
 </section>
 <section>
   <h2>10. Modifiche e contatti</h2>
   <p>CueBite può aggiornare l’informativa quando cambiano prodotto, fornitori o requisiti legali. La data in alto verrà aggiornata e le modifiche sostanziali potranno essere comunicate anche nell’app.</p>
-  <p>Domande e richieste privacy possono essere inviate a {{CONTACT}}. È inoltre possibile presentare reclamo all’autorità di protezione dati competente.</p>
+  <p>Domande e richieste privacy possono essere inviate a {{CONTACT}}. È inoltre possibile presentare reclamo all’autorità di controllo competente: in Italia, il Garante per la protezione dei dati personali (garanteprivacy.it).</p>
 </section>
 """,
     },
@@ -206,8 +214,8 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
         "body": """
 <section>
   <h2>1. Agreement and provider</h2>
-  <p>These Terms &amp; Conditions form an agreement between you and <strong>{{OPERATOR_NAME}}</strong>, the operator of CueBite. By creating an account, accessing the app or purchasing CueBite Pro, you agree to these terms and the Privacy Policy. If you do not agree, do not use CueBite.</p>
-  <p>You must have legal capacity to enter this agreement. If local law requires parental or guardian authorization, you may use CueBite only with that authorization.</p>
+  <p>These Terms &amp; Conditions form an agreement between you and {{OPERATOR_DETAILS}}, the operator of CueBite. By creating an account, accessing the app or purchasing CueBite Pro, you agree to these terms and the Privacy Policy. If you do not agree, do not use CueBite.</p>
+  <p>You must be at least 18 years old and have legal capacity to enter this agreement.</p>
 </section>
 <section>
   <h2>2. What CueBite provides</h2>
@@ -218,6 +226,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
   <h2>3. Estimates—not medical advice</h2>
   <p>Food recognition, calorie targets, macronutrients, activity values, insights and other outputs are estimates. They may be incomplete or inaccurate, particularly when portions, ingredients or preparation methods are unclear.</p>
   <p>CueBite is not a medical device and does not provide medical, dietary or clinical advice. It is not intended to diagnose, treat or prevent any condition and must not be used for emergencies. Consult a qualified professional before making decisions where health risks, pregnancy, an eating disorder, allergies, medication or a medical condition may be involved.</p>
+  <p>Meal ideas and restaurant-menu suggestions do not take allergies, intolerances or medical diets into account. Always check ingredients with the producer or the restaurant. If you are pregnant or breastfeeding, have a medical condition or have had an eating disorder, speak to a doctor or registered dietitian before following a calorie target.</p>
   <p>You remain responsible for reviewing estimates and deciding whether they are appropriate for you.</p>
 </section>
 <section>
@@ -231,6 +240,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
     <li>Subscriptions are processed by Apple App Store or Google Play and managed through RevenueCat. Payment is charged to the store account you use.</li>
     <li>Unless the purchase screen states otherwise, subscriptions renew automatically until cancelled. Cancel through your App Store or Google Play subscription settings before the renewal deadline shown by the store.</li>
     <li>Deleting CueBite or your CueBite account does not automatically cancel a store subscription.</li>
+    <li>If you are a consumer in the EU, you normally have 14 days from purchase to withdraw from a distance contract, subject to the exceptions in the law, for example where you asked for the service to start immediately. For App Store and Google Play purchases, send the request to the store that charged you, or contact {{CONTACT}}.</li>
     <li>Refunds, billing disputes, trial conversion and cancellation timing are governed by the applicable store rules and mandatory consumer law.</li>
   </ul>
   <p>CueBite may change future pricing or plan contents with the notice and consent required by the store and applicable law. Previously purchased rights and mandatory consumer protections remain unaffected.</p>
@@ -259,7 +269,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
 <section>
   <h2>9. Availability, disclaimers and liability</h2>
   <p>CueBite is provided with reasonable care and skill, but continuous or error-free operation is not guaranteed. To the maximum extent permitted by law, CueBite is provided “as is” and “as available,” without warranties beyond those that cannot legally be excluded.</p>
-  <p>To the maximum extent permitted by law, {{OPERATOR_NAME}} is not liable for indirect or consequential losses, loss of data or decisions made in reliance on an AI estimate. Nothing in these terms excludes liability that cannot lawfully be limited, or any mandatory rights you have as a consumer.</p>
+  <p>To the maximum extent permitted by law, {{OPERATOR_NAME}} is not liable for indirect or consequential losses, loss of data or decisions made in reliance on an AI estimate. Nothing in these terms excludes liability for death or personal injury, wilful misconduct or gross negligence, or any other liability that cannot lawfully be limited, or any mandatory rights you have as a consumer.</p>
 </section>
 <section>
   <h2>10. Suspension, termination and deletion</h2>
@@ -286,8 +296,8 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
         "body": """
 <section>
   <h2>1. Accordo e fornitore</h2>
-  <p>I presenti Termini e condizioni costituiscono un accordo tra l’utente e <strong>{{OPERATOR_NAME}}</strong>, gestore di CueBite. Creando un account, accedendo all’app o acquistando CueBite Pro, l’utente accetta questi termini e l’Informativa privacy. Se non li accetta, non deve usare CueBite.</p>
-  <p>L’utente deve avere la capacità giuridica necessaria per concludere il presente accordo. Se la legge locale richiede l’autorizzazione di un genitore o tutore, CueBite può essere usata solo con tale autorizzazione.</p>
+  <p>I presenti Termini e condizioni costituiscono un accordo tra l’utente e {{OPERATOR_DETAILS}}, gestore di CueBite. Creando un account, accedendo all’app o acquistando CueBite Pro, l’utente accetta questi termini e l’Informativa privacy. Se non li accetta, non deve usare CueBite.</p>
+  <p>L’utente deve avere almeno 18 anni e la capacità giuridica necessaria per concludere il presente accordo.</p>
 </section>
 <section>
   <h2>2. Il servizio CueBite</h2>
@@ -298,6 +308,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
   <h2>3. Stime, non consulenza medica</h2>
   <p>Riconoscimento degli alimenti, obiettivi calorici, macronutrienti, valori delle attività, insight e altri risultati sono stime. Possono essere incompleti o inesatti, soprattutto quando porzioni, ingredienti o preparazione non sono chiari.</p>
   <p>CueBite non è un dispositivo medico e non fornisce consulenza medica, dietetica o clinica. Non è destinata a diagnosticare, trattare o prevenire patologie e non deve essere usata in emergenza. È necessario consultare un professionista qualificato prima di decisioni che coinvolgano rischi per la salute, gravidanza, disturbi alimentari, allergie, farmaci o condizioni mediche.</p>
+  <p>Le idee per i pasti e i suggerimenti dai menu dei ristoranti non tengono conto di allergie, intolleranze o diete mediche. È sempre necessario verificare gli ingredienti con il produttore o il ristorante. In caso di gravidanza o allattamento, condizioni mediche o disturbi alimentari attuali o passati, è necessario parlare con un medico o un dietista prima di seguire un obiettivo calorico.</p>
   <p>L’utente resta responsabile di verificare le stime e decidere se siano adeguate alle proprie esigenze.</p>
 </section>
 <section>
@@ -311,6 +322,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
     <li>Gli abbonamenti sono elaborati da Apple App Store o Google Play e gestiti tramite RevenueCat. L’importo viene addebitato all’account dello store usato per l’acquisto.</li>
     <li>Salvo diversa indicazione nella schermata di acquisto, l’abbonamento si rinnova automaticamente fino alla cancellazione. La cancellazione va effettuata nelle impostazioni abbonamenti di App Store o Google Play entro il termine indicato dallo store.</li>
     <li>Disinstallare CueBite o cancellare l’account CueBite non annulla automaticamente l’abbonamento nello store.</li>
+    <li>Il consumatore nell’UE dispone normalmente di 14 giorni dall’acquisto per recedere da un contratto a distanza, salve le eccezioni di legge, ad esempio quando ha chiesto l’avvio immediato del servizio. Per gli acquisti su App Store e Google Play la richiesta va inviata allo store che ha effettuato l’addebito, oppure a {{CONTACT}}.</li>
     <li>Rimborsi, contestazioni, conversione delle prove e tempistiche di annullamento seguono le regole dello store e la normativa inderogabile a tutela dei consumatori.</li>
   </ul>
   <p>CueBite può modificare prezzi futuri o contenuti dei piani con il preavviso e il consenso richiesti dallo store e dalla legge. Restano salvi i diritti già acquistati e le tutele inderogabili del consumatore.</p>
@@ -339,7 +351,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
 <section>
   <h2>9. Disponibilità, garanzie e responsabilità</h2>
   <p>CueBite è fornita con ragionevole diligenza professionale, ma non è garantito un funzionamento continuo o privo di errori. Nei limiti consentiti dalla legge, CueBite è fornita “così com’è” e “come disponibile”, senza garanzie ulteriori rispetto a quelle che non possono essere escluse.</p>
-  <p>Nei limiti consentiti dalla legge, {{OPERATOR_NAME}} non risponde di danni indiretti o consequenziali, perdita di dati o decisioni assunte facendo affidamento su una stima AI. Nulla limita responsabilità che non possono essere escluse per legge o diritti inderogabili del consumatore.</p>
+  <p>Nei limiti consentiti dalla legge, {{OPERATOR_NAME}} non risponde di danni indiretti o consequenziali, perdita di dati o decisioni assunte facendo affidamento su una stima AI. Nulla limita la responsabilità per morte o danni alla persona, dolo o colpa grave, né altre responsabilità che non possono essere escluse per legge o diritti inderogabili del consumatore.</p>
 </section>
 <section>
   <h2>10. Sospensione, recesso e cancellazione</h2>

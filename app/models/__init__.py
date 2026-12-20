@@ -38,6 +38,7 @@ from app.models.push_device import PushDevice
 from app.models.revenuecat_event import RevenueCatEvent, RevenueCatSubscriberSnapshot
 from app.models.scan_review import ScanReview
 from app.models.user import User
+from app.models.user_consent import UserConsent
 from app.models.weight_entry import WeightEntry
 
 __all__ = [
@@ -48,6 +49,7 @@ __all__ = [
     "AdminAuditLog",
     "UserDeletionJob",
     "User",
+    "UserConsent",
     "Meal",
     "MealItem",
     "MealMicronutrients",

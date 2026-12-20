@@ -34,9 +34,12 @@ class Settings(BaseSettings):
     # Public legal documents used by the App Store, Google Play and the
     # RevenueCat-hosted paywall. Configure the real legal entity and a monitored
     # inbox before release; the store-listing fallback keeps local builds usable.
-    LEGAL_OPERATOR_NAME: str = "CueBite"
+    # The operator is the App Store seller of record.
+    LEGAL_OPERATOR_NAME: str = "Mario Barbieri"
+    LEGAL_OPERATOR_ADDRESS: str | None = None
+    LEGAL_VAT_NUMBER: str | None = None
     LEGAL_CONTACT_EMAIL: str | None = None
-    LEGAL_EFFECTIVE_DATE: date = date(2026, 7, 21)
+    LEGAL_EFFECTIVE_DATE: date = date(2026, 12, 17)
 
     # Database URLs
     # Must use postgresql+asyncpg:// for SQLAlchemy async connections
@@ -195,6 +198,10 @@ class Settings(BaseSettings):
     # the misses are sodium of salted/canned foods, vitamin A, and vitamin D
     # when English input makes the model assume US-fortified milk.
     MICRONUTRIENTS_SHOWN: str = "fiber_g,sugars_g,water_g,sodium_mg,calcium_mg,iron_mg,potassium_mg,vitamin_a_ug,vitamin_c_mg,vitamin_d_ug,vitamin_b12_ug"
+    # "deny" routes only to providers that do not store or train on prompts.
+    # A model with no such provider then fails outright, so run
+    # scripts/check_ai_data_policy.py with the production key before enabling.
+    AI_DATA_COLLECTION: Literal["allow", "deny"] = "allow"
     AI_REQUEST_TIMEOUT_SECONDS: float = 30.0
     AI_MAX_RETRIES: int = 1
     # Keep structured food responses bounded, but leave enough headroom for a

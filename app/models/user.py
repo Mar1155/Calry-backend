@@ -79,6 +79,11 @@ class User(Base):
     access_restriction_expires_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     access_restricted_by_admin_uid: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
+    # Current consent state; the dated evidence lives in user_consents.
+    # Null: never answered on a build that reports it.
+    health_data_consent: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    ai_data_consent: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: dt.datetime.now(dt.UTC),

@@ -231,6 +231,25 @@ class OpenRouterProvider(BaseAIProvider):
     # ---- transport ----------------------------------------------------------
 
     @staticmethod
+    def _provider_routing(*, require_parameters: bool = False) -> dict[str, Any]:
+        """OpenRouter ``provider`` preferences for a request carrying user data."""
+        routing: dict[str, Any] = {}
+        if require_parameters:
+            routing["require_parameters"] = True
+        if settings.AI_DATA_COLLECTION == "deny":
+            routing["data_collection"] = "deny"
+        return routing
+
+    @classmethod
+    def _set_routing(cls, payload: dict[str, Any]) -> None:
+        """Reset routing to the privacy preference alone (omitted when empty)."""
+        routing = cls._provider_routing()
+        if routing:
+            payload["provider"] = routing
+        else:
+            payload.pop("provider", None)
+
+    @staticmethod
     def _response_format(schema: dict | None = None, name: str = "response") -> dict:
         """C16: prefer json_schema structured output when enabled, else json_object."""
         if schema is not None and settings.AI_STRUCTURED_OUTPUT:
@@ -300,11 +319,12 @@ class OpenRouterProvider(BaseAIProvider):
                 "effort": settings.AI_REASONING_EFFORT,
                 "exclude": settings.AI_EXCLUDE_REASONING,
             }
+        self._set_routing(payload)
         if response_format:
             payload["response_format"] = response_format
             if response_format.get("type") == "json_schema":
                 # Only route to providers that honour the structured-output param.
-                payload["provider"] = {"require_parameters": True}
+                payload["provider"] = self._provider_routing(require_parameters=True)
 
         headers = {
             "Authorization": f"Bearer {api_key}",
@@ -373,7 +393,7 @@ class OpenRouterProvider(BaseAIProvider):
                     f"falling back to json_object for model {model}."
                 )
                 payload["response_format"] = {"type": "json_object"}
-                payload.pop("provider", None)
+                self._set_routing(payload)
                 downgraded = True
                 continue
 
@@ -426,10 +446,11 @@ class OpenRouterProvider(BaseAIProvider):
                 "exclude": settings.AI_EXCLUDE_REASONING,
             },
         }
+        self._set_routing(payload)
         if response_format:
             payload["response_format"] = response_format
             if response_format.get("type") == "json_schema":
-                payload["provider"] = {"require_parameters": True}
+                payload["provider"] = self._provider_routing(require_parameters=True)
 
         headers = {
             "Authorization": f"Bearer {api_key}",
@@ -472,7 +493,7 @@ class OpenRouterProvider(BaseAIProvider):
                                 f"falling back to json_object for model {model}."
                             )
                             payload["response_format"] = {"type": "json_object"}
-                            payload.pop("provider", None)
+                            self._set_routing(payload)
                             downgraded = True
                             continue
                         logger.warning(
@@ -1390,6 +1411,7 @@ class OpenRouterProvider(BaseAIProvider):
             "input_audio": {"data": audio_base64, "format": audio_format},
             "temperature": 0,
         }
+        self._set_routing(payload)
         headers = {
             "Authorization": f"Bearer {self._get_api_key()}",
             "Content-Type": "application/json",

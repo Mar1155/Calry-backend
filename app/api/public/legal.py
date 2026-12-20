@@ -72,10 +72,21 @@ def _contact(language: str) -> str:
     return f"<span>{fallback}</span>"
 
 
+def _operator(language: str) -> str:
+    """Name plus the address and VAT number once they are configured."""
+    parts = [f"<strong>{escape(settings.LEGAL_OPERATOR_NAME)}</strong>"]
+    if settings.LEGAL_OPERATOR_ADDRESS:
+        parts.append(escape(settings.LEGAL_OPERATOR_ADDRESS))
+    if settings.LEGAL_VAT_NUMBER:
+        label = "VAT no." if language == "en" else "P. IVA"
+        parts.append(f"{label} {escape(settings.LEGAL_VAT_NUMBER)}")
+    return ", ".join(parts)
+
+
 def _render(document: str, language: str, request: Request) -> HTMLResponse:
     content = LEGAL_DOCUMENTS[(document, language)]
     operator = escape(settings.LEGAL_OPERATOR_NAME)
-    body = content["body"].replace("{{OPERATOR_NAME}}", operator).replace("{{CONTACT}}", _contact(language))
+    body = content["body"].replace("{{OPERATOR_DETAILS}}", _operator(language)).replace("{{OPERATOR_NAME}}", operator).replace("{{CONTACT}}", _contact(language))
     body = body.replace("{{AUDIT_RETENTION_DAYS}}", str(settings.ADMIN_AUDIT_RETENTION_DAYS))
     effective_label = "Effective" if language == "en" else "In vigore dal"
     other_language = "it" if language == "en" else "en"

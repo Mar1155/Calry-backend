@@ -32,6 +32,7 @@ from app.models.push_device import PushDevice
 from app.models.revenuecat_event import RevenueCatEvent, RevenueCatSubscriberSnapshot
 from app.models.scan_review import ScanReview
 from app.models.user import User
+from app.models.user_consent import UserConsent
 from app.models.weight_entry import WeightEntry
 from app.services.privacy import pseudonymize
 from app.services.revenuecat_service import RevenueCatClient
@@ -235,6 +236,7 @@ async def _delete_database_records(db: AsyncSession, job: UserDeletionJob) -> bo
         delete(BurnedCalories).where(BurnedCalories.user_id == user_id),
         delete(WeightEntry).where(WeightEntry.user_id == user_id),
         delete(PushDevice).where(PushDevice.user_id == user_id),
+        delete(UserConsent).where(UserConsent.user_id == user_id),
         delete(AppFeedback).where(AppFeedback.user_id == user_id),
         delete(DailySummary).where(DailySummary.user_id == user_id),
         delete(UserFoodMemory).where(UserFoodMemory.user_id == user_id),

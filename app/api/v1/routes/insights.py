@@ -32,6 +32,7 @@ from app.schemas.insights import (
     StoryEvidence,
     WeeklyReportResponse,
 )
+from app.services.consent_service import ai_processing_withdrawn
 from app.services.insight_teaser import (
     InsightAccess,
     present,
@@ -323,7 +324,7 @@ async def get_weekly_report(
 
     patterns = InsightEngine().generate(snapshot, limit=1)
     observation = await OpenRouterProvider().generate_weekly_observation(
-        patterns[0] if patterns else None,
+        patterns[0] if patterns and not ai_processing_withdrawn(current_user) else None,
         days_analyzed=7,
         locale=accept_language or "en",
     )
@@ -349,7 +350,7 @@ async def get_pattern_insights(
     snapshot, _ = await _load_features(db, current_user, period_days=30, end_date=client_today())
     verified_patterns = InsightEngine().generate(snapshot, limit=4)
     insights = await OpenRouterProvider().generate_pattern_insights(
-        verified_patterns,
+        [] if ai_processing_withdrawn(current_user) else verified_patterns,
         locale=accept_language or "en",
     )
     return PatternInsightsResponse(

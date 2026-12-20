@@ -38,6 +38,7 @@ from app.proactive_insights.verbalizer import (
     ProactiveInsightVerbalizer,
 )
 from app.services import insight_teaser
+from app.services.consent_service import ai_processing_withdrawn
 from app.services.premium_service import PremiumService
 
 logger = logging.getLogger("app.proactive_insights")
@@ -398,6 +399,12 @@ class ProactiveInsightService:
             event.status = "completed"
             event.processed_at = now
             event.result_json = {"persisted": 0, "reason": "user_missing"}
+            await self.db.flush()
+            return {"status": "completed", "persisted": 0}
+        if ai_processing_withdrawn(user):
+            event.status = "completed"
+            event.processed_at = now
+            event.result_json = {"persisted": 0, "reason": "ai_consent_withdrawn"}
             await self.db.flush()
             return {"status": "completed", "persisted": 0}
         # Workers have no request headers. Persisted profile locale is the

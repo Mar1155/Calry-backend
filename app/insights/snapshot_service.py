@@ -24,6 +24,7 @@ from app.models.insight import DetectedPattern, InsightSnapshot
 from app.models.meal import Meal
 from app.models.user import User
 from app.schemas.insights import InsightStoriesResponse, InsightStory
+from app.services.consent_service import ai_processing_withdrawn
 
 logger = logging.getLogger("app.insights.snapshots")
 _local_locks: dict[tuple[int, str, str], asyncio.Lock] = {}
@@ -206,6 +207,13 @@ class InsightSnapshotService:
             return self._response(previous)
 
         logger.info("event=snapshot_stale user_id=%s scope=%s", user.id, scope)
+        if ai_processing_withdrawn(user):
+            # New copy needs the AI provider; keep showing what already exists.
+            if previous is not None:
+                return self._response(previous)
+            return InsightStoriesResponse(
+                scope=scope, source_data_version=self._hash(relevant_versions), status="fresh"
+            )
         if self._is_debouncing(previous):
             logger.info("event=snapshot_refresh_debounced user_id=%s scope=%s", user.id, scope)
             return self._response(previous, update_pending=True)

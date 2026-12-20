@@ -12,6 +12,7 @@ from app.insights.versioning import DomainEvent, InsightVersionService
 from app.models.user import User
 from app.schemas.onboarding import CalculateTargetRequest, CompleteOnboardingRequest, OnboardingStatusResponse
 from app.services.calorie_target_service import CalorieTargetService
+from app.services.consent_service import record_consent
 from app.services.reverse_trial import wants_reverse_trial
 from app.services.summary import SummaryService
 from app.services.weight_service import WeightService
@@ -85,6 +86,15 @@ async def complete_onboarding(payload: CompleteOnboardingRequest, current_user: 
     current_user.onboarding_journey_id = payload.journey_id
     db.add(current_user)
     await db.flush()
+    if payload.health_consent_version:
+        await record_consent(
+            db,
+            current_user,
+            kind="health_data",
+            granted=True,
+            version=payload.health_consent_version,
+            locale=current_user.locale,
+        )
     await WeightService(db).upsert(current_user, client_today(), payload.weight_kg, source="onboarding")
     await SummaryService(db).sync_daily_summary(current_user.id, client_today())
     await InsightVersionService(db).record(
