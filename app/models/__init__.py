@@ -22,6 +22,7 @@ from app.models.insight import (
 )
 from app.models.meal import Meal, MealItem, MealRevision
 from app.models.meal_analysis import MealAnalysisJob
+from app.models.meal_share import MealShare
 from app.models.memory import (
     MemoryBelief,
     MemoryBeliefRevision,
@@ -48,6 +49,7 @@ __all__ = [
     "User",
     "Meal",
     "MealItem",
+    "MealShare",
     "MealRevision",
     "MealAnalysisJob",
     "BarcodeProduct",

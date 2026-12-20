@@ -23,6 +23,7 @@ from app.api.v1.routes.food_memory import router as food_memory_router
 from app.api.v1.routes.habits import router as habits_router
 from app.api.v1.routes.insights import router as insights_router
 from app.api.v1.routes.meal_completion import router as meal_completion_router
+from app.api.v1.routes.meal_shares import router as meal_shares_router
 from app.api.v1.routes.meals import router as meals_router
 from app.api.v1.routes.memory import router as memory_router
 from app.api.v1.routes.onboarding import router as onboarding_router
@@ -200,6 +201,7 @@ app.include_router(users_router, prefix="/api/v1/users", tags=["Users"], depende
 app.include_router(onboarding_router, prefix="/api/v1/onboarding", tags=["Onboarding"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(meals_router, prefix="/api/v1/meals", tags=["Meals"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(meal_completion_router, prefix="/api/v1/meals", tags=["Meal Completion"], dependencies=[Depends(enforce_min_app_version)])
+app.include_router(meal_shares_router, prefix="/api/v1/meals", tags=["Meal Sharing"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(burned_router, prefix="/api/v1/burned-calories", tags=["Burned Calories"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(weight_router, prefix="/api/v1/weight", tags=["Weight"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(summaries_router, prefix="/api/v1/summary", tags=["Summaries"], dependencies=[Depends(enforce_min_app_version)])
