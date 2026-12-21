@@ -34,6 +34,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
   <ul>
     <li>Descriptions you type, meal photos you capture with the camera or select from your photo library, and voice recordings you record with the microphone; transcripts; detected food items; calorie and macro estimates; corrections and confirmations.</li>
     <li>Activities and calories burned that you enter manually.</li>
+    <li>If you connect Apple Health (iOS) or Health Connect (Android), the total active calories burned recorded there for each of the last 7 days. CueBite only reads this one data type, only after you allow it, never writes to Apple Health or Health Connect, and uses it solely to show the calories you burned in your daily balance. It is not used for advertising or sold, and it is not shared with AI providers. You can disconnect at any time in the app or revoke access in Apple Health or Health Connect.</li>
     <li>Food memories derived from confirmed entries so repeated meals can be recognized more consistently.</li>
   </ul>
   <h3>Subscription, technical and support data</h3>
@@ -134,6 +135,7 @@ LEGAL_DOCUMENTS: dict[tuple[str, str], dict[str, str]] = {
   <ul>
     <li>Descrizioni digitate, foto dei pasti scattate con la fotocamera o selezionate dalla libreria foto e registrazioni vocali effettuate tramite microfono; trascrizioni; alimenti rilevati; stime di calorie e macronutrienti; correzioni e conferme.</li>
     <li>Attività e calorie bruciate inserite manualmente.</li>
+    <li>Se l’utente collega Apple Salute (iOS) o Health Connect (Android), il totale delle calorie attive bruciate registrate lì per ciascuno degli ultimi 7 giorni. CueBite legge solo questo tipo di dato, solo dopo l’autorizzazione dell’utente, non scrive mai in Apple Salute o Health Connect e lo usa esclusivamente per mostrare le calorie bruciate nel bilancio giornaliero. Non è usato per pubblicità né venduto e non è condiviso con fornitori di IA. È possibile scollegarsi in qualsiasi momento dall’app o revocare l’accesso in Apple Salute o Health Connect.</li>
     <li>Memorie alimentari ricavate dalle conferme, per riconoscere con maggiore coerenza i pasti ripetuti.</li>
   </ul>
   <h3>Abbonamenti, dati tecnici e assistenza</h3>
