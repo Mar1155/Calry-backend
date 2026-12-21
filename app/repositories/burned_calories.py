@@ -34,3 +34,13 @@ class BurnedCaloriesRepository(BaseRepository[BurnedCalories]):
         )
         result = await self.db.execute(stmt)
         return list(result.scalars().all())
+
+    async def get_synced(self, user_id: int, source: str, days: list[dt.date]) -> dict[dt.date, BurnedCalories]:
+        """The synced rows of ``source`` on ``days``, by day."""
+        stmt = select(BurnedCalories).where(
+            BurnedCalories.user_id == user_id,
+            BurnedCalories.source == source,
+            BurnedCalories.local_date.in_(days),
+        )
+        result = await self.db.execute(stmt)
+        return {row.local_date: row for row in result.scalars().all()}

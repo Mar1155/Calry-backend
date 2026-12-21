@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.client_time import client_today, current_timezone
 from app.dependencies.auth import get_current_user
 from app.dependencies.db import get_db
-from app.dependencies.premium import ensure_history_date_access
+from app.dependencies.premium import ensure_history_date_access, free_history_cutoff
 from app.insights.versioning import DomainEvent, InsightVersionService
 from app.models.burned_calories import BurnedCalories
 from app.models.user import User
@@ -15,6 +15,7 @@ from app.repositories.burned_calories import BurnedCaloriesRepository
 from app.schemas.burned_calories import (
     BurnedCaloriesCreate,
     BurnedCaloriesResponse,
+    BurnedCaloriesSync,
     BurnedCaloriesUpdate,
 )
 from app.services.summary import SummaryService
@@ -35,6 +36,9 @@ async def _sync_day(db: AsyncSession, user_id: int, day: dt.date, event: DomainE
     except Exception as e:
         logger.error(f"Failed to synchronize daily summary following calorie burn change: {e}")
     await InsightVersionService(db).record(user_id, event, affected_date=day)
+
+
+HEALTH_LABELS = {"apple_health": "Apple Health", "health_connect": "Health Connect"}
 
 
 async def _owned_entry(db: AsyncSession, entry_id: int, user: User) -> BurnedCalories:
@@ -81,6 +85,54 @@ async def log_energy_expenditure(
     return entry
 
 
+@router.put("/synced", response_model=list[BurnedCaloriesResponse])
+async def sync_health_days(
+    payload: BurnedCaloriesSync,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> list[BurnedCalories]:
+    """Stores the active energy a health store (Apple Health, Health Connect)
+    recorded on recent days: one row per day and source, replaced on every
+    sync, so syncing again never counts a day twice. Days in the future or
+    older than the free history window are ignored.
+    """
+    today = client_today()
+    oldest = free_history_cutoff(today)
+    totals = {d.date: d.calories for d in payload.days if oldest <= d.date <= today}
+    if not totals:
+        return []
+    repo = BurnedCaloriesRepository(db)
+    existing = await repo.get_synced(current_user.id, payload.source, list(totals))
+    kept: list[BurnedCalories] = []
+    changed: list[dt.date] = []
+    for day, calories in sorted(totals.items()):
+        row = existing.get(day)
+        if calories <= 0:
+            if row is not None:
+                await db.delete(row)
+                changed.append(day)
+            continue
+        if row is None:
+            row = BurnedCalories(
+                user_id=current_user.id,
+                activity_name=HEALTH_LABELS[payload.source],
+                calories=calories,
+                source=payload.source,
+                created_at=logged_moment(day),
+                local_date=day,
+            )
+            await repo.create(row)
+            changed.append(day)
+        elif row.calories != calories:
+            row.calories = calories
+            changed.append(day)
+        kept.append(row)
+    await db.flush()
+    for day in changed:
+        await _sync_day(db, current_user.id, day, DomainEvent.ACTIVITY_LOGGED)
+    return kept
+
+
 @router.get("", response_model=list[BurnedCaloriesResponse])
 async def list_burned_calories(
     date: dt.date | None = Query(default=None),
@@ -107,6 +159,11 @@ async def update_burned_calories(
 ) -> BurnedCalories:
     """Edits an activity entry on any day; resyncs that day's summary."""
     entry = await _owned_entry(db, entry_id, current_user)
+    if entry.source != "manual":
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Synced activity is edited in the health app it comes from.",
+        )
     changes = payload.model_dump(exclude_unset=True)
     if "calories" in changes and changes["calories"] is None:
         raise HTTPException(
