@@ -1,7 +1,7 @@
 """burned_calories.source: manual entries vs. days synced from a health store
 
 Revision ID: burned_source_0001
-Revises: meal_micronutrients_0001
+Revises: user_consents_0001
 Create Date: 2026-12-21 00:00:01.000000
 """
 
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "burned_source_0001"
-down_revision: str | None = "meal_micronutrients_0001"
+down_revision: str | None = "user_consents_0001"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
