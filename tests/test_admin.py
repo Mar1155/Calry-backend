@@ -52,12 +52,12 @@ async def test_admin_rejects_verified_non_admin(client):
 @pytest.mark.asyncio
 async def test_admin_onboarding_funnel_is_aggregated_and_identifier_free(client):
     response = await client.get(
-        "/api/v1/admin/onboarding-funnel?days=30",
+        "/api/v1/admin/onboarding-funnel?period=28d",
         headers=admin_headers(),
     )
     assert response.status_code == 200
     body = response.json()
-    assert body["days"] == 30
+    assert body["window"]["period"] == "28d"
     assert [stage["key"] for stage in body["stages"]] == [
         "welcome",
         "personalization",
@@ -184,7 +184,7 @@ async def test_admin_onboarding_funnel_uses_verified_outcomes(client, db_session
     await db_session.flush()
 
     response = await client.get(
-        "/api/v1/admin/onboarding-funnel?days=30",
+        "/api/v1/admin/onboarding-funnel?period=28d",
         headers=admin_headers(),
     )
     assert response.status_code == 200

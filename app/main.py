@@ -15,6 +15,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.api.public.legal import router as legal_router
 from app.api.v1.routes.admin import router as admin_router
+from app.api.v1.routes.admin_overview import router as admin_overview_router
 from app.api.v1.routes.admin_scans import router as admin_scans_router
 from app.api.v1.routes.awareness import router as awareness_router
 from app.api.v1.routes.burned_calories import router as burned_router
@@ -216,6 +217,7 @@ app.include_router(habits_router, prefix="/api/v1/habits", tags=["Habits"], depe
 app.include_router(awareness_router, prefix="/api/v1/awareness", tags=["Awareness"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(feedback_router, prefix="/api/v1/feedback", tags=["Feedback"], dependencies=[Depends(enforce_min_app_version)])
 app.include_router(admin_router, prefix="/api/v1/admin", tags=["Admin"])
+app.include_router(admin_overview_router, prefix="/api/v1/admin", tags=["Admin Overview"])
 app.include_router(admin_scans_router, prefix="/api/v1/admin", tags=["Admin Scans"])
 
 # Public HTTPS pages used by store metadata and RevenueCat paywalls.

@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 
 from app.ai.schemas.food_detection import DetectedRegion
 from app.models.scan_review import SCAN_REVIEW_VERDICTS
+from app.schemas.admin import ReportingWindowResponse
 
 ScanChannel = Literal["text", "voice", "photo"]
 ScanKind = Literal["estimate", "refinement", "transcription", "detection", "all"]
@@ -103,8 +104,8 @@ class ScanVersionSummary(BaseModel):
     reviewed: int
 
 
-class ScanDailyPoint(BaseModel):
-    date: dt.date
+class ScanSeriesPoint(BaseModel):
+    starts_at: dt.datetime
     total: int
     failed: int
     degraded: int
@@ -112,13 +113,12 @@ class ScanDailyPoint(BaseModel):
 
 
 class ScanSummaryResponse(BaseModel):
-    days: int
-    starts_at: dt.datetime
+    window: ReportingWindowResponse
     generated_at: dt.datetime
     overall: ScanChannelSummary
     channels: list[ScanChannelSummary]
     versions: list[ScanVersionSummary]
-    daily: list[ScanDailyPoint]
+    series: list[ScanSeriesPoint]
     verdicts: dict[str, int]
     reviewed: int
     # True when the window held more rows than the summary scans; rates then
@@ -227,5 +227,5 @@ class ScanExportItem(BaseModel):
 
 class ScanExportResponse(BaseModel):
     generated_at: dt.datetime
-    days: int
+    period: str
     results: list[ScanExportItem]

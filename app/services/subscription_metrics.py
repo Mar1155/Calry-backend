@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import datetime as dt
 from collections import defaultdict
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from typing import Any, Iterable
+from typing import Any
 from zoneinfo import ZoneInfo
 
 REPORTING_TZ = ZoneInfo("Europe/Rome")
@@ -171,7 +172,8 @@ class StoreMetrics:
     refunds_usd: float = 0.0
     proceeds_usd: float = 0.0
     unlinked_events: int = 0
-    daily: dict[dt.date, DailyBucket] = field(default_factory=lambda: defaultdict(DailyBucket))
+    # Keyed by whatever ``bucket_of`` returns: local days unless told otherwise.
+    daily: dict[Any, DailyBucket] = field(default_factory=lambda: defaultdict(DailyBucket))
 
 
 def compute_store_metrics(
@@ -179,8 +181,13 @@ def compute_store_metrics(
     *,
     now: dt.datetime,
     starts_at: dt.datetime,
+    ends_at: dt.datetime | None = None,
+    bucket_of: Callable[[dt.datetime], Any] = local_day,
 ) -> StoreMetrics:
+    """Flows between ``starts_at`` and ``ends_at`` (default: now), state as of ``now``."""
     metrics = StoreMetrics()
+    # ``now`` itself is included; an explicit earlier end is exclusive.
+    cutoff = now if ends_at is None or ends_at > now else ends_at - dt.timedelta(microseconds=1)
     store_events = sorted(
         (event for event in events if not event.is_promotional),
         key=lambda event: (event.occurred_at, event.row_id),
@@ -193,9 +200,9 @@ def compute_store_metrics(
         if event.event_type in TRANSACTION_TYPES and event.price_usd > 0:
             last_priced[event.subscription_key] = event
 
-        if not (starts_at <= event.occurred_at <= now):
+        if not (starts_at <= event.occurred_at <= cutoff):
             continue
-        bucket = metrics.daily[local_day(event.occurred_at)]
+        bucket = metrics.daily[bucket_of(event.occurred_at)]
         if not event.linked_to_account:
             metrics.unlinked_events += 1
 

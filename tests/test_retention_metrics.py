@@ -177,7 +177,7 @@ async def test_monetization_events_accept_source_and_are_grouped(client):
     bad = {**events[0], "event_id": uuid.uuid4().hex, "source": "Not Allowed!"}
     assert (await client.post("/api/v1/onboarding/events", json={"events": [bad]})).status_code == 422
 
-    response = await client.get("/api/v1/admin/monetization-events?days=7", headers=admin_headers())
+    response = await client.get("/api/v1/admin/monetization-events?period=7d", headers=admin_headers())
     assert response.status_code == 200
     sources = {row["source"]: row["events"] for row in response.json()["sources"]}
     assert sources["ai_quota"] == {"quota_exhausted": 1, "upsell_viewed": 2}
@@ -202,7 +202,7 @@ async def test_onboarding_funnel_ignores_feature_gate_paywalls(client, db_sessio
         )
     )
     await db_session.flush()
-    response = await client.get("/api/v1/admin/onboarding-funnel?days=30", headers=admin_headers())
+    response = await client.get("/api/v1/admin/onboarding-funnel?period=28d", headers=admin_headers())
     stages = {stage["key"]: stage["journeys"] for stage in response.json()["stages"]}
     assert stages["paywall"] == 0
 

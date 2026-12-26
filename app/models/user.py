@@ -34,7 +34,9 @@ class User(Base):
     onboarding_step: Mapped[str | None] = mapped_column(String(32), nullable=True)
     onboarding_version: Mapped[int] = mapped_column(Integer, default=2, nullable=False)
     onboarding_started_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    onboarding_completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    onboarding_completed_at: Mapped[dt.datetime | None] = mapped_column(
+        DateTime(timezone=True), index=True, nullable=True
+    )
     preferred_unit_system: Mapped[str] = mapped_column(String(16), default="metric", nullable=False)
     activity_level: Mapped[str | None] = mapped_column(String(32), nullable=True)
     target_pace: Mapped[str | None] = mapped_column(String(32), nullable=True)
@@ -87,6 +89,7 @@ class User(Base):
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: dt.datetime.now(dt.UTC),
+        index=True,
         nullable=False,
     )
     updated_at: Mapped[dt.datetime | None] = mapped_column(

@@ -23,5 +23,5 @@ class OnboardingEvent(Base):
     duration_ms: Mapped[int | None] = mapped_column(nullable=True)
     # Where a monetization event happened (feature gate, quota, profile...).
     source: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    occurred_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+    occurred_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), index=True)
     received_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), index=True)

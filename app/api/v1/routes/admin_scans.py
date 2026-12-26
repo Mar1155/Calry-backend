@@ -30,7 +30,6 @@ from app.models.scan_review import ScanReview
 from app.schemas.admin_scans import (
     ScanChannel,
     ScanChannelSummary,
-    ScanDailyPoint,
     ScanDetailResponse,
     ScanExportItem,
     ScanExportResponse,
@@ -44,10 +43,13 @@ from app.schemas.admin_scans import (
     ScanReviewRequest,
     ScanReviewResponse,
     ScanRevision,
+    ScanSeriesPoint,
     ScanStatusFilter,
     ScanSummaryResponse,
     ScanVersionSummary,
 )
+from app.services.admin_metrics import window_response
+from app.services.reporting_window import ReportingPeriod, resolve_window
 from app.services.storage import read_storage_object, storage_key_from_url
 
 router = APIRouter()
@@ -285,10 +287,6 @@ def _raw_items(parsed: Any) -> list[ScanMealItem] | None:
     return items
 
 
-def _window_start(days: int) -> dt.datetime:
-    return dt.datetime.now(dt.UTC) - dt.timedelta(days=days)
-
-
 def _scope_conditions(kind: ScanKind, channel: ScanChannel | None) -> list:
     if kind == "estimate":
         types = CHANNEL_INPUT_TYPES[channel] if channel else ESTIMATE_TYPES
@@ -416,15 +414,14 @@ def _channel_summary(channel: str, rows: list) -> ScanChannelSummary:
 @router.get("/scans/summary", response_model=ScanSummaryResponse)
 async def scan_summary(
     request: Request,
-    days: int = Query(7, ge=1, le=90),
+    period: ReportingPeriod = "today",
     channel: ScanChannel | None = Query(None),
     admin: AdminIdentity = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db),
 ) -> ScanSummaryResponse:
     """Aggregate health of meal estimates. Never returns meal content."""
     enforce_admin_rate_limit(request, "scan_audit", settings.ADMIN_SCAN_RATE_LIMIT_PER_MINUTE)
-    now = dt.datetime.now(dt.UTC)
-    starts_at = _window_start(days)
+    window = resolve_window(period)
     rows = (
         await db.execute(
             select(
@@ -446,7 +443,7 @@ async def scan_summary(
             )
             .outerjoin(Meal, Meal.id == AIInferenceLog.meal_id)
             .outerjoin(ScanReview, ScanReview.inference_log_id == AIInferenceLog.id)
-            .where(AIInferenceLog.created_at >= starts_at, *_scope_conditions("estimate", channel))
+            .where(window.contains(AIInferenceLog.created_at), *_scope_conditions("estimate", channel))
             .order_by(AIInferenceLog.created_at.desc())
             .limit(SUMMARY_ROW_LIMIT + 1)
         )
@@ -487,21 +484,19 @@ async def scan_summary(
         )
     versions.sort(key=lambda v: v.total, reverse=True)
 
-    daily_counts: dict[dt.date, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    bucket_counts: dict[dt.datetime, dict[str, int]] = defaultdict(lambda: defaultdict(int))
     for row in rows:
-        created = row.created_at if row.created_at.tzinfo else row.created_at.replace(tzinfo=dt.UTC)
-        bucket = daily_counts[created.astimezone(dt.UTC).date()]
+        bucket = bucket_counts[window.bucket_start(row.created_at)]
         bucket["total"] += 1
         bucket["failed"] += 0 if row.success else 1
         bucket["degraded"] += 1 if row.degraded_extraction else 0
         bucket["truncated"] += 1 if row.finish_reason == "length" else 0
-    daily = []
-    for offset in range(days, -1, -1):
-        day = (now - dt.timedelta(days=offset)).date()
-        counts = daily_counts.get(day, {})
-        daily.append(
-            ScanDailyPoint(
-                date=day,
+    series = []
+    for starts_at in window.buckets():
+        counts = bucket_counts.get(starts_at, {})
+        series.append(
+            ScanSeriesPoint(
+                starts_at=starts_at,
                 total=counts.get("total", 0),
                 failed=counts.get("failed", 0),
                 degraded=counts.get("degraded", 0),
@@ -514,21 +509,20 @@ async def scan_summary(
             select(ScanReview.verdict, func.count())
             .join(AIInferenceLog, AIInferenceLog.id == ScanReview.inference_log_id)
             .outerjoin(Meal, Meal.id == AIInferenceLog.meal_id)
-            .where(AIInferenceLog.created_at >= starts_at, *_scope_conditions("estimate", channel))
+            .where(window.contains(AIInferenceLog.created_at), *_scope_conditions("estimate", channel))
             .group_by(ScanReview.verdict)
         )
     ).all()
     verdicts = {verdict: int(count) for verdict, count in verdict_rows}
 
-    db.add(new_audit(request, admin, "scan_summary_viewed", "success", metadata={"days": days, "channel": channel}))
+    db.add(new_audit(request, admin, "scan_summary_viewed", "success", metadata={"period": period, "channel": channel}))
     return ScanSummaryResponse(
-        days=days,
-        starts_at=starts_at,
-        generated_at=now,
+        window=window_response(window),
+        generated_at=window.now,
         overall=_channel_summary("all", rows),
         channels=[_channel_summary(name, by_channel.get(name, [])) for name in CHANNEL_INPUT_TYPES],
         versions=versions,
-        daily=daily,
+        series=series,
         verdicts=verdicts,
         reviewed=sum(verdicts.values()),
         truncated_window=truncated_window,
@@ -542,7 +536,7 @@ async def scan_summary(
 @router.get("/scans", response_model=ScanListResponse)
 async def list_scans(
     request: Request,
-    days: int = Query(7, ge=1, le=90),
+    period: ReportingPeriod = "today",
     kind: ScanKind = Query("estimate"),
     channel: ScanChannel | None = Query(None),
     status: ScanStatusFilter | None = Query(None),
@@ -556,7 +550,7 @@ async def list_scans(
     db: AsyncSession = Depends(get_db),
 ) -> ScanListResponse:
     enforce_admin_rate_limit(request, "scan_audit", settings.ADMIN_SCAN_RATE_LIMIT_PER_MINUTE)
-    conditions = [AIInferenceLog.created_at >= _window_start(days), *_scope_conditions(kind, channel)]
+    conditions = [resolve_window(period).contains(AIInferenceLog.created_at), *_scope_conditions(kind, channel)]
     if status:
         conditions.append(_status_condition(status))
     if model:
@@ -611,7 +605,7 @@ async def list_scans(
             "success",
             target_user_id=user_id,
             metadata={
-                "days": days,
+                "period": period,
                 "kind": kind,
                 "channel": channel,
                 "status": status,
@@ -631,7 +625,7 @@ async def list_scans(
 @router.get("/scans/export", response_model=ScanExportResponse)
 async def export_reviewed_scans(
     request: Request,
-    days: int = Query(90, ge=1, le=365),
+    period: ReportingPeriod = "90d",
     admin: AdminIdentity = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db),
 ) -> ScanExportResponse:
@@ -643,7 +637,7 @@ async def export_reviewed_scans(
             .join(ScanReview, ScanReview.inference_log_id == AIInferenceLog.id)
             .outerjoin(Meal, Meal.id == AIInferenceLog.meal_id)
             .where(
-                AIInferenceLog.created_at >= _window_start(days),
+                resolve_window(period).contains(AIInferenceLog.created_at),
                 AIInferenceLog.input_type.in_(ESTIMATE_TYPES),
             )
             .order_by(AIInferenceLog.created_at.desc())
@@ -676,8 +670,8 @@ async def export_reviewed_scans(
                 note=review.note,
             )
         )
-    db.add(new_audit(request, admin, "scan_export", "success", metadata={"days": days, "result_count": len(results)}))
-    return ScanExportResponse(generated_at=dt.datetime.now(dt.UTC), days=days, results=results)
+    db.add(new_audit(request, admin, "scan_export", "success", metadata={"period": period, "result_count": len(results)}))
+    return ScanExportResponse(generated_at=dt.datetime.now(dt.UTC), period=period, results=results)
 
 
 # ---- detail / media / review -------------------------------------------------

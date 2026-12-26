@@ -178,14 +178,14 @@ async def test_growth_metrics_endpoint_counts_registered_users_not_sdk_customers
     )
     await db_session.flush()
 
-    response = await client.get("/api/v1/admin/growth-metrics?days=7", headers={"Authorization": "Bearer mock_token_admin_operator"})
+    response = await client.get("/api/v1/admin/growth-metrics?period=7d", headers={"Authorization": "Bearer mock_token_admin_operator"})
 
     assert response.status_code == 200
     body = response.json()
-    assert body["days"] == 7
-    assert len(body["daily"]) == 7
+    assert body["window"]["period"] == "7d"
+    assert len(body["series"]) == 7
     assert body["users"]["new"] >= 1
-    assert sum(day["new_users"] for day in body["daily"]) == body["users"]["new"]
+    assert sum(day["new_users"] for day in body["series"]) == body["users"]["new"]
     assert body["subscriptions"]["active_trials"] >= 1
     assert body["subscriptions"]["unlinked_store_events"] >= 1
     assert "firebase_uid" not in str(body)
@@ -194,5 +194,5 @@ async def test_growth_metrics_endpoint_counts_registered_users_not_sdk_customers
 
 @pytest.mark.asyncio
 async def test_growth_metrics_requires_admin(client):
-    response = await client.get("/api/v1/admin/growth-metrics?days=7", headers={"Authorization": "Bearer mock_token"})
+    response = await client.get("/api/v1/admin/growth-metrics?period=7d", headers={"Authorization": "Bearer mock_token"})
     assert response.status_code in {401, 403}

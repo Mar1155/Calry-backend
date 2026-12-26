@@ -23,6 +23,82 @@ class AdminMeResponse(BaseModel):
     authorized: bool = True
 
 
+class ReportingWindowResponse(BaseModel):
+    """The period every number in a response covers, and what it is compared with."""
+
+    period: str
+    starts_at: dt.datetime
+    ends_at: dt.datetime
+    previous_starts_at: dt.datetime
+    previous_ends_at: dt.datetime
+    granularity: Literal["hour", "day"]
+    timezone: str
+
+
+class ComparedCount(BaseModel):
+    value: int
+    previous: int
+
+
+class ComparedAmount(BaseModel):
+    value: float
+    previous: float
+
+
+class OverviewMetrics(BaseModel):
+    signups: ComparedCount
+    active_users: ComparedCount
+    meals: ComparedCount
+    scans: ComparedCount
+    scans_failed: ComparedCount
+    trial_starts: ComparedCount
+    new_paid: ComparedCount
+    revenue_usd: ComparedAmount
+
+
+class OverviewFunnel(BaseModel):
+    """How far the people who arrived in the period got."""
+
+    opened: int | None  # None once raw onboarding events have expired
+    signed_up: int
+    onboarded: int
+    first_meal: int
+    upgraded: int
+
+
+class OverviewNow(BaseModel):
+    total_users: int
+    active_paid: int
+    active_trials: int
+    active_promotional: int
+    mrr_usd: float
+
+
+class OverviewAttention(BaseModel):
+    failed_scans: int
+    new_feedback: int
+    reported_problems: int
+    paywall_unavailable: int
+    unlinked_store_events: int
+    stuck_deletion_jobs: int
+
+
+class OverviewPoint(BaseModel):
+    starts_at: dt.datetime
+    signups: int
+    meals: int
+
+
+class OverviewResponse(BaseModel):
+    window: ReportingWindowResponse
+    generated_at: dt.datetime
+    metrics: OverviewMetrics
+    funnel: OverviewFunnel
+    now: OverviewNow
+    attention: OverviewAttention
+    series: list[OverviewPoint]
+
+
 class OnboardingFunnelStage(BaseModel):
     key: str
     label: str
@@ -30,8 +106,7 @@ class OnboardingFunnelStage(BaseModel):
 
 
 class OnboardingFunnelResponse(BaseModel):
-    days: int
-    starts_at: dt.datetime
+    window: ReportingWindowResponse
     generated_at: dt.datetime
     stages: list[OnboardingFunnelStage]
     completed_profiles: int
@@ -69,8 +144,20 @@ class GrowthMetricsSubscriptions(BaseModel):
     unlinked_store_events: int
 
 
-class GrowthMetricsDay(BaseModel):
-    date: dt.date
+class GrowthMetricsPrevious(BaseModel):
+    """The same figures for the comparable stretch before the period."""
+
+    new: int
+    active: int
+    trial_starts: int
+    trial_conversions: int
+    new_paid: int
+    churned_paid: int
+    revenue_usd: float
+
+
+class GrowthMetricsPoint(BaseModel):
+    starts_at: dt.datetime
     new_users: int
     onboarding_starts: int | None
     trial_starts: int
@@ -116,21 +203,19 @@ class MonetizationSourceCounts(BaseModel):
 
 
 class MonetizationEventsResponse(BaseModel):
-    days: int
-    starts_at: dt.datetime
+    window: ReportingWindowResponse
     generated_at: dt.datetime
     sources: list[MonetizationSourceCounts]
 
 
 class GrowthMetricsResponse(BaseModel):
-    days: int
-    starts_at: dt.datetime
+    window: ReportingWindowResponse
     generated_at: dt.datetime
-    timezone: str
     onboarding_retention_days: int
     users: GrowthMetricsUsers
     subscriptions: GrowthMetricsSubscriptions
-    daily: list[GrowthMetricsDay]
+    previous: GrowthMetricsPrevious
+    series: list[GrowthMetricsPoint]
 
 
 class UserSummaryResponse(BaseModel):
@@ -150,7 +235,7 @@ class UserSummaryResponse(BaseModel):
     access_restriction_expires_at: dt.datetime | None
 
 
-class UserSearchItemResponse(BaseModel):
+class UserListItem(BaseModel):
     id: int
     email: str
     name: str | None
@@ -158,14 +243,33 @@ class UserSearchItemResponse(BaseModel):
     created_at: dt.datetime
     onboarding_status: str
     is_premium: bool
+    plan: Literal["free", "trial", "pro", "gift"]
+    platform: str | None
+    locale: str
+    meals_logged: int
+    first_meal_at: dt.datetime | None
+    last_meal_at: dt.datetime | None
     deletion_status: JobStatus | None
     access_status: AccessStatus
     access_restriction_expires_at: dt.datetime | None
 
 
 class UserSearchResponse(BaseModel):
-    results: list[UserSearchItemResponse]
+    results: list[UserListItem]
     total: int
+    limit: int
+    offset: int
+
+
+UserListState = Literal["all", "onboarded", "logged_meal", "no_meal", "premium"]
+
+
+class UserListResponse(BaseModel):
+    window: ReportingWindowResponse | None  # None when listing everyone
+    results: list[UserListItem]
+    total: int
+    # People per state in the period, for the filter chips.
+    counts: dict[UserListState, int]
     limit: int
     offset: int
 
@@ -257,6 +361,26 @@ class PromoCodeCreatedResponse(BaseModel):
     created_at: dt.datetime
 
 
+class PromoCodeSummary(BaseModel):
+    """A code as it can be shown later: the full value is never stored."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code_hint: str
+    grant_duration: str
+    is_active: bool
+    max_redemptions: int | None
+    redemption_count: int
+    valid_until: dt.datetime | None
+    created_at: dt.datetime
+
+
+class PromoCodeListResponse(BaseModel):
+    results: list[PromoCodeSummary]
+    total: int
+
+
 class DeletionStepResponse(BaseModel):
     key: str
     label: str
@@ -280,6 +404,23 @@ class DeletionJobResponse(BaseModel):
     can_retry: bool
     last_error_code: str | None
     last_error_message: str | None
+
+
+class DeletionJobListItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    target_user_id: int
+    target_email: str
+    status: JobStatus
+    created_at: dt.datetime
+    completed_at: dt.datetime | None
+    last_error_message: str | None
+
+
+class DeletionJobListResponse(BaseModel):
+    results: list[DeletionJobListItem]
+    total: int
 
 
 class AuditLogResponse(BaseModel):

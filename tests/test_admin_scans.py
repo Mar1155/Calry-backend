@@ -182,13 +182,13 @@ async def test_scan_summary_is_aggregate_only(client, db_session):
     user = await _user(db_session)
     await _scan(db_session, user, confirmed_calories=1000, correction_percent=25.0)
     await _scan(db_session, user, finish_reason="length")
-    response = await client.get("/api/v1/admin/scans/summary?days=7", headers=admin_headers())
+    response = await client.get("/api/v1/admin/scans/summary?period=7d", headers=admin_headers())
     assert response.status_code == 200
     body = response.json()
     assert body["overall"]["total"] >= 2
     assert body["overall"]["truncated"]["count"] >= 1
     assert any(channel["channel"] == "text" for channel in body["channels"])
-    assert len(body["daily"]) == 8
+    assert len(body["series"]) == 7
     assert "pizza" not in json.dumps(body).lower()
 
 
@@ -223,7 +223,7 @@ async def test_scan_detail_review_and_export(client, db_session):
     flagged = await client.get(f"/api/v1/admin/scans?user_id={user.id}&status=flagged&kind=all", headers=admin_headers())
     assert [row["id"] for row in flagged.json()["results"]] == [log.id]
 
-    export = await client.get("/api/v1/admin/scans/export?days=30", headers=admin_headers())
+    export = await client.get("/api/v1/admin/scans/export?period=28d", headers=admin_headers())
     item = next(row for row in export.json()["results"] if row["log_id"] == log.id)
     assert item["verdict"] == "not_decomposed"
     assert item["expected_calories"] == 950

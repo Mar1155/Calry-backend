@@ -63,7 +63,7 @@ class Meal(Base):
     # the upright photo, from the separate detection call. Display-only — never
     # an input to calories — and independent of the estimated item names.
     detected_regions: Mapped[list | None] = mapped_column(JSON, nullable=True)
-    confirmed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    confirmed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), index=True, nullable=True)
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: dt.datetime.now(dt.UTC),

@@ -2,6 +2,7 @@ import asyncio
 import datetime as dt
 import logging
 import math
+from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Query, Request
@@ -10,10 +11,10 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import settings
 from app.core import experiments as experiments_registry
-from app.core.experiments import bucket_variant
+from app.core.config import settings
 from app.core.exceptions import CalryException, NotFoundException, ValidationException
+from app.core.experiments import bucket_variant
 from app.core.security import init_firebase
 from app.dependencies.admin import AdminIdentity, enforce_admin_rate_limit, get_current_admin, new_audit
 from app.dependencies.db import get_db
@@ -26,8 +27,6 @@ from app.models.promo_code import PromoCode
 from app.models.revenuecat_event import RevenueCatEvent
 from app.models.user import User
 from app.repositories.user import UserRepository
-from app.schemas.app_setting import AppVersionPolicy, AppVersionPolicyUpdate
-from app.services.app_version_service import invalidate_policy_cache
 from app.schemas.admin import (
     AccessRestrictionRequest,
     AccessRestrictionResponse,
@@ -40,7 +39,8 @@ from app.schemas.admin import (
     DeletionPreviewResponse,
     FeedbackItemResponse,
     FeedbackListResponse,
-    GrowthMetricsDay,
+    GrowthMetricsPoint,
+    GrowthMetricsPrevious,
     GrowthMetricsResponse,
     GrowthMetricsSubscriptions,
     GrowthMetricsUsers,
@@ -57,10 +57,10 @@ from app.schemas.admin import (
     RevokePromotionalEntitlementResponse,
     SubscriptionResponse,
     UserDetailResponse,
-    UserSearchItemResponse,
     UserSearchResponse,
     UserSummaryResponse,
 )
+from app.schemas.app_setting import AppVersionPolicy, AppVersionPolicyUpdate
 from app.services.admin_deletion import (
     build_preview_snapshot,
     deletion_status_for,
@@ -68,8 +68,19 @@ from app.services.admin_deletion import (
     preview_version,
     process_deletion_job,
 )
+from app.services.admin_metrics import (
+    abbreviate,
+    count_by_bucket,
+    load_store_events,
+    meal_totals,
+    onboarding_starts_by_bucket,
+    user_list_items,
+    user_totals,
+    window_response,
+)
+from app.services.app_version_service import invalidate_policy_cache
 from app.services.promo_code_service import generate_promo_code, promo_code_digest, promo_code_hint
-from app.services.revenuecat_service import RevenueCatAPIError, RevenueCatClient, derive_entitlement_state
+from app.services.reporting_window import ReportingPeriod, resolve_window
 from app.services.retention_metrics import (
     ACTIVATION_MIN_ACTIVE_DAYS,
     ACTIVATION_WINDOW_DAYS,
@@ -80,7 +91,8 @@ from app.services.retention_metrics import (
     group_counts,
     week_start,
 )
-from app.services.subscription_metrics import REPORTING_TZ, compute_store_metrics, local_day, normalise_event
+from app.services.revenuecat_service import RevenueCatAPIError, RevenueCatClient, derive_entitlement_state
+from app.services.subscription_metrics import REPORTING_TZ, compute_store_metrics, local_day
 
 router = APIRouter()
 logger = logging.getLogger("app.api.admin")
@@ -105,16 +117,12 @@ def _utc(value: dt.datetime) -> dt.datetime:
     return value.replace(tzinfo=dt.UTC) if value.tzinfo is None else value.astimezone(dt.UTC)
 
 
-def _abbreviate(value: str) -> str:
-    return value if len(value) <= 12 else f"{value[:6]}…{value[-4:]}"
-
-
 async def _summary(db: AsyncSession, user: User, *, abbreviate_uid: bool = False) -> UserSummaryResponse:
     return UserSummaryResponse(
         id=user.id,
         email=user.email,
         name=user.name,
-        firebase_uid=_abbreviate(user.firebase_uid) if abbreviate_uid else user.firebase_uid,
+        firebase_uid=abbreviate(user.firebase_uid) if abbreviate_uid else user.firebase_uid,
         revenuecat_app_user_id=user.revenuecat_app_user_id,
         created_at=user.created_at,
         updated_at=user.updated_at,
@@ -217,10 +225,18 @@ async def update_app_version_policy(
     return AppVersionPolicy.model_validate(row)
 
 
+def _journeys(*event_names: str, step: str):
+    """Distinct onboarding journeys that reached a step, counted in one shared scan."""
+    return func.count(func.distinct(OnboardingEvent.journey_id)).filter(
+        OnboardingEvent.event_name.in_(event_names),
+        OnboardingEvent.step == step,
+    )
+
+
 @router.get("/onboarding-funnel", response_model=OnboardingFunnelResponse)
 async def onboarding_funnel(
     request: Request,
-    days: int = Query(30, ge=1, le=90),
+    period: Literal["today", "yesterday", "24h", "7d", "28d"] = "today",
     admin: AdminIdentity = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db),
 ) -> OnboardingFunnelResponse:
@@ -230,54 +246,39 @@ async def onboarding_funnel(
         "onboarding_funnel",
         settings.ADMIN_SEARCH_RATE_LIMIT_PER_MINUTE,
     )
-    now = dt.datetime.now(dt.UTC)
-    starts_at = now - dt.timedelta(days=days)
-    event_rows = (
+    window = resolve_window(period)
+    in_window = window.contains(OnboardingEvent.occurred_at)
+    counts = (
         await db.execute(
             select(
-                OnboardingEvent.event_name,
-                OnboardingEvent.step,
-                func.count(func.distinct(OnboardingEvent.journey_id)),
-            )
-            .where(OnboardingEvent.occurred_at >= starts_at)
-            .group_by(OnboardingEvent.event_name, OnboardingEvent.step)
-        )
-    ).all()
-    event_counts = {(name, step): int(count) for name, step, count in event_rows}
-
-    async def event_durations(event_name: str) -> list[int]:
-        return list(
-            await db.scalars(
-                select(func.min(OnboardingEvent.duration_ms))
-                .where(
-                    OnboardingEvent.event_name == event_name,
-                    OnboardingEvent.occurred_at >= starts_at,
-                    OnboardingEvent.duration_ms.is_not(None),
-                )
-                .group_by(OnboardingEvent.journey_id)
-            )
-        )
-
-    first_frame_durations = await event_durations("app_first_frame")
-    welcome_durations = await event_durations("welcome_ready")
-    paywall_exposed = int(
-        await db.scalar(
-            select(func.count(func.distinct(OnboardingEvent.journey_id))).where(
-                OnboardingEvent.occurred_at >= starts_at,
-                OnboardingEvent.event_name.in_(["paywall_closed", "paywall_purchased", "paywall_restored"]),
+                _journeys("step_viewed", step="welcome"),
+                _journeys("step_completed", step="target"),
+                _journeys("auth_viewed", step="account"),
                 # Feature-gate paywalls report the same events without a step.
-                OnboardingEvent.step == "offer",
-            )
+                _journeys("paywall_closed", "paywall_purchased", "paywall_restored", step="offer"),
+                _journeys("paywall_unavailable", step="offer"),
+            ).where(in_window)
         )
-        or 0
-    )
+    ).one()
+    welcome_viewed, personalized, account_viewed, paywall_exposed, paywall_unavailable = counts
+
+    durations: dict[str, list[int]] = {"app_first_frame": [], "welcome_ready": []}
+    for event_name, duration_ms in await db.execute(
+        select(OnboardingEvent.event_name, func.min(OnboardingEvent.duration_ms))
+        .where(
+            in_window,
+            OnboardingEvent.event_name.in_(tuple(durations)),
+            OnboardingEvent.duration_ms.is_not(None),
+        )
+        .group_by(OnboardingEvent.event_name, OnboardingEvent.journey_id)
+    ):
+        durations[event_name].append(duration_ms)
 
     cohort_rows = (
         await db.execute(
             select(
                 User.firebase_uid,
                 User.revenuecat_app_user_id,
-                User.onboarding_journey_id,
                 User.onboarding_completed_at,
                 func.min(Meal.confirmed_at),
             )
@@ -286,23 +287,17 @@ async def onboarding_funnel(
                 and_(Meal.user_id == User.id, Meal.confirmed_at.is_not(None)),
             )
             .where(
-                User.onboarding_completed_at >= starts_at,
+                window.contains(User.onboarding_completed_at),
                 User.onboarding_journey_id.is_not(None),
             )
-            .group_by(
-                User.id,
-                User.firebase_uid,
-                User.revenuecat_app_user_id,
-                User.onboarding_journey_id,
-                User.onboarding_completed_at,
-            )
+            .group_by(User.id)
         )
     ).all()
     completed_profiles = len(cohort_rows)
     activated = 0
     activation_minutes: list[int] = []
     cohort_purchase_ids: set[str] = set()
-    for firebase_uid, revenuecat_id, _, completed_at, first_meal_at in cohort_rows:
+    for firebase_uid, revenuecat_id, completed_at, first_meal_at in cohort_rows:
         if first_meal_at is not None and completed_at is not None:
             first = first_meal_at.replace(tzinfo=first_meal_at.tzinfo or dt.UTC)
             completed = completed_at.replace(tzinfo=completed_at.tzinfo or dt.UTC)
@@ -322,7 +317,7 @@ async def onboarding_funnel(
                     RevenueCatEvent.processing_status == "processed",
                     RevenueCatEvent.event_type.in_(["INITIAL_PURCHASE", "NON_RENEWING_PURCHASE"]),
                     or_(RevenueCatEvent.environment.is_(None), RevenueCatEvent.environment != "SANDBOX"),
-                    RevenueCatEvent.received_at >= starts_at,
+                    RevenueCatEvent.received_at >= window.starts_at,
                 )
                 .distinct()
             )
@@ -337,9 +332,9 @@ async def onboarding_funnel(
     )
 
     stage_specs = [
-        ("welcome", "Welcome viewed", event_counts.get(("step_viewed", "welcome"), 0)),
-        ("personalization", "Personalization completed", event_counts.get(("step_completed", "target"), 0)),
-        ("account", "Account viewed", event_counts.get(("auth_viewed", "account"), 0)),
+        ("welcome", "Welcome viewed", welcome_viewed),
+        ("personalization", "Personalization completed", personalized),
+        ("account", "Account viewed", account_viewed),
         ("profile", "Profile completed", completed_profiles),
         ("paywall", "Paywall shown", paywall_exposed),
         ("paid", "Verified purchase", paid_users),
@@ -351,22 +346,21 @@ async def onboarding_funnel(
             admin,
             "onboarding_funnel_view",
             "success",
-            metadata={"days": days},
+            metadata={"period": period},
         )
     )
     return OnboardingFunnelResponse(
-        days=days,
-        starts_at=starts_at,
-        generated_at=now,
+        window=window_response(window),
+        generated_at=window.now,
         stages=[OnboardingFunnelStage(key=key, label=label, journeys=count) for key, label, count in stage_specs],
         completed_profiles=completed_profiles,
         activated_within_24h=activated,
         verified_paid_users=paid_users,
-        paywall_unavailable=event_counts.get(("paywall_unavailable", "offer"), 0),
-        median_first_frame_ms=_percentile(first_frame_durations, 0.5),
-        p90_first_frame_ms=_percentile(first_frame_durations, 0.9),
-        median_welcome_ready_ms=_percentile(welcome_durations, 0.5),
-        p90_welcome_ready_ms=_percentile(welcome_durations, 0.9),
+        paywall_unavailable=paywall_unavailable,
+        median_first_frame_ms=_percentile(durations["app_first_frame"], 0.5),
+        p90_first_frame_ms=_percentile(durations["app_first_frame"], 0.9),
+        median_welcome_ready_ms=_percentile(durations["welcome_ready"], 0.5),
+        p90_welcome_ready_ms=_percentile(durations["welcome_ready"], 0.9),
         median_activation_minutes=_percentile(activation_minutes, 0.5),
     )
 
@@ -374,7 +368,7 @@ async def onboarding_funnel(
 @router.get("/growth-metrics", response_model=GrowthMetricsResponse)
 async def growth_metrics(
     request: Request,
-    days: int = Query(30, ge=1, le=365),
+    period: ReportingPeriod = "today",
     admin: AdminIdentity = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db),
 ) -> GrowthMetricsResponse:
@@ -387,124 +381,52 @@ async def growth_metrics(
         "growth_metrics",
         settings.ADMIN_SEARCH_RATE_LIMIT_PER_MINUTE,
     )
-    now = dt.datetime.now(dt.UTC)
-    today = local_day(now)
-    first_day = today - dt.timedelta(days=days - 1)
-    starts_at = dt.datetime.combine(first_day, dt.time.min, tzinfo=REPORTING_TZ).astimezone(dt.UTC)
-    onboarding_cutoff = now - dt.timedelta(days=ONBOARDING_EVENT_RETENTION_DAYS)
+    window = resolve_window(period)
+    onboarding_cutoff = window.now - dt.timedelta(days=ONBOARDING_EVENT_RETENTION_DAYS)
+    first_complete_day = local_day(onboarding_cutoff) + dt.timedelta(days=1)
 
-    total_users = int(await db.scalar(select(func.count(User.id))) or 0)
-    new_user_days = [
-        local_day(created_at)
-        for created_at in await db.scalars(select(User.created_at).where(User.created_at >= starts_at))
-    ]
-    onboarding_completed = int(
-        await db.scalar(select(func.count(User.id)).where(User.onboarding_completed_at >= starts_at)) or 0
+    users = await user_totals(db, window)
+    meals = await meal_totals(db, window)
+    signups = await count_by_bucket(db, window, User.created_at)
+    opens = await onboarding_starts_by_bucket(db, window)
+    events = await load_store_events(db)
+    store = compute_store_metrics(
+        events, now=window.now, starts_at=window.starts_at, ends_at=window.ends_at, bucket_of=window.bucket_start
     )
-    active_users = int(
-        await db.scalar(
-            select(func.count(func.distinct(Meal.user_id))).where(
-                Meal.confirmed_at.is_not(None),
-                Meal.confirmed_at >= starts_at,
-            )
-        )
-        or 0
+    previous = compute_store_metrics(
+        events, now=window.now, starts_at=window.previous_starts_at, ends_at=window.previous_ends_at
     )
-    active_promotional = int(
-        await db.scalar(
-            select(func.count(User.id)).where(
-                User.is_premium.is_(True),
-                func.lower(User.premium_store) == "promotional",
-                or_(User.premium_expires_at.is_(None), User.premium_expires_at > now),
-            )
-        )
-        or 0
-    )
-    onboarding_start_days = [
-        local_day(first_seen)
-        for first_seen in await db.scalars(
-            select(func.min(OnboardingEvent.occurred_at))
-            .where(
-                OnboardingEvent.event_name == "step_viewed",
-                OnboardingEvent.step == "welcome",
-            )
-            .group_by(OnboardingEvent.journey_id)
-        )
-        if first_seen is not None and _utc(first_seen) >= starts_at
-    ]
 
-    event_rows = (
-        await db.execute(
-            select(
-                RevenueCatEvent.id,
-                RevenueCatEvent.event_type,
-                RevenueCatEvent.app_user_id,
-                RevenueCatEvent.environment,
-                RevenueCatEvent.processing_status,
-                RevenueCatEvent.payload,
-                RevenueCatEvent.received_at,
-            )
-        )
-    ).all()
-    store_events = [
-        event
-        for event in (
-            normalise_event(
-                row_id=row_id,
-                event_type=event_type,
-                app_user_id=app_user_id,
-                environment=environment,
-                processing_status=processing_status,
-                payload=payload,
-                received_at=received_at,
-            )
-            for row_id, event_type, app_user_id, environment, processing_status, payload, received_at in event_rows
-        )
-        if event is not None
-    ]
-    store = compute_store_metrics(store_events, now=now, starts_at=starts_at)
-
-    new_users_by_day: dict[dt.date, int] = {}
-    for day in new_user_days:
-        new_users_by_day[day] = new_users_by_day.get(day, 0) + 1
-    onboarding_by_day: dict[dt.date, int] = {}
-    for day in onboarding_start_days:
-        onboarding_by_day[day] = onboarding_by_day.get(day, 0) + 1
-    onboarding_first_day = local_day(onboarding_cutoff)
-
-    daily: list[GrowthMetricsDay] = []
-    for offset in range(days):
-        day = first_day + dt.timedelta(days=offset)
-        bucket = store.daily.get(day)
-        daily.append(
-            GrowthMetricsDay(
-                date=day,
-                new_users=new_users_by_day.get(day, 0),
-                onboarding_starts=onboarding_by_day.get(day, 0) if day > onboarding_first_day else None,
+    series: list[GrowthMetricsPoint] = []
+    for starts_at in window.buckets():
+        bucket = store.daily.get(starts_at)
+        series.append(
+            GrowthMetricsPoint(
+                starts_at=starts_at,
+                new_users=signups[starts_at],
+                onboarding_starts=opens[starts_at] if local_day(starts_at) >= first_complete_day else None,
                 trial_starts=bucket.trial_starts if bucket else 0,
                 new_paid=bucket.new_paid if bucket else 0,
                 revenue_usd=round(bucket.revenue_usd, 2) if bucket else 0.0,
             )
         )
 
-    db.add(new_audit(request, admin, "growth_metrics_view", "success", metadata={"days": days}))
+    db.add(new_audit(request, admin, "growth_metrics_view", "success", metadata={"period": period}))
     return GrowthMetricsResponse(
-        days=days,
-        starts_at=starts_at,
-        generated_at=now,
-        timezone=str(REPORTING_TZ),
+        window=window_response(window),
+        generated_at=window.now,
         onboarding_retention_days=ONBOARDING_EVENT_RETENTION_DAYS,
         users=GrowthMetricsUsers(
-            total=total_users,
-            new=len(new_user_days),
-            onboarding_completed=onboarding_completed,
-            active=active_users,
-            onboarding_starts=len(onboarding_start_days) if starts_at >= onboarding_cutoff else None,
+            total=users.total,
+            new=users.new,
+            onboarding_completed=users.onboarding_completed,
+            active=meals.active_users,
+            onboarding_starts=opens.total() if window.starts_at >= onboarding_cutoff else None,
         ),
         subscriptions=GrowthMetricsSubscriptions(
             active_trials=store.active_trials,
             active_paid=store.active_paid,
-            active_promotional=active_promotional,
+            active_promotional=users.promotional,
             mrr_usd=round(store.mrr_usd, 2),
             trial_starts=store.trial_starts,
             trial_conversions=store.trial_conversions,
@@ -516,7 +438,16 @@ async def growth_metrics(
             proceeds_usd=round(store.proceeds_usd, 2),
             unlinked_store_events=store.unlinked_events,
         ),
-        daily=daily,
+        previous=GrowthMetricsPrevious(
+            new=users.new_previous,
+            active=meals.active_users_previous,
+            trial_starts=previous.trial_starts,
+            trial_conversions=previous.trial_conversions,
+            new_paid=previous.new_paid,
+            churned_paid=previous.churned_paid,
+            revenue_usd=round(previous.revenue_usd, 2),
+        ),
+        series=series,
     )
 
 
@@ -635,36 +566,7 @@ async def retention_metrics(
     ).all():
         active_days.setdefault(user_id, set()).add(day)
 
-    event_rows = (
-        await db.execute(
-            select(
-                RevenueCatEvent.id,
-                RevenueCatEvent.event_type,
-                RevenueCatEvent.app_user_id,
-                RevenueCatEvent.environment,
-                RevenueCatEvent.processing_status,
-                RevenueCatEvent.payload,
-                RevenueCatEvent.received_at,
-            ).where(RevenueCatEvent.received_at >= cutoff - dt.timedelta(days=1))
-        )
-    ).all()
-    store_events = [
-        event
-        for event in (
-            normalise_event(
-                row_id=row_id,
-                event_type=event_type,
-                app_user_id=app_user_id,
-                environment=environment,
-                processing_status=processing_status,
-                payload=payload,
-                received_at=received_at,
-            )
-            for row_id, event_type, app_user_id, environment, processing_status, payload, received_at in event_rows
-        )
-        if event is not None
-    ]
-
+    store_events = await load_store_events(db, received_since=cutoff - dt.timedelta(days=1))
     weekly, totals = compute_cohorts(members, active_days, store_events, today=today)
     db.add(
         new_audit(
@@ -694,14 +596,13 @@ async def retention_metrics(
 @router.get("/monetization-events", response_model=MonetizationEventsResponse)
 async def monetization_events(
     request: Request,
-    days: int = Query(30, ge=1, le=ONBOARDING_EVENT_RETENTION_DAYS),
+    period: Literal["today", "yesterday", "24h", "7d", "28d"] = "today",
     admin: AdminIdentity = Depends(get_current_admin),
     db: AsyncSession = Depends(get_db),
 ) -> MonetizationEventsResponse:
     """Distinct journeys per monetization event and source (gate, quota, profile...)."""
     enforce_admin_rate_limit(request, "monetization_events", settings.ADMIN_SEARCH_RATE_LIMIT_PER_MINUTE)
-    now = dt.datetime.now(dt.UTC)
-    starts_at = now - dt.timedelta(days=days)
+    window = resolve_window(period)
     rows = (
         await db.execute(
             select(
@@ -711,7 +612,7 @@ async def monetization_events(
                 func.count(func.distinct(OnboardingEvent.journey_id)),
             )
             .where(
-                OnboardingEvent.occurred_at >= starts_at,
+                window.contains(OnboardingEvent.occurred_at),
                 OnboardingEvent.event_name.in_(MONETIZATION_EVENTS),
             )
             .group_by(OnboardingEvent.event_name, OnboardingEvent.source, OnboardingEvent.step)
@@ -721,11 +622,10 @@ async def monetization_events(
         (event_name, source or ("onboarding_offer" if step == "offer" else None), count)
         for event_name, source, step, count in rows
     )
-    db.add(new_audit(request, admin, "monetization_events_view", "success", metadata={"days": days}))
+    db.add(new_audit(request, admin, "monetization_events_view", "success", metadata={"period": period}))
     return MonetizationEventsResponse(
-        days=days,
-        starts_at=starts_at,
-        generated_at=now,
+        window=window_response(window),
+        generated_at=window.now,
         sources=[
             MonetizationSourceCounts(source=source, events=events)
             for source, events in sorted(grouped.items(), key=lambda item: -sum(item[1].values()))
@@ -762,21 +662,7 @@ async def search_users(
     ).all()
     db.add(new_audit(request, admin, "user_search", "success", metadata={"result_count": len(users)}))
     return UserSearchResponse(
-        results=[
-            UserSearchItemResponse(
-                id=user.id,
-                email=user.email,
-                name=user.name,
-                firebase_uid=_abbreviate(user.firebase_uid),
-                created_at=user.created_at,
-                onboarding_status=user.onboarding_status,
-                is_premium=user.is_premium,
-                deletion_status=await deletion_status_for(db, user.id),
-                access_status=user.access_status,
-                access_restriction_expires_at=user.access_restriction_expires_at,
-            )
-            for user in users
-        ],
+        results=await user_list_items(db, users),
         total=total,
         limit=limit,
         offset=offset,
